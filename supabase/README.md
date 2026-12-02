@@ -98,6 +98,16 @@ supabase db push
     (`lock_lifetime_user`), para que reembolsos o compras simultáneas del mismo
     usuario no dejen mal su `pro`.
     **Requerida** por el webhook de LemonSqueezy.
+13. `20261202000013_analytics_events.sql` — eventos de producto desde la base:
+    columna `time_entries.source` (desde dónde se cargó la entrada), tabla
+    `app_config` (RLS sin policies) y el trigger `emit_analytics_event` en
+    `time_entries` e `invoices`, que manda `time_entry_created` e
+    `invoice_created` a PostHog con `pg_net`. Así cuentan igual la web, el MCP
+    y cualquier canal futuro. **Requerida** antes de deployar el código que la
+    acompaña: los inserts de la app mandan `source` y sin la columna fallan.
+    Después de aplicarla hay que cargar la project API key de PostHog (la misma
+    `NEXT_PUBLIC_POSTHOG_KEY`); sin esa fila los triggers no emiten nada:
+    `insert into public.app_config (key, value) values ('posthog_key', 'phc_…');`
 
 ### Activar el lifetime access de un usuario
 
@@ -162,7 +172,7 @@ order by t.tablename;
 
 Toda tabla con datos de usuario (`clients`, `time_entries`, `invoices`,
 `profiles`, `invoice_counters`, `mcp_tokens`, `oauth_grants`, `lifetime_grants`) debe mostrar `rls_activo = true` y
-al menos una policy. Las tablas `oauth_clients`, `oauth_codes` y `oauth_refresh_tokens`
+al menos una policy. Las tablas `oauth_clients`, `oauth_codes`, `oauth_refresh_tokens` y `app_config`
 tienen RLS activo y **cero** policies a propósito: solo las opera la service role.
 
 Toda tabla con datos de usuario debe mostrar `rls_activo = true` y

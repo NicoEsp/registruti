@@ -10,7 +10,6 @@ import DurationInput from "@/components/DurationInput";
 import MonthBulkEntry from "@/components/MonthBulkEntry";
 import UpgradeModal from "@/components/UpgradeModal";
 import { supabase } from "@/lib/supabase";
-import { capture } from "@/lib/analytics";
 import { createClientQuick } from "@/lib/clients";
 import {
   ENTRY_ADDED_EVENT,
@@ -157,6 +156,7 @@ function Tracker() {
       duration_minutes: duration,
       description,
       billable,
+      source: "tracker",
     });
     setSaving(false);
     if (err) {
@@ -169,11 +169,6 @@ function Tracker() {
       }
       return;
     }
-    capture("time_entry_created", {
-      source: "tracker",
-      duration_minutes: duration,
-      billable,
-    });
     setDescription("");
     if (creatingClient) {
       setNewClientName("");
@@ -200,17 +195,13 @@ function Tracker() {
       duration_minutes: entry.duration_minutes,
       description: entry.description,
       billable: entry.billable,
+      source: "repeat",
     });
     setRepeatingId(null);
     if (err) {
       setError(err.message);
       return;
     }
-    capture("time_entry_created", {
-      source: "repeat",
-      duration_minutes: entry.duration_minutes,
-      billable: entry.billable,
-    });
     showToast(
       `✓ ${formatDuration(entry.duration_minutes)} registradas hoy a ${
         clientById.get(entry.client_id)?.name ?? "cliente"

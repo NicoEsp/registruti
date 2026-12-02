@@ -630,11 +630,8 @@ function NewInvoiceModal({
     //
     // Sin montos: cuánto factura cada usuario a sus clientes es dato de ellos,
     // no de la analítica. Con las horas y la moneda alcanza para dimensionar.
-    capture("invoice_created", {
-      currency: client.currency,
-      total_minutes: totalMinutes,
-      entries: preview.length,
-    });
+    // `invoice_created` lo emite la base al insertar el invoice (trigger
+    // emit_analytics_event): desde acá sería un duplicado.
     onCreated();
   }
 

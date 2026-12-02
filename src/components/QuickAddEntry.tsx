@@ -10,7 +10,6 @@ import { supabase } from "@/lib/supabase";
 import type { Client } from "@/lib/types";
 import { formatDuration, toISODate } from "@/lib/format";
 import { emitEntryAdded, showToast } from "@/lib/appEvents";
-import { capture } from "@/lib/analytics";
 import { createClientQuick } from "@/lib/clients";
 
 /**
@@ -82,13 +81,13 @@ export default function QuickAddEntry({ onClose }: { onClose: () => void }) {
       duration_minutes: duration,
       description,
       billable,
+      source: "quick_add",
     });
     setSaving(false);
     if (err) {
       setError(err.message);
       return;
     }
-    capture("time_entry_created", { source: "quick_add", duration_minutes: duration, billable });
     emitEntryAdded();
     showToast(`✓ ${formatDuration(duration)} registradas a ${clientName}`);
     onClose();

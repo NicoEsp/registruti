@@ -6,7 +6,6 @@ import Modal from "@/components/Modal";
 import ClientSelect, { NEW_CLIENT_VALUE } from "@/components/ClientSelect";
 import UpgradeModal from "@/components/UpgradeModal";
 import { supabase } from "@/lib/supabase";
-import { capture } from "@/lib/analytics";
 import { createClientQuick } from "@/lib/clients";
 import {
   NEW_INVOICE_CLIENT_PARAM,
@@ -175,6 +174,7 @@ export default function MonthBulkEntry({
         duration_minutes: r.minutes,
         description: description.trim(),
         billable: true,
+        source: "bulk_month",
       }))
     );
     setSaving(false);
@@ -187,13 +187,6 @@ export default function MonthBulkEntry({
       if (creatingClient) onSaved();
       return;
     }
-    // Un evento por carga, no por día: `entries` dice cuántas entradas fueron.
-    capture("time_entry_created", {
-      source: "bulk_month",
-      entries: filled.length,
-      duration_minutes: totalMinutes,
-      billable: true,
-    });
     onSaved();
     setDone({
       clientId: target.id,
