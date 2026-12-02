@@ -105,11 +105,14 @@ export default function MonthBulkEntry({
   const from = days.length ? toISODate(days[0]) : "";
   const to = days.length ? toISODate(days[days.length - 1]) : "";
 
+  // Sin esto, un fallo de la consulta se ve igual que "no hay nada cargado".
+  const [existingFailed, setExistingFailed] = useState(false);
   const creatingClient = clients.length === 0 || clientId === NEW_CLIENT_VALUE;
   const client = creatingClient ? undefined : clients.find((c) => c.id === clientId);
 
   useEffect(() => {
     setExisting(new Map());
+    setExistingFailed(false);
     if (!client || !from) return;
     let cancelled = false;
     supabase
@@ -118,8 +121,12 @@ export default function MonthBulkEntry({
       .eq("client_id", client.id)
       .gte("entry_date", from)
       .lte("entry_date", to)
-      .then(({ data }) => {
-        if (cancelled || !data) return;
+      .then(({ data, error: err }) => {
+        if (cancelled) return;
+        if (err || !data) {
+          setExistingFailed(true);
+          return;
+        }
         const map = new Map<string, number>();
         for (const e of data) {
           map.set(e.entry_date, (map.get(e.entry_date) ?? 0) + e.duration_minutes);
@@ -247,7 +254,10 @@ export default function MonthBulkEntry({
   return (
     <>
       <Modal title="Cargar varios días" onClose={onClose}>
-        <form onSubmit={handleSave} className="space-y-3">
+        <form onSubmit={handleSave}>
+          {/* Deshabilitado mientras guarda: lo que se edite con el insert en
+              vuelo no se guardaría y se perdería al confirmar. */}
+          <fieldset disabled={saving} className="min-w-0 space-y-3">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <label className="mb-1 block text-xs font-medium text-slate-500">Cliente</label>
@@ -356,6 +366,12 @@ export default function MonthBulkEntry({
               );
             })}
           </ul>
+          {existingFailed && (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              No se pudo consultar lo que ya tenías cargado este mes para este cliente. Revisá el
+              tracker antes de guardar para no duplicar horas.
+            </p>
+          )}
           <p className="text-xs text-slate-400">
             Escribí 8, 1:30, 1.5 o 90m. Máximo 8:00 por día; los días vacíos no se cargan.
           </p>
@@ -393,6 +409,7 @@ export default function MonthBulkEntry({
               </button>
             </div>
           </div>
+          </fieldset>
         </form>
       </Modal>
       {showUpgrade && <UpgradeModal reason="clients" onClose={() => setShowUpgrade(false)} />}
