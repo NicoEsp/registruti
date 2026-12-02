@@ -60,7 +60,11 @@ export default function MonthBulkEntry({
   // encuentra en la lista en vez de crear otro con el mismo nombre.
   const [createdClients, setCreatedClients] = useState<Client[]>([]);
   const clients = useMemo(
-    () => [...activeClients, ...createdClients],
+    // Sin los que el tracker ya trae tras refrescar: si no, salen dos veces.
+    () => [
+      ...activeClients,
+      ...createdClients.filter((c) => !activeClients.some((a) => a.id === c.id)),
+    ],
     [activeClients, createdClients]
   );
   const today = toISODate(new Date());
