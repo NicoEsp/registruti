@@ -41,7 +41,7 @@ function toMinutes(text: string): number | null {
  * del tracker, y al guardar ofrece el invoice del período ya filtrado.
  */
 export default function MonthBulkEntry({
-  clients,
+  clients: activeClients,
   initialClientId,
   initialMonth,
   onClose,
@@ -56,6 +56,13 @@ export default function MonthBulkEntry({
   onSaved: () => void;
 }) {
   const router = useRouter();
+  // Clientes creados desde acá: si el insert de horas falla, el reintento los
+  // encuentra en la lista en vez de crear otro con el mismo nombre.
+  const [createdClients, setCreatedClients] = useState<Client[]>([]);
+  const clients = useMemo(
+    () => [...activeClients, ...createdClients],
+    [activeClients, createdClients]
+  );
   const today = toISODate(new Date());
   const [clientId, setClientId] = useState(
     initialClientId ?? (clients.length === 1 ? clients[0].id : "")
@@ -79,6 +86,10 @@ export default function MonthBulkEntry({
     clientName: string;
     days: number;
     minutes: number;
+    // El período guardado, no el del selector: el mes se puede cambiar
+    // mientras el insert está en vuelo.
+    from: string;
+    to: string;
   } | null>(null);
 
   const days = useMemo(() => {
@@ -162,6 +173,9 @@ export default function MonthBulkEntry({
         return;
       }
       target = created.client;
+      setCreatedClients((cur) => [...cur, created.client]);
+      setClientId(created.client.id);
+      setNewClientName("");
     }
     if (!target) {
       setSaving(false);
@@ -179,11 +193,8 @@ export default function MonthBulkEntry({
     );
     setSaving(false);
     if (err) {
-      setError(
-        creatingClient
-          ? `${err.message} El cliente "${target.name}" ya quedó creado: cerrá y volvé a abrir para elegirlo.`
-          : err.message
-      );
+      setError(err.message);
+      // El cliente nuevo ya existe y quedó elegido: el tracker lo refresca.
       if (creatingClient) onSaved();
       return;
     }
@@ -193,6 +204,8 @@ export default function MonthBulkEntry({
       clientName: target.name,
       days: filled.length,
       minutes: totalMinutes,
+      from,
+      to,
     });
   }
 
@@ -200,8 +213,8 @@ export default function MonthBulkEntry({
     const params = new URLSearchParams({
       [NEW_INVOICE_PARAM]: "1",
       [NEW_INVOICE_CLIENT_PARAM]: done.clientId,
-      [NEW_INVOICE_FROM_PARAM]: from,
-      [NEW_INVOICE_TO_PARAM]: to,
+      [NEW_INVOICE_FROM_PARAM]: done.from,
+      [NEW_INVOICE_TO_PARAM]: done.to,
     });
     return (
       <Modal title="Horas cargadas" onClose={onClose}>

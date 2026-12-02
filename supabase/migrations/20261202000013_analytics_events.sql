@@ -13,6 +13,9 @@
 --   insert into public.app_config (key, value) values ('posthog_key', 'phc_…')
 --   on conflict (key) do update set value = excluded.value;
 --
+-- Con el proyecto de PostHog fuera de US, cargar también 'posthog_host' (el
+-- mismo valor que NEXT_PUBLIC_POSTHOG_HOST); sin esa fila se usa el host de US.
+--
 -- Aplicar ANTES de deployar el código que la acompaña: los inserts de la app
 -- pasan a mandar `time_entries.source`, y sin la columna fallan.
 

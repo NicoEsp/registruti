@@ -108,6 +108,9 @@ supabase db push
     Después de aplicarla hay que cargar la project API key de PostHog (la misma
     `NEXT_PUBLIC_POSTHOG_KEY`); sin esa fila los triggers no emiten nada:
     `insert into public.app_config (key, value) values ('posthog_key', 'phc_…');`
+    Si el proyecto de PostHog no está en US (`NEXT_PUBLIC_POSTHOG_HOST`
+    definido), cargar también `posthog_host` con ese mismo host; sin esa fila
+    el trigger usa `https://us.i.posthog.com`.
 
 ### Activar el lifetime access de un usuario
 
