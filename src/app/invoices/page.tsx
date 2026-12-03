@@ -505,7 +505,17 @@ function NewInvoiceModal({
 
   const totalMinutes = preview?.reduce((s, e) => s + e.duration_minutes, 0) ?? 0;
   // Sin tarifa no hay invoice: se pide acá mismo y queda guardada en el cliente.
-  const needsRate = !!client && client.hourly_rate <= 0;
+  // La tarifa que este modal ya le guardó al cliente. La lista de clientes no
+  // se recarga en cada intento, así que sin esto un reintento (por ejemplo
+  // tras "las horas cambiaron") volvería a pedir la tarifa y chocaría contra
+  // la que él mismo guardó.
+  const [savedRate, setSavedRate] = useState<{ clientId: string; rate: number } | null>(null);
+  const storedRate = !client
+    ? 0
+    : client.hourly_rate <= 0 && savedRate?.clientId === client.id
+      ? savedRate.rate
+      : client.hourly_rate;
+  const needsRate = !!client && storedRate <= 0;
   const [rateText, setRateText] = useState("");
   const typedRate = Number(rateText.replace(",", "."));
   const rate = !client
@@ -514,7 +524,7 @@ function NewInvoiceModal({
       ? Number.isFinite(typedRate) && typedRate > 0
         ? Math.round(typedRate * 100) / 100
         : 0
-      : client.hourly_rate;
+      : storedRate;
   const totalAmount = (totalMinutes / 60) * rate;
 
   async function handleCreate() {
@@ -571,6 +581,7 @@ function NewInvoiceModal({
         onRateChanged();
         return;
       }
+      setSavedRate({ clientId: client.id, rate });
     }
     // Todo en una transacción de la base (migración 20261203000014): numera,
     // inserta el invoice con sus totales y marca exactamente las entradas del
@@ -602,12 +613,14 @@ function NewInvoiceModal({
           "La tarifa o la moneda del cliente cambió mientras armabas el invoice. Revisá el monto y volvé a intentar."
         );
         setRateText("");
+        setSavedRate(null);
         onRateChanged();
       } else if (invErr.message.includes("invoice_zero_rate")) {
         setError("El cliente no tiene tarifa por hora. Cargala para poder facturarle.");
         // Otra pestaña la dejó en 0: con los clientes recargados aparece el
         // campo para cargarla acá mismo.
         setRateText("");
+        setSavedRate(null);
         onRateChanged();
       } else setError(invErr.message);
       return;
