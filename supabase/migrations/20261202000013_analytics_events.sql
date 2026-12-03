@@ -64,8 +64,9 @@ begin
     );
   else
     -- Sin montos: cuánto factura cada usuario es dato suyo, no de la analítica.
-    -- Se emite al insertar el invoice; si la app lo deshace porque no pudo
-    -- marcar las entradas (caso raro), el evento ya salió.
+    -- El invoice se inserta dentro de create_invoice() (20261203000014), en
+    -- la misma transacción que marca sus horas: si eso falla, este request
+    -- de pg_net se revierte con todo lo demás y el evento no sale.
     event_name := 'invoice_created';
     props := jsonb_build_object(
       'currency', new.currency,

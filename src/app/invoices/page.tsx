@@ -37,9 +37,6 @@ import {
 } from "@/lib/format";
 import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
 
-// Ids por UPDATE al marcar las entradas de un invoice: ~4 KB de URL por tanda.
-const MARK_BATCH = 100;
-
 const INPUT_CLASS =
   "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
 
@@ -374,7 +371,6 @@ function Invoices() {
         <NewInvoiceModal
           clients={clients.filter((c) => !c.archived)}
           clientsLoaded={clientsLoaded}
-          invoiceCount={invoices.length}
           issuer={issuer}
           initialClientId={newClientId}
           initialFrom={newFrom}
@@ -410,7 +406,6 @@ function Invoices() {
 function NewInvoiceModal({
   clients,
   clientsLoaded,
-  invoiceCount,
   issuer,
   initialClientId,
   initialFrom,
@@ -421,7 +416,6 @@ function NewInvoiceModal({
 }: {
   clients: Client[];
   clientsLoaded: boolean;
-  invoiceCount: number;
   issuer: InvoiceIssuer | null;
   initialClientId?: string | null;
   initialFrom?: string | null;
@@ -506,10 +500,21 @@ function NewInvoiceModal({
   }, [clientId, from, to, previewNonce]);
 
   const totalMinutes = preview?.reduce((s, e) => s + e.duration_minutes, 0) ?? 0;
-  const totalAmount = client ? (totalMinutes / 60) * client.hourly_rate : 0;
+  // Sin tarifa no hay invoice: se pide acá mismo y queda guardada en el cliente.
+  const needsRate = !!client && client.hourly_rate <= 0;
+  const [rateText, setRateText] = useState("");
+  const typedRate = Number(rateText.replace(",", "."));
+  const rate = !client
+    ? 0
+    : needsRate
+      ? Number.isFinite(typedRate) && typedRate > 0
+        ? typedRate
+        : 0
+      : client.hourly_rate;
+  const totalAmount = (totalMinutes / 60) * rate;
 
   async function handleCreate() {
-    if (!client || !preview || preview.length === 0) return;
+    if (!client || !preview || preview.length === 0 || rate <= 0) return;
     setBusy(true);
     setError(null);
     // Los datos del emisor van a Ajustes (el perfil), no al invoice: el
@@ -538,100 +543,47 @@ function NewInvoiceModal({
         }
       }
     }
-    // Numeración atómica por usuario (evita duplicados). Si la RPC todavía no
-    // fue creada (migración sin aplicar), caemos al conteo local como respaldo.
-    const { data: rpcNumber } = await supabase.rpc("next_invoice_number");
-    const invoiceNumber =
-      typeof rpcNumber === "string"
-        ? rpcNumber
-        : `INV-${(invoiceCount + 1).toString().padStart(4, "0")}`;
-    const { data: invoice, error: invErr } = await supabase
-      .from("invoices")
-      .insert({
-        client_id: client.id,
-        invoice_number: invoiceNumber,
-        period_start: from,
-        period_end: to,
-        due_date: dueDate || null,
-        hourly_rate: client.hourly_rate,
-        currency: client.currency,
-        total_minutes: totalMinutes,
-        total_amount: Math.round(totalAmount * 100) / 100,
-      })
-      .select()
-      .single();
-    if (invErr || !invoice) {
-      setBusy(false);
+    // Cliente creado al vuelo, sin tarifa: se le guarda la que se cargó acá
+    // antes de facturar. Un invoice en $0 no se emite (lo frena también la base).
+    if (needsRate) {
+      const { error: rateErr } = await supabase
+        .from("clients")
+        .update({ hourly_rate: rate })
+        .eq("id", client.id);
+      if (rateErr) {
+        setBusy(false);
+        setError(`No se pudo guardar la tarifa: ${rateErr.message}`);
+        return;
+      }
+    }
+    // Todo en una transacción de la base (migración 20261203000014): numera,
+    // inserta el invoice con sus totales y marca exactamente las entradas del
+    // resumen. Si una se borró, se editó o se facturó entre el resumen y el
+    // clic (otra pestaña, el MCP), no queda nada a medias ni se cuenta el
+    // evento `invoice_created`, que sale del insert.
+    const { error: invErr } = await supabase.rpc("create_invoice", {
+      p_client_id: client.id,
+      p_period_start: from,
+      p_period_end: to,
+      p_due_date: dueDate || null,
+      p_entry_ids: preview.map((e) => e.id),
+      p_expected_minutes: totalMinutes,
+    });
+    setBusy(false);
+    if (invErr) {
       // El límite del plan gratis lo aplica un trigger de la base: si saltó,
       // abrimos el paywall en vez de mostrar el error crudo.
-      if (isInvoiceLimitError(invErr?.message)) onLimit();
-      else setError(invErr?.message ?? "No se pudo crear el invoice");
+      if (isInvoiceLimitError(invErr.message)) onLimit();
+      else if (invErr.message.includes("invoice_entries_changed")) {
+        setError(
+          "Las horas del período cambiaron mientras armabas el invoice. Revisá el resumen y volvé a intentar."
+        );
+        setPreviewNonce((n) => n + 1);
+      } else if (invErr.message.includes("invoice_zero_rate")) {
+        setError("El cliente no tiene tarifa por hora. Cargala para poder facturarle.");
+      } else setError(invErr.message);
       return;
     }
-    // Se marcan exactamente las entradas del preview, que son las que suman el
-    // total, y solo si siguen cumpliendo los filtros. Va por tandas de ids: con
-    // miles, un solo .in("id", [...]) arma una URL más larga de lo que aceptan
-    // los proxies. Cada tanda devuelve las filas que tomó, con su duración
-    // actual: si una se editó después del preview, los minutos no cierran.
-    let updErr: { message: string } | null = null;
-    let marked = 0;
-    let markedMinutes = 0;
-    for (let i = 0; i < preview.length; i += MARK_BATCH) {
-      const { data: rows, error: batchErr } = await supabase
-        .from("time_entries")
-        .update({ invoice_id: invoice.id })
-        .in(
-          "id",
-          preview.slice(i, i + MARK_BATCH).map((e) => e.id)
-        )
-        .eq("client_id", client.id)
-        .eq("billable", true)
-        .is("invoice_id", null)
-        .gte("entry_date", from)
-        .lte("entry_date", to)
-        .select("id, duration_minutes");
-      if (batchErr) {
-        updErr = batchErr;
-        break;
-      }
-      for (const r of rows ?? []) {
-        marked += 1;
-        markedMinutes += r.duration_minutes;
-      }
-    }
-    const mismatch = !updErr && (marked !== preview.length || markedMinutes !== totalMinutes);
-    if (updErr || mismatch) {
-      // Un invoice con un total que no coincide con sus entradas es peor que
-      // ninguno: se sueltan las que se hayan marcado y se borra. Pasa si una
-      // tanda falla o si entre el preview y el click una entrada del preview
-      // se borró, se editó o se facturó (otra pestaña, el MCP).
-      const { error: undoErr } = await supabase
-        .from("time_entries")
-        .update({ invoice_id: null })
-        .eq("invoice_id", invoice.id);
-      const { error: delErr } = undoErr
-        ? { error: undoErr }
-        : await supabase.from("invoices").delete().eq("id", invoice.id);
-      setBusy(false);
-      const reason = updErr
-        ? updErr.message
-        : "Las horas del período cambiaron mientras armabas el invoice. Revisá el resumen y volvé a intentar.";
-      setError(
-        delErr
-          ? `${reason} Además no se pudo deshacer el invoice ${invoice.invoice_number}: borralo desde la lista.`
-          : reason
-      );
-      if (mismatch) setPreviewNonce((n) => n + 1);
-      return;
-    }
-    setBusy(false);
-    // Recién acá: si el marcado de las entradas falla, el invoice se deshace,
-    // así que contarlo antes sería inflar el número que más importa.
-    //
-    // Sin montos: cuánto factura cada usuario a sus clientes es dato de ellos,
-    // no de la analítica. Con las horas y la moneda alcanza para dimensionar.
-    // `invoice_created` lo emite la base al insertar el invoice (trigger
-    // emit_analytics_event): desde acá sería un duplicado.
     onCreated();
   }
 
@@ -660,7 +612,10 @@ function NewInvoiceModal({
           <label className="mb-1 block text-xs font-medium text-slate-500">Cliente</label>
           <select
             value={clientId}
-            onChange={(e) => setClientId(e.target.value)}
+            onChange={(e) => {
+              setClientId(e.target.value);
+              setRateText("");
+            }}
             className={`${INPUT_CLASS} bg-white`}
           >
             <option value="">Elegir…</option>
@@ -746,6 +701,28 @@ function NewInvoiceModal({
           </div>
         )}
 
+        {needsRate && (
+          <div className="rounded-lg bg-amber-50 p-3">
+            <label
+              htmlFor="invoice-rate"
+              className="mb-1 block text-sm font-medium text-amber-900"
+            >
+              {client.name} no tiene tarifa por hora ({client.currency})
+            </label>
+            <input
+              id="invoice-rate"
+              value={rateText}
+              onChange={(e) => setRateText(e.target.value)}
+              inputMode="decimal"
+              placeholder="Ej: 40"
+              className={`${INPUT_CLASS} bg-white`}
+            />
+            <p className="mt-1 text-xs text-amber-800">
+              Hace falta para calcular el monto. Queda guardada en el cliente.
+            </p>
+          </div>
+        )}
+
         {client && preview && (
           <div className="rounded-lg bg-slate-50 p-3 text-sm">
             {preview.length === 0 ? (
@@ -764,7 +741,7 @@ function NewInvoiceModal({
                 </p>
                 <p className="flex justify-between">
                   <span className="text-slate-500">
-                    Tarifa ({formatMoney(client.hourly_rate, client.currency)}/h)
+                    Tarifa ({formatMoney(rate, client.currency)}/h)
                   </span>
                   <span className="font-semibold">
                     {formatMoney(totalAmount, client.currency)}
@@ -791,7 +768,7 @@ function NewInvoiceModal({
           </button>
           <button
             onClick={handleCreate}
-            disabled={busy || !client || !preview || preview.length === 0}
+            disabled={busy || !client || !preview || preview.length === 0 || rate <= 0}
             className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
           >
             {busy ? "Creando…" : "Crear invoice"}

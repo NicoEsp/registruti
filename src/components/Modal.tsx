@@ -6,6 +6,14 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
+ * Modales abiertos, en orden de apertura. Cada uno escucha el teclado a nivel
+ * documento, así que con dos a la vez (el paywall sobre un formulario) solo
+ * el de arriba puede atender Tab y Escape: si no, los dos mueven el foco y
+ * Escape cierra también el de abajo.
+ */
+const openModals: object[] = [];
+
+/**
  * En mobile se comporta como bottom sheet (desliza desde abajo, ocupa el
  * ancho completo y scrollea adentro); en pantallas sm+ es el diálogo
  * centrado de siempre. Replica el comportamiento de teclado de un diálogo
@@ -40,7 +48,11 @@ export default function Modal({
       (focusables()[0] ?? panel).focus();
     }
 
+    const token = {};
+    openModals.push(token);
+
     function onKeyDown(e: KeyboardEvent) {
+      if (openModals[openModals.length - 1] !== token) return;
       if (e.key === "Escape") {
         e.stopPropagation();
         onCloseRef.current();
@@ -68,6 +80,8 @@ export default function Modal({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      const index = openModals.indexOf(token);
+      if (index !== -1) openModals.splice(index, 1);
       previouslyFocused?.focus();
     };
   }, []);

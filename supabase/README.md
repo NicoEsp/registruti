@@ -111,6 +111,12 @@ supabase db push
     Si el proyecto de PostHog no está en US (`NEXT_PUBLIC_POSTHOG_HOST`
     definido), cargar también `posthog_host` con ese mismo host; sin esa fila
     el trigger usa `https://us.i.posthog.com`.
+14. `20261203000014_create_invoice_atomic.sql` — RPC `create_invoice()`: valida
+    la tarifa, verifica que las horas sigan siendo las del resumen, inserta el
+    invoice con sus totales y marca las entradas, todo en una transacción. Si
+    algo no cierra no queda nada a medias ni se emite `invoice_created`. Suma
+    el check `invoices_total_amount_positive`: no se emite un invoice en $0.
+    **Requerida** por "Nuevo invoice", que ya no inserta directo en `invoices`.
 
 ### Activar el lifetime access de un usuario
 
