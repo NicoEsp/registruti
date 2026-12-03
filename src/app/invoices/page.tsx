@@ -592,6 +592,10 @@ function NewInvoiceModal({
         onRateChanged();
       } else if (invErr.message.includes("invoice_zero_rate")) {
         setError("El cliente no tiene tarifa por hora. Cargala para poder facturarle.");
+        // Otra pestaña la dejó en 0: con los clientes recargados aparece el
+        // campo para cargarla acá mismo.
+        setRateText("");
+        onRateChanged();
       } else setError(invErr.message);
       return;
     }
