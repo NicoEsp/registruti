@@ -49,10 +49,14 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *
  * - `signed_up` — primer ingreso de una cuenta nueva (vuelta del OAuth).
  * - `onboarding_completed` — el wizard de bienvenida terminó (salteado o no).
- * - `time_entry_created` — se registró tiempo (activación). `source` dice desde
- *   dónde: tracker, registro rápido, repetir, wizard o MCP (ese último sale del
- *   servidor, ver analyticsServer.ts).
+ * - `time_entry_created` — se registró tiempo (activación). NO se emite desde
+ *   la app: lo manda la base, un evento por fila insertada en `time_entries`
+ *   (trigger `emit_analytics_event`, migración 20261202000013), así cuenta
+ *   igual la web, el MCP y cualquier canal futuro. `source` sale de la columna
+ *   `time_entries.source`, que cada insert completa: tracker, quick_add,
+ *   repeat, onboarding, bulk_month o mcp.
  * - `invoice_created` — se generó un invoice (el momento de valor real).
+ *   También lo emite la base, al insertar en `invoices`.
  * - `invoice_blocked` — se abrió "Nuevo invoice" y no había nada para facturar
  *   (`reason`: sin clientes, o sin horas facturables en el período). Es la
  *   gente que llega al invoice antes que a las horas.

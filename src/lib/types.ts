@@ -20,6 +20,8 @@ export interface TimeEntry {
   description: string;
   billable: boolean;
   invoice_id: string | null;
+  /** Desde dónde se cargó (tracker, quick_add, mcp…). Solo analítica. */
+  source?: string | null;
   created_at: string;
 }
 

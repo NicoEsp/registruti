@@ -548,12 +548,11 @@ async function logTime(userId: string, args: Record<string, unknown>): Promise<s
     duration_minutes: minutes,
     description,
     billable,
+    // `time_entry_created` lo emite la base con este `source` (trigger
+    // emit_analytics_event), igual que para las entradas de la web.
+    source: "mcp",
   });
   if (error) throw new Error(`No pude registrar la entrada: ${error.message}`);
-
-  // Mismo evento que el tracker, para que el embudo cuente también a quien
-  // carga todo por Claude.
-  captureAfter(userId, "time_entry_created", { source: "mcp", duration_minutes: minutes, billable });
 
   return `✓ Registré ${describeEntry({ duration_minutes: minutes, entry_date: date, billable, description }, client.name)}.`;
 }

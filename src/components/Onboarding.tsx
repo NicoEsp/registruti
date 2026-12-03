@@ -130,17 +130,13 @@ export default function Onboarding() {
       duration_minutes: duration,
       description: description.trim(),
       billable: true,
+      source: "onboarding",
     });
     setBusy(false);
     if (error) {
       setNote(`El cliente quedó creado, pero no se pudo registrar el tiempo: ${error.message}`);
       return;
     }
-    capture("time_entry_created", {
-      source: "onboarding",
-      duration_minutes: duration,
-      billable: true,
-    });
     setCreated({ client: client.name, minutes: duration });
     setStep(2);
   }

@@ -6,6 +6,20 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
+ * ¿Es este el modal que se ve arriba? Todos los overlays comparten z-index,
+ * así que el último en el DOM es el que tapa a los demás. Cada modal escucha
+ * el teclado a nivel documento: con dos a la vez (el paywall sobre un
+ * formulario) solo ese puede atender Tab y Escape; si no, los dos mueven el
+ * foco y Escape cierra también el de abajo. Se mira el DOM y no el orden de
+ * apertura porque no siempre coinciden (un modal que se abre desde un efecto
+ * monta después que otro que queda pintado encima).
+ */
+function isTopOverlay(overlay: HTMLElement | null): boolean {
+  const overlays = document.querySelectorAll("[data-overlay]");
+  return overlays.length > 0 && overlays[overlays.length - 1] === overlay;
+}
+
+/**
  * En mobile se comporta como bottom sheet (desliza desde abajo, ocupa el
  * ancho completo y scrollea adentro); en pantallas sm+ es el diálogo
  * centrado de siempre. Replica el comportamiento de teclado de un diálogo
@@ -36,13 +50,18 @@ export default function Modal({
       );
 
     // Foco inicial, salvo que un autoFocus del contenido ya lo haya tomado.
-    if (!panel.contains(document.activeElement)) {
+    // Solo si es el de arriba: uno que monta tapado no le saca el foco al visible.
+    if (isTopOverlay(panel.parentElement) && !panel.contains(document.activeElement)) {
       (focusables()[0] ?? panel).focus();
     }
 
     function onKeyDown(e: KeyboardEvent) {
+      if (!isTopOverlay(panel!.parentElement)) return;
       if (e.key === "Escape") {
-        e.stopPropagation();
+        // Immediate: al cerrarse este modal, el de abajo pasa a ser el de
+        // arriba antes de que corra su propio listener del mismo evento, y
+        // un solo Escape cerraría los dos.
+        e.stopImmediatePropagation();
         onCloseRef.current();
         return;
       }
