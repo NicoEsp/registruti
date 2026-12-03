@@ -17,13 +17,17 @@
 -- Security invoker a propósito: corre con el RLS del usuario y con el trigger
 -- del límite del plan gratis, igual que el insert directo de antes.
 
+-- Firma anterior (sin la tarifa esperada), por si esta migración ya se aplicó.
+drop function if exists public.create_invoice(uuid, date, date, date, uuid[], integer);
+
 create or replace function public.create_invoice(
   p_client_id uuid,
   p_period_start date,
   p_period_end date,
   p_due_date date,
   p_entry_ids uuid[],
-  p_expected_minutes integer
+  p_expected_minutes integer,
+  p_expected_rate numeric
 )
 returns public.invoices
 language plpgsql
@@ -42,6 +46,11 @@ begin
   end if;
   if v_client.hourly_rate <= 0 then
     raise exception 'invoice_zero_rate: el cliente no tiene tarifa por hora';
+  end if;
+  -- El invoice se emite con la tarifa que el usuario vio en el resumen. Si
+  -- cambió en el medio (otra pestaña), se corta para que la vuelva a ver.
+  if p_expected_rate is null or v_client.hourly_rate <> p_expected_rate then
+    raise exception 'invoice_rate_changed: la tarifa del cliente cambió';
   end if;
   if coalesce(array_length(p_entry_ids, 1), 0) = 0 then
     raise exception 'invoice_no_entries: no hay horas para facturar';
@@ -89,10 +98,22 @@ begin
 end;
 $$;
 
-revoke all on function public.create_invoice(uuid, date, date, date, uuid[], integer) from public, anon;
-grant execute on function public.create_invoice(uuid, date, date, date, uuid[], integer) to authenticated;
+revoke all on function public.create_invoice(uuid, date, date, date, uuid[], integer, numeric) from public, anon;
+grant execute on function public.create_invoice(uuid, date, date, date, uuid[], integer, numeric) to authenticated;
 
--- Red de seguridad para cualquier insert que no pase por la función.
+-- Red de seguridad para cualquier insert que no pase por la función. Se agrega
+-- NOT VALID para que un invoice histórico en $0 no haga fallar la migración
+-- (y deje sin instalar la función de arriba); se valida si no hay ninguno.
 alter table public.invoices drop constraint if exists invoices_total_amount_positive;
 alter table public.invoices
-  add constraint invoices_total_amount_positive check (total_amount > 0);
+  add constraint invoices_total_amount_positive check (total_amount > 0) not valid;
+
+do $$
+begin
+  if not exists (select 1 from public.invoices where total_amount <= 0) then
+    alter table public.invoices validate constraint invoices_total_amount_positive;
+  else
+    raise notice 'Hay invoices con total <= 0: corregilos y corré VALIDATE CONSTRAINT invoices_total_amount_positive';
+  end if;
+end;
+$$;

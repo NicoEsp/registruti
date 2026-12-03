@@ -388,6 +388,7 @@ function Invoices() {
             setNewTo(null);
             setShowUpgrade(true);
           }}
+          onRateChanged={loadData}
           onCreated={() => {
             setShowNew(false);
             setNewClientId(null);
@@ -413,6 +414,7 @@ function NewInvoiceModal({
   onClose,
   onLimit,
   onCreated,
+  onRateChanged,
 }: {
   clients: Client[];
   clientsLoaded: boolean;
@@ -423,6 +425,8 @@ function NewInvoiceModal({
   onClose: () => void;
   onLimit: () => void;
   onCreated: () => void;
+  /** La tarifa guardada ya no es la del resumen: recargar los clientes. */
+  onRateChanged: () => void;
 }) {
   const now = new Date();
   const [clientId, setClientId] = useState(initialClientId ?? "");
@@ -508,7 +512,7 @@ function NewInvoiceModal({
     ? 0
     : needsRate
       ? Number.isFinite(typedRate) && typedRate > 0
-        ? typedRate
+        ? Math.round(typedRate * 100) / 100
         : 0
       : client.hourly_rate;
   const totalAmount = (totalMinutes / 60) * rate;
@@ -568,6 +572,7 @@ function NewInvoiceModal({
       p_due_date: dueDate || null,
       p_entry_ids: preview.map((e) => e.id),
       p_expected_minutes: totalMinutes,
+      p_expected_rate: rate,
     });
     setBusy(false);
     if (invErr) {
@@ -579,6 +584,12 @@ function NewInvoiceModal({
           "Las horas del período cambiaron mientras armabas el invoice. Revisá el resumen y volvé a intentar."
         );
         setPreviewNonce((n) => n + 1);
+      } else if (invErr.message.includes("invoice_rate_changed")) {
+        setError(
+          "La tarifa del cliente cambió mientras armabas el invoice. Revisá el monto y volvé a intentar."
+        );
+        setRateText("");
+        onRateChanged();
       } else if (invErr.message.includes("invoice_zero_rate")) {
         setError("El cliente no tiene tarifa por hora. Cargala para poder facturarle.");
       } else setError(invErr.message);
