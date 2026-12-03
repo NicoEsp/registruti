@@ -550,13 +550,25 @@ function NewInvoiceModal({
     // Cliente creado al vuelo, sin tarifa: se le guarda la que se cargó acá
     // antes de facturar. Un invoice en $0 no se emite (lo frena también la base).
     if (needsRate) {
-      const { error: rateErr } = await supabase
+      // Solo si sigue sin tarifa: si otra pestaña ya le cargó una, no se pisa.
+      const { data: updated, error: rateErr } = await supabase
         .from("clients")
         .update({ hourly_rate: rate })
-        .eq("id", client.id);
+        .eq("id", client.id)
+        .lte("hourly_rate", 0)
+        .select("id");
       if (rateErr) {
         setBusy(false);
         setError(`No se pudo guardar la tarifa: ${rateErr.message}`);
+        return;
+      }
+      if (!updated || updated.length === 0) {
+        setBusy(false);
+        setError(
+          "El cliente ya tiene una tarifa cargada desde otro lado. Revisá el monto y volvé a intentar."
+        );
+        setRateText("");
+        onRateChanged();
         return;
       }
     }
@@ -573,6 +585,7 @@ function NewInvoiceModal({
       p_entry_ids: preview.map((e) => e.id),
       p_expected_minutes: totalMinutes,
       p_expected_rate: rate,
+      p_expected_currency: client.currency,
     });
     setBusy(false);
     if (invErr) {
@@ -586,7 +599,7 @@ function NewInvoiceModal({
         setPreviewNonce((n) => n + 1);
       } else if (invErr.message.includes("invoice_rate_changed")) {
         setError(
-          "La tarifa del cliente cambió mientras armabas el invoice. Revisá el monto y volvé a intentar."
+          "La tarifa o la moneda del cliente cambió mientras armabas el invoice. Revisá el monto y volvé a intentar."
         );
         setRateText("");
         onRateChanged();

@@ -112,7 +112,7 @@ supabase db push
     definido), cargar también `posthog_host` con ese mismo host; sin esa fila
     el trigger usa `https://us.i.posthog.com`.
 14. `20261203000014_create_invoice_atomic.sql` — RPC `create_invoice()`: valida
-    la tarifa (y que sea la que el usuario vio en el resumen), verifica que las
+    la tarifa y la moneda (y que sean las que el usuario vio en el resumen), verifica que las
     horas sigan siendo las de ese resumen, inserta el
     invoice con sus totales y marca las entradas, todo en una transacción. Si
     algo no cierra no queda nada a medias ni se emite `invoice_created`. Suma
