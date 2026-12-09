@@ -96,7 +96,7 @@ export default function LoginPage() {
         </p>
 
         <p className="mt-3 text-center">
-          <Link href="/" className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
+          <Link href="/" className="text-xs text-slate-600 hover:text-slate-700 hover:underline">
             Volver
           </Link>
         </p>
