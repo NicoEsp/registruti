@@ -15,7 +15,8 @@ export default function LoginPage() {
   const [connectingApp, setConnectingApp] = useState(false);
 
   useEffect(() => {
-    setConnectingApp((peekPostLoginNext() ?? "").startsWith("/oauth/"));
+    const next = peekPostLoginNext() ?? "";
+    setConnectingApp(next.startsWith("/oauth/"));
   }, []);
 
   async function handleGoogle() {
@@ -35,14 +36,14 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
       <div className="w-full max-w-sm">
-        <Link href="/" className="mb-8 flex items-center justify-center gap-2">
+        <div className="mb-8 flex items-center justify-center gap-2">
           <Logo size={40} />
           <Wordmark className="text-2xl text-slate-800" />
-        </Link>
+        </div>
         <div className="rounded-xl bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-semibold">Entrá a tu cuenta</h1>
+          <h1 className="text-lg font-semibold">Creá tu cuenta gratis</h1>
           <p className="mt-1 mb-5 text-sm text-slate-500">
-            Trackeá tus horas y facturá a tus clientes. Gratis y en español.
+            Entrá con Google: si es tu primera vez, la cuenta se crea sola. Gratis y en español.
           </p>
 
           {connectingApp && (
@@ -92,6 +93,12 @@ export default function LoginPage() {
             Política de privacidad
           </Link>
           .
+        </p>
+
+        <p className="mt-3 text-center">
+          <Link href="/" className="text-xs text-slate-400 hover:text-slate-600 hover:underline">
+            Volver
+          </Link>
         </p>
       </div>
     </div>
