@@ -15,9 +15,10 @@ export const CHECKOUT_URL =
   process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? DEFAULT_CHECKOUT_URL;
 export const CHECKOUT_CONTACT_EMAIL = "hola@registruti.app";
 
-// Precio del lifetime access en USD, tal como está cargado en el producto de
-// LemonSqueezy (el checkout es la fuente de verdad; esto es solo para mostrarlo).
-// Con `null` la landing muestra "Pago único" sin monto.
+// Precio del lifetime access en ARS. Fuente única para toda la UI.
+export const LIFETIME_PRICE_ARS = 100_000;
+
+// Precio en USD para internacionalización futura (opcional).
 export const LIFETIME_PRICE_USD: number | null = null;
 
 export interface PlanStatus {
