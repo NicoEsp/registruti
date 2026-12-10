@@ -88,9 +88,10 @@ export default function InvoiceExteriorArticle() {
       </ul>
       <p>
         El domicilio y el ID impositivo del cliente (VAT, EIN, RFC, NIF) no son un campo del
-        invoice. ARCA los pide en la factura E, y muchos departamentos de pagos los quieren ver
-        también en el documento comercial. Si te los piden, ponelos en las notas del invoice. No
-        inventes un segundo total para “incluirlos”.
+        invoice: el formulario arma el documento con el nombre, el contacto y el mail del cliente,
+        y no hay dónde cargar una nota. ARCA los pide en la factura E. Si el área de pagos también
+        los quiere junto con el documento comercial, ponelos en el mail con el que mandás el PDF o
+        el link. No agregues una línea de horas para eso: cambiaría el total.
       </p>
       <p>
         El pie del documento dice que es un detalle de horas y monto a cobrar, no un comprobante

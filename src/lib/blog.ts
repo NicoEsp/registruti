@@ -92,7 +92,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿El invoice tiene que llevar el ID impositivo del cliente?",
-        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) los pide ARCA en la factura E. Si el cliente también los quiere en el invoice, van en las notas, sin cambiar el total.",
+        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) los pide ARCA en la factura E. Si el cliente también los quiere junto con el invoice, van en el mail con el PDF o el link. No hay un campo de notas en el formulario, y una línea de horas extra cambiaría el total.",
       },
     ],
   },
