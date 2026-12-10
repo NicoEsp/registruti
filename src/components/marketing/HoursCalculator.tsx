@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { capture } from "@/lib/analytics";
 import {
@@ -85,13 +85,37 @@ export function formatDecimalHours(minutes: number, locale: string): string {
 const HOURS_LOCALE = "es-AR";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm tabular-nums shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "w-full min-h-11 scroll-mt-40 rounded-lg border border-slate-300 px-2.5 py-2 text-base tabular-nums shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 md:min-h-0 md:scroll-mt-0 md:text-sm";
+
+const fieldLabelClass = "mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500";
+
+/**
+ * En mobile los botones de la barra tienen que medir al menos 44px. Desde
+ * `md` vuelven al tamaño de siempre: la tabla de escritorio no se toca.
+ */
+const toolButtonClass =
+  "inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-medium leading-snug text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 sm:w-auto md:min-h-0 md:w-auto md:py-1.5 md:text-xs";
+
+type RepeatNotice = { tone: "ok" | "incomplete"; text: string };
+
+function parseBreakMinutes(raw: string): number | null {
+  // Number("") es 0, no NaN: vaciar el campo para retipearlo no tiene que
+  // clavarlo en cero.
+  if (raw.trim() === "") return null;
+  const next = Number(raw);
+  if (Number.isNaN(next)) return null;
+  return Math.min(720, Math.max(0, next));
+}
 
 export default function HoursCalculator() {
   const [days, setDays] = useState<DayInput[]>(DEFAULT_DAYS);
   const [roundTo15, setRoundTo15] = useState(false);
   const [rate, setRate] = useState<number>(0);
   const [currency, setCurrency] = useState<string>("USD");
+  const [notice, setNotice] = useState<RepeatNotice | null>(null);
+  const [flashWeekdays, setFlashWeekdays] = useState(false);
+  const noticeTimer = useRef<number | null>(null);
+  const dayCompleteRef = useRef<boolean[] | null>(null);
 
   const selected = findCalculatorCurrency(currency);
 
@@ -101,16 +125,69 @@ export default function HoursCalculator() {
   const averageMinutes = workedDays ? Math.round(totalMinutes / workedDays) : 0;
   const amount = rate > 0 ? (totalMinutes / 60) * rate : 0;
 
+  useEffect(() => {
+    const complete = days.map(
+      (day) => toMinutes(day.start) !== null && toMinutes(day.end) !== null
+    );
+    const previous = dayCompleteRef.current;
+    if (previous) {
+      complete.forEach((isComplete, index) => {
+        if (isComplete && !previous[index]) {
+          // Solo el nombre del día: los horarios no salen del navegador.
+          capture("hours_calculator_day_filled", { day: DAYS[index] });
+        }
+      });
+    }
+    dayCompleteRef.current = complete;
+  }, [days]);
+
+  useEffect(
+    () => () => {
+      if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+    },
+    []
+  );
+
   function updateDay(index: number, patch: Partial<DayInput>) {
     setDays((current) => current.map((day, i) => (i === index ? { ...day, ...patch } : day)));
   }
 
+  function showNotice(next: RepeatNotice) {
+    setNotice(next);
+    setFlashWeekdays(next.tone === "ok");
+    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => {
+      setNotice(null);
+      setFlashWeekdays(false);
+    }, 4000);
+  }
+
   function copyMondayToWeekdays() {
+    const monday = days[0];
+    if (toMinutes(monday.start) === null || toMinutes(monday.end) === null) {
+      capture("hours_calculator_repeat_clicked", { result: "monday_incomplete" });
+      showNotice({
+        tone: "incomplete",
+        text: "Completá la entrada y la salida del lunes, y volvé a tocar.",
+      });
+      return;
+    }
+    capture("hours_calculator_repeat_clicked", { result: "copied" });
     setDays((current) => current.map((day, i) => (i >= 1 && i <= 4 ? { ...current[0] } : day)));
+    showNotice({ tone: "ok", text: "Listo, copiado de martes a viernes." });
   }
 
   function clearAll() {
     setDays(DAYS.map(() => ({ ...REST_DAY })));
+    setNotice(null);
+    setFlashWeekdays(false);
+    if (noticeTimer.current) window.clearTimeout(noticeTimer.current);
+  }
+
+  function onBreakChange(index: number, raw: string) {
+    const next = parseBreakMinutes(raw);
+    if (next === null) return;
+    updateDay(index, { breakMinutes: next });
   }
 
   return (
@@ -122,26 +199,142 @@ export default function HoursCalculator() {
             <p className="text-sm font-medium text-slate-700">
               Entrada, salida y descanso de cada día
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={copyMondayToWeekdays}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
-              >
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+              <button type="button" onClick={copyMondayToWeekdays} className={toolButtonClass}>
                 Repetir el lunes de martes a viernes
               </button>
-              <button
-                type="button"
-                onClick={clearAll}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
-              >
+              <button type="button" onClick={clearAll} className={toolButtonClass}>
                 Vaciar
               </button>
             </div>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+          <p
+            role="status"
+            aria-live="polite"
+            className={
+              notice
+                ? `mt-3 rounded-lg px-3 py-2.5 text-sm ${
+                    notice.tone === "ok" ? "bg-indigo-50 text-indigo-800" : "bg-amber-50 text-amber-950"
+                  }`
+                : "sr-only"
+            }
+          >
+            {notice?.text ?? ""}
+          </p>
+
+          {/*
+            En el flujo, no fija al fondo: una barra inferior en 390×844 tapaba
+            la entrada del lunes entero. Se pega debajo del header mientras se
+            recorren los días y se va con la columna al llegar al resultado.
+          */}
+          {totalMinutes > 0 ? (
+            <div
+              data-hours-summary
+              className="sticky top-16 z-30 -mx-6 mt-4 flex items-center gap-3 border-y border-slate-200 bg-white/95 px-4 py-2 shadow-sm backdrop-blur-md sm:-mx-8 lg:hidden"
+            >
+              <p className="shrink-0 text-lg font-bold leading-none tabular-nums text-slate-900">
+                <span className="mb-0.5 block text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                  Semana
+                </span>
+                {formatHoursMinutes(totalMinutes)}
+              </p>
+              <Link
+                href="/login"
+                onClick={() => capture("hours_calculator_cta_clicked", { placement: "sticky" })}
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-3 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm"
+              >
+                Guardar mis horas por cliente, gratis
+              </Link>
+            </div>
+          ) : null}
+
+          {/*
+            En el teléfono la tabla de 520px vivía en un overflow-x-auto. Ese
+            contenedor se vuelve scroller en los dos ejes, así que un swipe
+            vertical que empieza sobre el nombre del día no mueve la página, y
+            el nombre (texto pelado) no hace nada al tocarlo. Por eso abajo de
+            `md` cada día es una tarjeta, con el nombre asociado a la entrada.
+            La tabla queda para escritorio, sin min-width ni scroll horizontal.
+          */}
+          <ul className="mt-4 space-y-3 md:hidden">
+            {DAYS.map((label, i) => {
+              const day = days[i];
+              const entradaId = `horas-entrada-${i}`;
+              const salidaId = `horas-salida-${i}`;
+              const flashed = flashWeekdays && i >= 1 && i <= 4;
+              return (
+                <li
+                  key={label}
+                  className={`rounded-2xl border px-3 py-3 transition-colors duration-500 ${
+                    flashed ? "border-indigo-400 bg-indigo-100" : "border-slate-200 bg-slate-50/70"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <label
+                      htmlFor={entradaId}
+                      className="flex min-h-11 flex-1 items-center text-base font-semibold text-slate-800"
+                    >
+                      {label}
+                    </label>
+                    <span className="text-base font-semibold tabular-nums text-slate-900">
+                      {perDay[i] > 0 ? formatHoursMinutes(perDay[i]) : "—"}
+                    </span>
+                  </div>
+                  <div className="mt-1 grid grid-cols-1 gap-3 min-[400px]:grid-cols-2">
+                    <div className="min-w-0">
+                      <label htmlFor={entradaId} className={fieldLabelClass}>
+                        Entrada
+                      </label>
+                      <input
+                        id={entradaId}
+                        type="time"
+                        aria-label={`${label}: hora de entrada`}
+                        value={day.start}
+                        onChange={(e) => updateDay(i, { start: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <label htmlFor={salidaId} className={fieldLabelClass}>
+                        Salida
+                      </label>
+                      <input
+                        id={salidaId}
+                        type="time"
+                        aria-label={`${label}: hora de salida`}
+                        value={day.end}
+                        onChange={(e) => updateDay(i, { end: e.target.value })}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3 min-w-0">
+                    <span className={fieldLabelClass}>Descanso</span>
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        aria-label={`${label}: minutos de descanso`}
+                        value={day.breakMinutes}
+                        min={0}
+                        max={720}
+                        step={5}
+                        onChange={(e) => onBreakChange(i, e.target.value)}
+                        className={`${inputClass} min-w-0 flex-1`}
+                      />
+                      <span className="text-sm text-slate-500" aria-hidden>
+                        min
+                      </span>
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-4 hidden md:block">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
                   <th className="pb-2 pr-3 font-medium">Día</th>
@@ -154,10 +347,16 @@ export default function HoursCalculator() {
               <tbody className="divide-y divide-slate-100">
                 {DAYS.map((label, i) => {
                   const day = days[i];
+                  const flashed = flashWeekdays && i >= 1 && i <= 4;
+                  // El fondo va en las celdas: con border-collapse el del <tr>
+                  // no se pinta, y el flash de "copiado" no se vería.
+                  const flashCell = flashed ? "bg-indigo-100" : "";
                   return (
                     <tr key={label}>
-                      <td className="py-2 pr-3 font-medium text-slate-700">{label}</td>
-                      <td className="py-2 pr-3">
+                      <td className={`py-2 pr-3 font-medium text-slate-700 transition-colors duration-500 ${flashCell}`}>
+                        {label}
+                      </td>
+                      <td className={`py-2 pr-3 transition-colors duration-500 ${flashCell}`}>
                         <input
                           type="time"
                           aria-label={`${label}: hora de entrada`}
@@ -166,7 +365,7 @@ export default function HoursCalculator() {
                           className={inputClass}
                         />
                       </td>
-                      <td className="py-2 pr-3">
+                      <td className={`py-2 pr-3 transition-colors duration-500 ${flashCell}`}>
                         <input
                           type="time"
                           aria-label={`${label}: hora de salida`}
@@ -175,7 +374,7 @@ export default function HoursCalculator() {
                           className={inputClass}
                         />
                       </td>
-                      <td className="py-2 pr-3">
+                      <td className={`py-2 pr-3 transition-colors duration-500 ${flashCell}`}>
                         <span className="flex items-center gap-1.5">
                           <input
                             type="number"
@@ -185,15 +384,7 @@ export default function HoursCalculator() {
                             min={0}
                             max={720}
                             step={5}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              // Number("") es 0, no NaN: vaciar el campo para
-                              // retipearlo no tiene que clavarlo en cero.
-                              if (raw.trim() === "") return;
-                              const next = Number(raw);
-                              if (Number.isNaN(next)) return;
-                              updateDay(i, { breakMinutes: Math.min(720, Math.max(0, next)) });
-                            }}
+                            onChange={(e) => onBreakChange(i, e.target.value)}
                             className={`${inputClass} w-20`}
                           />
                           <span className="text-xs text-slate-500" aria-hidden>
@@ -201,7 +392,9 @@ export default function HoursCalculator() {
                           </span>
                         </span>
                       </td>
-                      <td className="py-2 text-right font-semibold tabular-nums text-slate-900">
+                      <td
+                        className={`py-2 text-right font-semibold tabular-nums text-slate-900 transition-colors duration-500 ${flashCell}`}
+                      >
                         {perDay[i] > 0 ? formatHoursMinutes(perDay[i]) : "—"}
                       </td>
                     </tr>
@@ -216,7 +409,7 @@ export default function HoursCalculator() {
               type="checkbox"
               checked={roundTo15}
               onChange={(e) => setRoundTo15(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 md:h-4 md:w-4"
             />
             <span>
               Redondear cada día a bloques de 15 minutos.{" "}
@@ -273,7 +466,7 @@ export default function HoursCalculator() {
                     const next = Number(e.target.value);
                     setRate(Number.isNaN(next) || next < 0 ? 0 : next);
                   }}
-                  className="w-full rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-sm tabular-nums text-white placeholder:text-indigo-200 focus:border-white focus:outline-none"
+                  className="w-full min-h-11 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-base tabular-nums text-white placeholder:text-indigo-200 focus:border-white focus:outline-none md:min-h-0 md:text-sm"
                 />
               </label>
               <label className="block">
@@ -281,7 +474,7 @@ export default function HoursCalculator() {
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="rounded-lg border border-white/30 bg-white/10 px-2 py-2 text-sm text-white focus:border-white focus:outline-none [&>option]:text-slate-900"
+                  className="min-h-11 rounded-lg border border-white/30 bg-white/10 px-2 py-2 text-base text-white focus:border-white focus:outline-none md:min-h-0 md:text-sm [&>option]:text-slate-900"
                 >
                   {CALCULATOR_CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -314,7 +507,7 @@ export default function HoursCalculator() {
           <Link
             href="/login"
             onClick={() => capture("hours_calculator_cta_clicked")}
-            className="mt-6 block rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+            className="mt-6 flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
           >
             Guardar mis horas por cliente, gratis
           </Link>
