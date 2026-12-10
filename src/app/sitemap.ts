@@ -13,7 +13,8 @@ import { POSTS } from "@/lib/blog";
 // 24/10: auditoría SEO. Home: bloque de las dos calculadoras y FAQ enlazada a
 // la guía de control de horas. Landings: title y H2 del veredicto propios.
 // Calculadora de tarifa: title, description y enlaces a la de horas.
-const HOME_UPDATED = "2026-10-24";
+const HOME_UPDATED = "2026-12-09";
+const PRECIOS_UPDATED = "2026-12-09";
 const TOGGL_UPDATED = "2026-10-24";
 const CLOCKIFY_UPDATED = "2026-10-24";
 const HARVEST_UPDATED = "2026-10-24";
@@ -52,6 +53,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(HOME_UPDATED),
       changeFrequency: "weekly",
       priority: 1,
+    },
+    {
+      url: `${SITE_URL}/precios`,
+      lastModified: new Date(PRECIOS_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.95,
     },
     {
       url: `${SITE_URL}/alternativa-toggl-track`,

@@ -8,6 +8,7 @@ import {
   CHECKOUT_URL,
   FREE_CLIENT_LIMIT,
   FREE_INVOICE_LIMIT,
+  LIFETIME_PRICE_ARS,
 } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 
@@ -24,7 +25,7 @@ const COPY: Record<Reason, { title: string; blocked: string }> = {
   },
   general: {
     title: "Registruti, para siempre",
-    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} invoices. Desbloqueá todo de por vida con un único pago.`,
+    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} invoices. Desbloqueá todo de por vida con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}.`,
   },
 };
 
@@ -73,6 +74,18 @@ export default function UpgradeModal({
           <p className="mt-1 text-amber-700">{copy.blocked}</p>
         </div>
 
+        <div className="rounded-lg border-2 border-indigo-100 bg-indigo-50 px-4 py-3">
+          <p className="text-center text-xs font-medium uppercase tracking-wide text-indigo-600">
+            Pago único, sin suscripción
+          </p>
+          <p className="mt-1 text-center text-3xl font-bold tracking-tight text-slate-900">
+            ARS {LIFETIME_PRICE_ARS.toLocaleString("es-AR")}
+          </p>
+          <p className="mt-1 text-center text-xs text-slate-600">
+            Acceso de por vida, todas las actualizaciones
+          </p>
+        </div>
+
         <ul className="space-y-2">
           {BENEFITS.map((b) => (
             <li key={b} className="flex items-start gap-2 text-sm text-slate-700">
@@ -92,7 +105,7 @@ export default function UpgradeModal({
               event.preventDefault();
               return;
             }
-            capture("checkout_clicked", { reason });
+            capture("checkout_clicked", { reason, location: "paywall_modal" });
           }}
           aria-disabled={href === null}
           target={external ? "_blank" : undefined}

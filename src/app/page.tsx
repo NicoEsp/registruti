@@ -5,7 +5,7 @@ import Wordmark from "@/components/Wordmark";
 import LandingAuthRedirect from "@/components/LandingAuthRedirect";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
-import { LIFETIME_PRICE_USD } from "@/lib/plan";
+import { LIFETIME_PRICE_ARS, LIFETIME_PRICE_USD } from "@/lib/plan";
 import {
   SITE_AUTHOR,
   SITE_DESCRIPTION,
@@ -158,7 +158,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: "¿Cuánto cuesta Registruti?",
-    a: "El plan gratis no vence nunca e incluye todas las funcionalidades —tracker, reportes, invoices en PDF con link público y conexión MCP— con un tope de 3 clientes activos y 4 invoices. Si necesitás más, el lifetime access desbloquea clientes e invoices ilimitados con un único pago de por vida: no hay suscripción mensual ni anual.",
+    a: `El plan gratis no vence nunca e incluye todas las funcionalidades —tracker, reportes, invoices en PDF con link público y conexión MCP— con un tope de 3 clientes activos y 4 invoices. Si necesitás más, el lifetime access desbloquea clientes e invoices ilimitados con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} de por vida: no hay suscripción mensual ni anual.`,
   },
   {
     q: "¿Cómo llevo el control de horas como freelancer?",
@@ -543,17 +543,10 @@ export default function LandingPage() {
               Sin suscripción
             </span>
             <h3 className="text-lg font-semibold">Lifetime access</h3>
-            {LIFETIME_PRICE_USD === null ? (
-              <>
-                <p className="mt-1 text-3xl font-bold tracking-tight">Pago único</p>
-                <p className="text-sm text-slate-500">una vez, tuyo de por vida</p>
-              </>
-            ) : (
-              <>
-                <p className="mt-1 text-3xl font-bold tracking-tight">USD {LIFETIME_PRICE_USD}</p>
-                <p className="text-sm text-slate-500">pago único, tuyo de por vida</p>
-              </>
-            )}
+            <p className="mt-1 text-3xl font-bold tracking-tight">
+              ARS {LIFETIME_PRICE_ARS.toLocaleString("es-AR")}
+            </p>
+            <p className="text-sm text-slate-500">pago único, tuyo de por vida</p>
             <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
               {[
                 "Todo lo del plan gratis",
