@@ -57,7 +57,9 @@ export default function FacturaCArticle() {
         </li>
         <li>
           <strong>No la usás</strong> para un cliente del exterior que usa el servicio afuera: eso es
-          exportación de servicios y va con factura E, también en Comprobantes en línea.
+          exportación de servicios y va con factura E, también en Comprobantes en línea. Cómo encaja
+          ese cobro en la categoría está en{" "}
+          <Link href="/blog/monotributo-y-cobrar-del-exterior">monotributo y cobrar del exterior</Link>.
         </li>
       </ul>
 
@@ -242,7 +244,12 @@ export default function FacturaCArticle() {
         total y tus datos de pago, más un link público para que el cliente lo vea sin crear cuenta.
         El invoice no reemplaza la factura C (y lo dice al pie); te da el número exacto para
         hacerla y el respaldo de dónde salió.{" "}
-        <Link href="/invoice-de-ejemplo">Así se ve uno</Link>.
+        <Link href="/invoice-de-ejemplo">Así se ve uno</Link>. Si el cliente está en el exterior,
+        el documento comercial tiene otros datos de pago y otra factura al lado:{" "}
+        <Link href="/blog/invoice-para-clientes-del-exterior">
+          cómo hacer un invoice para clientes del exterior
+        </Link>
+        .
       </p>
 
       <p>

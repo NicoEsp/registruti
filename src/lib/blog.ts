@@ -48,6 +48,103 @@ export interface BlogPost {
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "invoice-para-clientes-del-exterior",
+    title: "Cómo hacer un invoice para clientes del exterior",
+    // Con la plantilla "| Registruti" da 61 caracteres y el final se corta.
+    metaTitle: "Cómo hacer un invoice para el exterior | Registruti",
+    description:
+      "Qué datos lleva un invoice para un cliente del exterior, en qué se diferencia de la factura C y de la E, y cómo indicar cómo te pagan.",
+    date: "10 de diciembre de 2026",
+    dateISO: "2026-12-10",
+    tag: "Facturación",
+    readingMinutes: 8,
+    // El término "factura E" lo trabaja la guía de ARCA. Acá la intención es
+    // el documento comercial: el que el cliente del exterior aprueba y paga.
+    keywords: [
+      "invoice para clientes del exterior",
+      "cómo hacer un invoice",
+      "invoice vs factura",
+      "invoice freelance",
+      "cómo cobrar a un cliente del exterior",
+      "invoice en dólares freelance",
+    ],
+    related: [
+      "factura-e-servicios-al-exterior",
+      "monotributo-y-cobrar-del-exterior",
+      "factura-c",
+    ],
+    faqs: [
+      {
+        q: "¿Un invoice reemplaza la factura de ARCA?",
+        a: "No. El invoice es el documento comercial: horas, tarifa, total y cómo pagarte. No lleva CAE. La factura electrónica la seguís emitiendo en ARCA por el mismo total. En el monotributo es factura C si el cliente está en Argentina y factura E si el servicio se usa en el exterior.",
+      },
+      {
+        q: "¿Qué diferencia hay entre un invoice, una factura C y una factura E?",
+        a: "El invoice lo armás vos para que el cliente apruebe el pago. La factura C y la factura E las emite ARCA y son el comprobante fiscal. La C es para una venta local de un monotributista. La E es para una exportación de servicios. Los tres, cuando corresponden juntos, tienen que mostrar el mismo total.",
+      },
+      {
+        q: "¿En qué moneda hago el invoice si el cliente está en el exterior?",
+        a: "En la moneda que pactaron. Si el acuerdo es en dólares, el invoice va en dólares. No lo conviertas a pesos por tu cuenta: esa conversión la hace ARCA al emitir la factura E, con la cotización que carga el sistema.",
+      },
+      {
+        q: "¿Qué pongo en el invoice para que me paguen?",
+        a: "Los datos que tu banco o la plataforma te pide que le pases al cliente: titular y cuenta si es una transferencia, o el mail o el usuario si cobrás por PayPal o Wise. Un alias de una cuenta en pesos de Argentina no le alcanza a un cliente de afuera. La comisión de la plataforma no se resta del total.",
+      },
+      {
+        q: "¿El invoice tiene que llevar el ID impositivo del cliente?",
+        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) los pide ARCA en la factura E. Si el cliente también los quiere junto con el invoice, van en el mail con el PDF o el link. No hay un campo de notas en el formulario, y una línea de horas extra cambiaría el total.",
+      },
+    ],
+  },
+  {
+    slug: "monotributo-y-cobrar-del-exterior",
+    title: "Monotributo y cobrar del exterior",
+    description:
+      "Si cobrás del exterior en el monotributo: factura E y no C, el equivalente en pesos que entra en los topes, y qué no hace falta inscribir.",
+    date: "10 de diciembre de 2026",
+    dateISO: "2026-12-10",
+    tag: "Facturación",
+    readingMinutes: 7,
+    // "Factura E" y el paso a paso en ARCA son de la otra guía. Acá la
+    // pregunta es el régimen: si el cobro de afuera entra en el monotributo
+    // y contra qué tope.
+    keywords: [
+      "monotributo cobrar del exterior",
+      "exportar servicios monotributo",
+      "ingresos del exterior monotributo",
+      "monotributo exportación de servicios",
+      "tope monotributo exportación",
+      "clientes del exterior monotributo",
+    ],
+    related: [
+      "factura-e-servicios-al-exterior",
+      "invoice-para-clientes-del-exterior",
+      "factura-c",
+    ],
+    faqs: [
+      {
+        q: "¿Un monotributista puede cobrar del exterior?",
+        a: "Sí. ARCA dice que los monotributistas pueden exportar servicios sin superar los límites de facturación de la categoría máxima de su actividad. No hace falta pasarse de régimen para facturar esa exportación, y no tienen obligación de inscribirse en el Registro de exportadores.",
+      },
+      {
+        q: "¿Los dólares del exterior suman para el monotributo?",
+        a: "Suma el equivalente en pesos que queda en la factura E, no el monto en dólares. Los topes de facturación están publicados en pesos. Por eso un mes igual en dólares puede acercarte al tope cuando se mueve la cotización.",
+      },
+      {
+        q: "¿Le hago factura C o factura E a un cliente del exterior?",
+        a: "Factura E, si el servicio se utiliza en el exterior. ARCA indica que el monotributista emite comprobantes tipo C, excepto en una exportación, que corresponde tipo E. Un cliente argentino que paga en dólares no es exportación: eso sigue siendo factura C.",
+      },
+      {
+        q: "¿Tengo que inscribirme en el Registro de exportadores?",
+        a: "No. En la página de exportación de servicios del monotributo, ARCA dice que el monotributista no tiene obligación de inscribirse en el Registro de exportadores.",
+      },
+      {
+        q: "¿Qué cotización uso para pasar la factura del exterior a pesos?",
+        a: "La que carga ARCA al emitir, no una que calcules vos. La página de monotributo habla del tipo de cambio comprador del Banco Nación del día anterior, y la de comprobantes de exportación habla del tipo de cambio vendedor divisa del cierre del día hábil anterior. No elijas entre las dos a mano: el equivalente en pesos que queda en la factura es el que se compara con los topes.",
+      },
+    ],
+  },
+  {
     slug: "cobrar-por-hora-o-por-proyecto",
     title: "¿Cobrar por hora o por proyecto? Cómo decidir y cotizar cada uno",
     // El título completo con marca da 77 caracteres y se corta en Google.
@@ -56,7 +153,7 @@ export const POSTS: BlogPost[] = [
       "Cuándo conviene cobrar por hora, por proyecto o con un retainer mensual, y cómo cotizar un proyecto desde tu tarifa por hora sin regalar horas ni alcance.",
     date: "4 de septiembre de 2026",
     dateISO: "2026-09-04",
-    updatedISO: "2026-10-24",
+    updatedISO: "2026-12-10",
     tag: "Guías",
     readingMinutes: 8,
     // Segunda pieza del cluster de tarifa: /cuanto-cobrar-por-hora responde
@@ -70,7 +167,7 @@ export const POSTS: BlogPost[] = [
       "tarifa por proyecto",
       "retainer mensual freelance",
     ],
-    related: ["control-de-horas-trabajadas", "factura-c", "mejores-time-trackers-freelancers"],
+    related: ["control-de-horas-trabajadas", "factura-c", "invoice-para-clientes-del-exterior"],
   },
   {
     slug: "mejores-alternativas-toggl-track",
@@ -198,6 +295,7 @@ export const POSTS: BlogPost[] = [
       "Qué es la factura C, quién la emite y cómo hacerla en Comprobantes en línea de ARCA: punto de venta, receptor, período y detalle de horas, paso a paso.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
+    updatedISO: "2026-12-10",
     tag: "Facturación",
     readingMinutes: 9,
     // "Factura C" tiene 5.200 búsquedas por mes en Argentina y la hace el
@@ -214,7 +312,11 @@ export const POSTS: BlogPost[] = [
       "qué es la factura C",
       "punto de venta ARCA",
     ],
-    related: ["factura-e-servicios-al-exterior", "control-de-horas-trabajadas", "cobrar-por-hora-o-por-proyecto"],
+    related: [
+      "factura-e-servicios-al-exterior",
+      "invoice-para-clientes-del-exterior",
+      "monotributo-y-cobrar-del-exterior",
+    ],
     faqs: [
       {
         q: "¿Qué es la factura C?",
@@ -250,6 +352,7 @@ export const POSTS: BlogPost[] = [
       "Cómo emitir la factura E de exportación de servicios en ARCA siendo monotributista o inscripto: datos del cliente del exterior, moneda y cotización.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
+    updatedISO: "2026-12-10",
     tag: "Facturación",
     readingMinutes: 8,
     // "Factura E" tiene 1.000 búsquedas por mes en Argentina: el freelance que
@@ -264,7 +367,7 @@ export const POSTS: BlogPost[] = [
       "factura E en dólares",
       "cobrar del exterior freelance",
     ],
-    related: ["factura-c", "control-de-horas-trabajadas", "cobrar-por-hora-o-por-proyecto"],
+    related: ["factura-c", "invoice-para-clientes-del-exterior", "monotributo-y-cobrar-del-exterior"],
     faqs: [
       {
         q: "¿Qué es la factura E?",

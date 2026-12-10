@@ -231,7 +231,13 @@ export default function CobrarPorHoraOProyectoArticle() {
           <strong>Por hora:</strong> la factura lleva el detalle de horas (fecha, descripción,
           duración), la tarifa y el total. Es lo que hace que el cliente entienda qué pagó. En
           Registruti elegís cliente y período y la factura se arma desde las horas registradas, con
-          un link público para que el cliente vea el detalle sin crear cuenta.
+          un link público para que el cliente vea el detalle sin crear cuenta. Si ese cliente está
+          en el exterior, ese documento es un invoice y no reemplaza la factura E: cómo armarlo
+          está en{" "}
+          <Link href="/blog/invoice-para-clientes-del-exterior">
+            cómo hacer un invoice para clientes del exterior
+          </Link>
+          .
         </li>
         <li>
           <strong>Por proyecto:</strong> una factura por hito, con la descripción del entregable y
