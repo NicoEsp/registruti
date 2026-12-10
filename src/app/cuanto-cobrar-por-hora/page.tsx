@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/cuanto-cobrar-por-hora`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y RATE_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-07-31";
-const UPDATED_ISO = "2026-10-24";
+const UPDATED_ISO = "2026-12-10";
 
 // Es la página que más impresiones trae desde Google (481 en tres meses, en
 // posición 7) y la que menos clics convierte: 4. La query principal es
@@ -331,7 +331,22 @@ export default function CuantoCobrarPorHoraPage() {
             Estos rangos sirven para saber si tu número está en el mapa, no para fijar tu precio.
             Son tarifas en dólares para clientes que pagan en dólares; para clientes locales en
             moneda local suelen quedar por debajo. Y dentro de cada rango, lo que te mueve hacia
-            arriba es lo de siempre: seniority, especialización y el tamaño del cliente.
+            arriba es lo de siempre: seniority, especialización y el tamaño del cliente. Si facturás
+            ese trabajo desde el monotributo, el comprobante y el tope en pesos están en{" "}
+            <Link
+              href="/blog/monotributo-y-cobrar-del-exterior"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              monotributo y cobrar del exterior
+            </Link>
+            , y el documento que el cliente usa para pagarte en{" "}
+            <Link
+              href="/blog/invoice-para-clientes-del-exterior"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              cómo hacer un invoice para clientes del exterior
+            </Link>
+            .
           </p>
           <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
             <table className="w-full text-sm">

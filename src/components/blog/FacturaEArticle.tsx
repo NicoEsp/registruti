@@ -155,7 +155,9 @@ export default function FacturaEArticle() {
         <li>
           <strong>Monotributo:</strong> el equivalente en pesos (a la cotización de la factura) suma
           al total anual que define tu categoría. Un freelance que cobra en dólares puede pasarse
-          del tope sin darse cuenta: llevá la cuenta mes a mes.
+          del tope sin darse cuenta: llevá la cuenta mes a mes. Qué entra en esos topes y qué no
+          hace falta inscribir está en{" "}
+          <Link href="/blog/monotributo-y-cobrar-del-exterior">monotributo y cobrar del exterior</Link>.
         </li>
         <li>
           <strong>Responsable inscripto:</strong> la exportación de servicios no genera IVA
@@ -206,7 +208,12 @@ export default function FacturaEArticle() {
         ese cliente, en su moneda (dólar, euro, libra y 6 más), con el detalle por día, tu
         identificación fiscal, tus datos de pago (cuenta, PayPal, Wise…) y un link público para que
         lo vea sin crear cuenta. Es el documento comercial; la factura E la seguís haciendo en
-        ARCA con ese total. <Link href="/invoice-de-ejemplo">Así se ve uno</Link>.
+        ARCA con ese total. <Link href="/invoice-de-ejemplo">Así se ve uno</Link>. Qué campos
+        llevar, en qué idioma y cómo indicar el pago está en{" "}
+        <Link href="/blog/invoice-para-clientes-del-exterior">
+          cómo hacer un invoice para clientes del exterior
+        </Link>
+        .
       </p>
 
       <p>
