@@ -64,8 +64,14 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  * - `checkout_clicked` — clic en "Desbloquear lifetime access" (salida a LemonSqueezy).
  * - `calculator_cta_clicked` — clic en el CTA de la calculadora de tarifa (salida a /login).
  * - `hours_calculator_cta_clicked` — clic en el CTA de la calculadora de horas
- *   trabajadas (salida a /login). Sin propiedades, como el anterior: la página
- *   promete que lo que se carga no sale del navegador.
+ *   trabajadas (salida a /login). El de la tarjeta no manda propiedades. El
+ *   resumen que en mobile se pega debajo del header manda solo
+ *   `placement: "sticky"`, para poder separar los dos. Nunca las horas ni la
+ *   tarifa: la página promete que lo que se carga no sale del navegador.
+ * - `hours_calculator_repeat_clicked` — clic en "Repetir el lunes de martes a
+ *   viernes". `result` es "copied" o "monday_incomplete". Sin los horarios.
+ * - `hours_calculator_day_filled` — un día pasó a tener entrada y salida.
+ *   `day` es el nombre ("Jueves"), nunca el horario.
  * - `client_created` — se creó un cliente: desde el wizard, desde Clientes,
  *   al vuelo desde el tracker / registro rápido, o por MCP (`source: "mcp"`,
  *   sale del servidor como el de horas).
@@ -81,6 +87,8 @@ export type AnalyticsEvent =
   | "checkout_clicked"
   | "calculator_cta_clicked"
   | "hours_calculator_cta_clicked"
+  | "hours_calculator_repeat_clicked"
+  | "hours_calculator_day_filled"
   | "client_created"
   | "invoice_viewed";
 
