@@ -7,15 +7,16 @@
  * el crawleo.
  *
  * Los anchors van con `/` adelante a propósito: los mismos componentes se
- * renderizan en la landing y fuera de ella, así que `/#precios` tiene que
- * funcionar desde cualquier página.
+ * renderizan en la landing y fuera de ella, así que `/#funcionalidades` tiene
+ * que funcionar desde cualquier página. "Precios" apunta a `/precios`, la
+ * página indexable; la sección de la home conserva su ancla `#precios`.
  */
 
 export type NavLink = { href: string; label: string };
 
 /** Header. Tres links: cualquier cosa extra vuelve a romper el layout. */
 export const PRIMARY_NAV: NavLink[] = [
-  { href: "/#precios", label: "Precios" },
+  { href: "/precios", label: "Precios" },
   { href: "/cuanto-cobrar-por-hora", label: "Calculadora" },
   { href: "/blog", label: "Blog" },
 ];
@@ -40,7 +41,7 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
     links: [
       { href: "/#funcionalidades", label: "Funcionalidades" },
       { href: "/#como-funciona", label: "Cómo funciona" },
-      { href: "/#precios", label: "Precios" },
+      { href: "/precios", label: "Precios" },
       { href: "/time-tracker-gratis", label: "Time tracker gratis" },
       { href: "/blog/mcp", label: "Conectar con Claude (MCP)" },
       { href: "/login", label: "Iniciar sesión" },
