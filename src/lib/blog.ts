@@ -48,6 +48,95 @@ export interface BlogPost {
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "horas-facturables",
+    title: "Horas facturables: qué son y cómo calcularlas",
+    description:
+      "Qué es una hora facturable, cómo calcular las horas facturables y la tarifa efectiva, y cómo armar el reporte de horas para un cliente.",
+    date: "11 de diciembre de 2026",
+    dateISO: "2026-12-11",
+    tag: "Guías",
+    readingMinutes: 8,
+    keywords: [
+      "horas facturables",
+      "qué son las horas facturables",
+      "cómo calcular horas facturables",
+      "reporte de horas para cliente",
+      "tarifa efectiva por hora",
+      "horas no facturables",
+    ],
+    related: [
+      "control-de-horas-trabajadas",
+      "cobrar-por-hora-o-por-proyecto",
+      "invoice-para-clientes-del-exterior",
+    ],
+    faqs: [
+      {
+        q: "¿Qué son las horas facturables?",
+        a: "Son las horas de trabajo que le cobrás a un cliente. Las horas no facturables son las de tu propio negocio: buscar clientes, cotizar, administrar, aprender una herramienta, facturar y cobrar. Las dos se registran. Solo las facturables se multiplican por la tarifa.",
+      },
+      {
+        q: "¿Cómo se calculan las horas facturables?",
+        a: "Sumá solo las horas del período que le vas a cobrar a un cliente. Pasá los minutos a decimal dividiéndolos por 60: 7:45 son 7,75, no 7,45. Multiplicá ese decimal por la tarifa de ese cliente. Las horas de administración y de venta no entran en la suma.",
+      },
+      {
+        q: "¿Qué diferencia hay entre horas trabajadas y horas facturables?",
+        a: "Las horas trabajadas son todo lo que laburaste: salida menos entrada, menos descansos. Las facturables son el recorte que tiene un cliente que las paga. En el ejemplo de esta guía hay 25:00 trabajadas y 20:45 facturables. Las 4:15 restantes no se le cobran a nadie.",
+      },
+      {
+        q: "¿Cómo se calcula la tarifa efectiva por hora?",
+        a: "Dividí lo facturado en el período por todas las horas trabajadas, no solo por las facturables. En el ejemplo, USD 912,50 en 25 horas dan USD 36,50 de tarifa efectiva, aunque los clientes vean USD 40 y USD 50. La efectiva no se manda en el reporte: sirve para ver qué rindió el tiempo.",
+      },
+      {
+        q: "¿Qué lleva un reporte de horas para el cliente?",
+        a: "El período, y solo las líneas de ese cliente: fecha, descripción, horas e importe de cada una, más el total de horas, la tarifa y el importe. No incluye otros clientes ni el trabajo interno. Ese importe tiene que ser el mismo del invoice.",
+      },
+    ],
+  },
+  {
+    slug: "toggl-2-en-espanol",
+    title: "Toggl 2.0 en español: qué cambió y cuánto sale",
+    description:
+      "Qué es Toggl 2.0, qué pasó con Toggl Track, si la interfaz está en español y cuánto salen los planes según el sitio oficial de Toggl.",
+    date: "11 de diciembre de 2026",
+    dateISO: "2026-12-11",
+    tag: "Comparativas",
+    readingMinutes: 9,
+    keywords: [
+      "Toggl 2.0 en español",
+      "Toggl Track vs Toggl 2.0",
+      "qué pasó con Toggl Track",
+      "Toggl 2.0 precio",
+      "Toggl Focus",
+    ],
+    related: [
+      "mejores-alternativas-toggl-track",
+      "mejores-time-trackers-freelancers",
+      "control-de-horas-trabajadas",
+    ],
+    faqs: [
+      {
+        q: "¿Qué es Toggl 2.0?",
+        a: "Es el nombre que Toggl usó durante unos meses para el producto que antes llamaba Toggl Focus. En septiembre de 2026 pasó a ser el producto principal y quedó llamado Toggl. Quien se registra ahora entra a esa experiencia. En algunas pantallas sigue diciendo Toggl 2.0: la documentación dice que es el mismo producto.",
+      },
+      {
+        q: "¿Qué pasó con Toggl Track?",
+        a: "Sigue disponible. Toggl dice que no hay migración obligatoria ni fecha de cierre, y que quien ya tiene cuenta puede seguir usándolo en la web, el escritorio y el celular. La página que compara los dos productos dice que Toggl Plan también sigue disponible.",
+      },
+      {
+        q: "¿Toggl 2.0 está en español?",
+        a: "La documentación del perfil dice que Toggl 2.0 se muestra en el idioma que elijas, y que al 11 de diciembre de 2026 soporta alemán, inglés, español, estonio, francés, italiano, japonés, portugués de Brasil, esloveno, filipino y chino. Toggl Track es otra cosa: su artículo de ayuda, actualizado el 24 de julio de 2026, dice que la web de Track está solo en inglés y que las apps móviles soportan inglés, japonés, portugués de Brasil y francés.",
+      },
+      {
+        q: "¿Cuánto sale Toggl 2.0?",
+        a: "En toggl.com/pricing, el 11 de diciembre de 2026: Free, USD 0, hasta 3 usuarios. Starter, USD 9 por usuario por mes con pago anual, o USD 12 mes a mes. Premium, USD 16 por usuario por mes con pago anual, o USD 24 mes a mes. Enterprise no publica un precio. Time Off Management sale USD 2 por usuario por mes (USD 24 al año) y Capacity Management USD 6 por usuario por mes (USD 60 al año; en la vista anual de la página de precios figura USD 5 por mes).",
+      },
+      {
+        q: "¿El plan gratis incluye tarifas facturables?",
+        a: "No. La documentación de planes pone las billable rates en Starter y en los planes superiores. Crear, finalizar y descargar un invoice, con el importe cargado a mano, sí está en Free. Las tarifas guardadas y sacar el pie “Made with Toggl” arrancan en Starter.",
+      },
+    ],
+  },
+  {
     slug: "invoice-para-clientes-del-exterior",
     title: "Cómo hacer un invoice para clientes del exterior",
     // Con la plantilla "| Registruti" da 61 caracteres y el final se corta.
@@ -153,7 +242,7 @@ export const POSTS: BlogPost[] = [
       "Cuándo conviene cobrar por hora, por proyecto o con un retainer mensual, y cómo cotizar un proyecto desde tu tarifa por hora sin regalar horas ni alcance.",
     date: "4 de septiembre de 2026",
     dateISO: "2026-09-04",
-    updatedISO: "2026-12-10",
+    updatedISO: "2026-12-11",
     tag: "Guías",
     readingMinutes: 8,
     // Segunda pieza del cluster de tarifa: /cuanto-cobrar-por-hora responde
@@ -167,7 +256,7 @@ export const POSTS: BlogPost[] = [
       "tarifa por proyecto",
       "retainer mensual freelance",
     ],
-    related: ["control-de-horas-trabajadas", "factura-c", "invoice-para-clientes-del-exterior"],
+    related: ["horas-facturables", "control-de-horas-trabajadas", "invoice-para-clientes-del-exterior"],
   },
   {
     slug: "mejores-alternativas-toggl-track",
@@ -177,7 +266,7 @@ export const POSTS: BlogPost[] = [
       "Comparamos 6 alternativas a Toggl Track con precios reales, idioma y facturación incluida, en una tabla para elegir rápido.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-10-24",
+    updatedISO: "2026-12-11",
     tag: "Comparativas",
     readingMinutes: 9,
     // Intención de listicle/comparativa (plural). El término comercial en
@@ -192,7 +281,7 @@ export const POSTS: BlogPost[] = [
       "comparativa de time trackers",
       "time tracking para freelancers",
     ],
-    related: ["mejores-time-trackers-freelancers", "control-de-horas-trabajadas", "mcp"],
+    related: ["toggl-2-en-espanol", "mejores-time-trackers-freelancers", "control-de-horas-trabajadas"],
   },
   {
     slug: "mejores-time-trackers-freelancers",
@@ -201,7 +290,7 @@ export const POSTS: BlogPost[] = [
       "¿Qué time tracker te conviene si sos freelancer? Los comparamos según lo que necesitás: facturar tus horas, cronómetro automático, precio real y español.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-09-04",
+    updatedISO: "2026-12-11",
     tag: "Comparativas",
     readingMinutes: 8,
     keywords: [
@@ -212,7 +301,7 @@ export const POSTS: BlogPost[] = [
       "control de horas freelance",
       "software de time tracking",
     ],
-    related: ["mejores-alternativas-toggl-track", "control-de-horas-trabajadas", "mcp"],
+    related: ["toggl-2-en-espanol", "mejores-alternativas-toggl-track", "control-de-horas-trabajadas"],
   },
   {
     slug: "control-de-horas-trabajadas",
@@ -222,7 +311,7 @@ export const POSTS: BlogPost[] = [
       "Cómo llevar el registro de horas trabajadas por cliente sin que se escape nada, con una planilla gratis para descargar y cuándo conviene pasar a una app.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-10-24",
+    updatedISO: "2026-12-11",
     tag: "Guías",
     readingMinutes: 11,
     // Para "control de horas trabajadas" Google no muestra guías: muestra
@@ -239,7 +328,7 @@ export const POSTS: BlogPost[] = [
       "horas facturables",
       "facturar por hora",
     ],
-    related: ["cobrar-por-hora-o-por-proyecto", "factura-c", "mejores-time-trackers-freelancers"],
+    related: ["horas-facturables", "cobrar-por-hora-o-por-proyecto", "factura-c"],
     faqs: [
       {
         q: "¿Cómo se calculan las horas trabajadas?",
