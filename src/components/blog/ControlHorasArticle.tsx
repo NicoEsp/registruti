@@ -301,7 +301,8 @@ export default function ControlHorasArticle() {
         <strong>si es facturable o no</strong>. Las horas no facturables (tu web, propuestas,
         administración) también se registran: son las que te muestran tu tarifa efectiva real y
         cuánto te cuesta conseguir cada proyecto. En la planilla, eso es el cliente “Mi negocio”
-        con tarifa cero.
+        con tarifa cero. Cómo calcular esa cuenta, y qué incluir en el reporte que ve el cliente,
+        está en la <Link href="/blog/horas-facturables">guía de horas facturables</Link>.
       </p>
 
       <h3 id="regla-5">5. Cerrá la semana con una revisión de 5 minutos</h3>
