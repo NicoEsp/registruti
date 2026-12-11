@@ -92,7 +92,8 @@ export default function HorasFacturablesArticle() {
       <h2 id="tarifa-efectiva">La tarifa efectiva no es la que ve el cliente</h2>
       <p>
         La tarifa del cliente es lo que acordaron por cada hora facturable. La tarifa efectiva es
-        lo que te quedó por cada hora que trabajaste, incluidas las que nadie pagó.
+        lo facturado en el período, dividido por todas las horas que trabajaste, incluidas las que
+        nadie pagó.
       </p>
       <ul>
         <li>
@@ -136,9 +137,10 @@ export default function HorasFacturablesArticle() {
         </li>
       </ul>
       <p>
-        No van las horas de otros clientes ni las no facturables. No van tus costos ni la comisión
-        de la plataforma: eso baja tu tarifa efectiva, no el total que el cliente aprobó. El
-        importe del reporte y el del invoice tienen que ser el mismo número.
+        No van las horas de otros clientes ni las no facturables. Tus costos y la comisión de la
+        plataforma tampoco se restan del reporte ni del invoice: el total que el cliente aprobó no
+        se toca. Esos gastos bajan lo que te queda neto, no la tarifa efectiva. El importe del
+        reporte y el del invoice tienen que ser el mismo número.
       </p>
 
       <h2 id="ejemplo">Ejemplo: una semana, de las horas al reporte</h2>
