@@ -315,7 +315,15 @@ export default function CuantoCobrarPorHoraPage() {
           <p className="mt-5 text-slate-700">
             Corregidas las tres, la tarifa real suele quedar entre un 50% y un 200% por encima de
             la cuenta ingenua (con los valores por defecto de la calculadora, casi el triple). La
-            calculadora de arriba te muestra las dos, una al lado de la otra.
+            calculadora de arriba te muestra las dos, una al lado de la otra. Cómo separar las horas
+            que sí se cobran de las que no, y cómo se las reportás al cliente, está en la{" "}
+            <Link
+              href="/blog/horas-facturables"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              guía de horas facturables
+            </Link>
+            .
           </p>
         </section>
 

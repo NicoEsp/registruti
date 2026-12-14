@@ -12,7 +12,7 @@ const PAGE_URL = `${SITE_URL}/alternativa-toggl-track`;
 // idioma) y en octubre cambió el title, la description y el H2 del veredicto
 // (auditoría SEO: 117 impresiones en posición 7 y un solo clic).
 const PUBLISHED_ISO = "2026-07-22";
-const UPDATED_ISO = "2026-10-24";
+const UPDATED_ISO = "2026-12-11";
 
 // Con la plantilla "| Registruti" el title queda en 58 caracteres: entero en
 // Google. La description promete lo concreto (medir, tarifas, PDF, sin pagar
@@ -412,7 +412,15 @@ export default function AlternativaTogglPage() {
             >
               otras 6 alternativas a Toggl Track
             </Link>{" "}
-            por si querés ver el mercado completo.
+            por si querés ver el mercado completo. Si la pantalla que ves es Toggl 2.0, qué cambió,
+            el idioma y los precios de esa versión están en{" "}
+            <Link
+              href="/blog/toggl-2-en-espanol"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              Toggl 2.0 en español
+            </Link>
+            . Esta página sigue comparando Registruti con Toggl Track.
           </p>
         </section>
 
@@ -484,6 +492,14 @@ export default function AlternativaTogglPage() {
             Seguí comparando
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link
+                href="/blog/toggl-2-en-espanol"
+                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              >
+                Toggl 2.0 en español: qué cambió y cuánto sale
+              </Link>
+            </li>
             <li>
               <Link
                 href="/blog/mejores-alternativas-toggl-track"

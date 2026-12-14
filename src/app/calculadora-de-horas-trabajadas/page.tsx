@@ -425,7 +425,16 @@ export default function CalculadoraHorasTrabajadasPage() {
             >
               calculadora de cuánto cobrar por hora
             </Link>{" "}
-            hace esa cuenta en 9 monedas, con rangos por especialidad y por país.
+            hace esa cuenta en 9 monedas, con rangos por especialidad y por país. La diferencia
+            entre las horas que sumaste y las que le podés cobrar a un cliente —y el reporte que le
+            mandás— está en la{" "}
+            <Link
+              href="/blog/horas-facturables"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              guía de horas facturables
+            </Link>
+            .
           </p>
         </section>
 
@@ -460,6 +469,14 @@ export default function CalculadoraHorasTrabajadasPage() {
             Seguí leyendo
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <Link
+                href="/blog/horas-facturables"
+                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              >
+                Horas facturables: qué son y cómo calcularlas
+              </Link>
+            </li>
             <li>
               <Link
                 href="/blog/control-de-horas-trabajadas"

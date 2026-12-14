@@ -84,7 +84,8 @@ export default function CobrarPorHoraOProyectoArticle() {
         de 40 minutos y la revisión del sábado no aparecen. Cómo hacerlo sin que se te escape nada
         está en{" "}
         <Link href="/blog/control-de-horas-trabajadas">la guía de control de horas trabajadas</Link>
-        .
+        . Qué hora entra en la factura y cómo armar el reporte para el cliente está en{" "}
+        <Link href="/blog/horas-facturables">horas facturables</Link>.
       </p>
 
       <h2 id="por-proyecto">Cobrar por proyecto: cuándo conviene y cuándo no</h2>

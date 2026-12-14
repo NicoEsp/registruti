@@ -13,6 +13,8 @@ import FacturaCArticle from "@/components/blog/FacturaCArticle";
 import FacturaEArticle from "@/components/blog/FacturaEArticle";
 import InvoiceExteriorArticle from "@/components/blog/InvoiceExteriorArticle";
 import MonotributoExteriorArticle from "@/components/blog/MonotributoExteriorArticle";
+import HorasFacturablesArticle from "@/components/blog/HorasFacturablesArticle";
+import Toggl2EspanolArticle from "@/components/blog/Toggl2EspanolArticle";
 
 // Mapa slug → cuerpo del artículo. Al sumar un post: agregá su entrada en
 // src/lib/blog.ts y su componente acá.
@@ -26,6 +28,8 @@ const BODIES: Record<string, ReactNode> = {
   "factura-e-servicios-al-exterior": <FacturaEArticle />,
   "invoice-para-clientes-del-exterior": <InvoiceExteriorArticle />,
   "monotributo-y-cobrar-del-exterior": <MonotributoExteriorArticle />,
+  "horas-facturables": <HorasFacturablesArticle />,
+  "toggl-2-en-espanol": <Toggl2EspanolArticle />,
 };
 
 export function generateStaticParams() {

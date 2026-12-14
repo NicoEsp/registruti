@@ -32,7 +32,10 @@ export default function TogglAlternativasArticle() {
       <p>
         En esta guía comparamos <strong>6 alternativas a Toggl Track</strong> — con precios
         verificados a julio de 2026 — para que elijas según lo que vos necesitás, no según lo que la
-        herramienta quiere venderte.
+        herramienta quiere venderte. Si lo que estás viendo es Toggl 2.0, el producto que en
+        septiembre de 2026 pasó a ser el principal, qué cambió, el idioma y los precios verificados
+        el 11 de diciembre de 2026 están en{" "}
+        <Link href="/blog/toggl-2-en-espanol">Toggl 2.0 en español</Link>.
       </p>
 
       <blockquote>
