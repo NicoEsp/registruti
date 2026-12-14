@@ -23,28 +23,41 @@ export const LIFETIME_PRICE_USD: number | null = null;
 
 export interface PlanStatus {
   pro: boolean;
+  /**
+   * false si `is_pro_self` falló. En ese caso `pro` es false, pero no es un
+   * plan gratis confirmado: no hay que ofrecer la compra automática.
+   */
+  entitlementKnown: boolean;
   activeClients: number;
   invoices: number;
 }
 
 /**
+ * Resultado de `is_pro_self`. `null` es un error de la RPC, distinto de
+ * `false` (plan gratis confirmado).
+ */
+async function readProEntitlement(): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc("is_pro_self");
+  if (error) return null;
+  return data === true;
+}
+
+/**
  * ¿El usuario logueado tiene lifetime access? Fuente de verdad: la RPC
  * `is_pro_self`, que usa la MISMA lógica que el enforcement (incluye el check de
- * owner por email). Tolerante a que la migración todavía no esté aplicada: si la
- * RPC no existe, trata al usuario como free sin romper.
+ * owner por email). Si la RPC falla, devuelve false para no romper la UI de
+ * límites; el detalle de si el resultado es confiable está en `fetchPlanStatus`.
  */
 export async function fetchIsPro(): Promise<boolean> {
-  const { data, error } = await supabase.rpc("is_pro_self");
-  if (error) return false;
-  return data === true;
+  return (await readProEntitlement()) === true;
 }
 
 /**
  * Estado del plan del usuario: si tiene lifetime access y cuánto lleva usado.
  */
 export async function fetchPlanStatus(): Promise<PlanStatus> {
-  const [pro, clientsRes, invoicesRes] = await Promise.all([
-    fetchIsPro(),
+  const [entitlement, clientsRes, invoicesRes] = await Promise.all([
+    readProEntitlement(),
     supabase
       .from("clients")
       .select("id", { count: "exact", head: true })
@@ -52,7 +65,8 @@ export async function fetchPlanStatus(): Promise<PlanStatus> {
     supabase.from("invoices").select("id", { count: "exact", head: true }),
   ]);
   return {
-    pro,
+    pro: entitlement === true,
+    entitlementKnown: entitlement !== null,
     activeClients: clientsRes.count ?? 0,
     invoices: invoicesRes.count ?? 0,
   };

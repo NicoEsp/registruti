@@ -258,10 +258,13 @@ function PlanSection() {
   }, []);
 
   // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google.
-  // Quien ya tiene Lifetime no ve la oferta de compra.
+  // Solo si el plan gratis está confirmado. Un error de is_pro_self no es eso,
+  // y quien ya tiene Lifetime no ve la oferta.
+  const confirmedFree = status !== null && status.entitlementKnown && !status.pro;
+
   useEffect(() => {
-    if (upgrade && status !== null && !status.pro) setShowUpgrade(true);
-  }, [upgrade, status]);
+    if (upgrade && confirmedFree) setShowUpgrade(true);
+  }, [upgrade, confirmedFree]);
 
   return (
     <section className="mt-8">
@@ -278,6 +281,10 @@ function PlanSection() {
               Tenés clientes e invoices ilimitados. Gracias por bancar el proyecto.
             </p>
           </div>
+        ) : !status.entitlementKnown ? (
+          <p className="text-sm text-slate-500">
+            No pudimos confirmar tu plan. Recargá la página antes de comprar.
+          </p>
         ) : (
           <div className="space-y-4">
             <div>
@@ -303,7 +310,7 @@ function PlanSection() {
           </div>
         )}
       </div>
-      {showUpgrade && status !== null && !status.pro && (
+      {showUpgrade && confirmedFree && (
         <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />
       )}
     </section>
