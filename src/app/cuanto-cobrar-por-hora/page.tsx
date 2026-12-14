@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/cuanto-cobrar-por-hora`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y RATE_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-07-31";
-const UPDATED_ISO = "2026-12-10";
+const UPDATED_ISO = "2026-12-11";
 
 // Es la página que más impresiones trae desde Google (481 en tres meses, en
 // posición 7) y la que menos clics convierte: 4. La query principal es
@@ -318,7 +318,15 @@ export default function CuantoCobrarPorHoraPage() {
           <p className="mt-5 text-slate-700">
             Corregidas las tres, la tarifa real suele quedar entre un 50% y un 200% por encima de
             la cuenta ingenua (con los valores por defecto de la calculadora, casi el triple). La
-            calculadora de arriba te muestra las dos, una al lado de la otra.
+            calculadora de arriba te muestra las dos, una al lado de la otra. Cómo separar las horas
+            que sí se cobran de las que no, y cómo se las reportás al cliente, está en la{" "}
+            <Link
+              href="/blog/horas-facturables"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              guía de horas facturables
+            </Link>
+            .
           </p>
         </section>
 

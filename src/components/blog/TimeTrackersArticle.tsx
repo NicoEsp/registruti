@@ -80,7 +80,9 @@ export default function TimeTrackersArticle() {
         <Link href="/blog/mejores-alternativas-toggl-track">
           una guía de alternativas a Toggl Track
         </Link>{" "}
-        si estás evaluando ese camino.
+        si estás evaluando ese camino. Lo de arriba es Toggl Track. Qué cambió con Toggl 2.0, si
+        esa interfaz está en español y los precios verificados el 11 de diciembre de 2026 están en{" "}
+        <Link href="/blog/toggl-2-en-espanol">Toggl 2.0 en español</Link>.
       </p>
 
       <h2 id="gratis-equipos">El mejor gratis para medir sin límite: Clockify</h2>
