@@ -2,7 +2,7 @@ import Link from "next/link";
 import SumaTusHoras from "@/components/blog/SumaTusHoras";
 
 /**
- * Cuerpo de "Factura C en ARCA: cómo hacerla paso a paso (monotributo)".
+ * Cuerpo de "Cómo hacer una Factura C en ARCA, paso a paso (monotributo)".
  * Se renderiza dentro de un contenedor `.article`.
  *
  * "Factura C" tiene 5.200 búsquedas por mes en Argentina y la hace el

@@ -10,6 +10,7 @@ import {
   initAnalytics,
   resetAnalytics,
 } from "@/lib/analytics";
+import { rememberInternalPath } from "@/lib/postLogin";
 
 /**
  * Arranca PostHog y lo mantiene al día con la navegación y la sesión.
@@ -44,11 +45,10 @@ export default function PostHogProvider() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  if (!ANALYTICS_ENABLED) return null;
-
   // useSearchParams obliga a un límite de Suspense: sin él, toda página que
   // monte este componente se vuelve dinámica y las estáticas del marketing
-  // dejarían de prerenderizarse.
+  // dejarían de prerenderizarse. Se monta aunque no haya key de PostHog: igual
+  // guarda el path anterior, que es lo que usa `login_google_clicked`.
   return (
     <Suspense fallback={null}>
       <PageviewTracker />
@@ -68,7 +68,9 @@ function PageviewTracker() {
   useEffect(() => {
     if (!pathname) return;
     const query = searchParams.toString();
-    capturePageview(`${window.location.origin}${pathname}${query ? `?${query}` : ""}`);
+    const path = `${pathname}${query ? `?${query}` : ""}`;
+    rememberInternalPath(path);
+    capturePageview(`${window.location.origin}${path}`);
   }, [pathname, searchParams]);
 
   return null;

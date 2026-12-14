@@ -54,3 +54,70 @@ export function consumePostLoginNext(): string | null {
   }
   return path;
 }
+
+/**
+ * Adónde entrar después del login. Se consume una sola vez.
+ *
+ * Gana el `next` de la query si es un path del sitio (`/login?next=/settings?upgrade=1`).
+ * Si no, el path guardado con `setPostLoginNext`, que es el que cruza el redirect
+ * de Google: la Redirect URL de Supabase es exacta y un query en `/auth/callback`
+ * puede no matchear la allowlist. Sin destino, /tracker.
+ */
+export function takePostLoginDestination(search: string): string {
+  const next = new URLSearchParams(search).get("next");
+  const stored = consumePostLoginNext();
+  if (isSafeNextPath(next)) return next;
+  return stored ?? "/tracker";
+}
+
+const LAST_PATH_KEY = "registruti:last-path";
+
+/**
+ * Última pantalla interna antes de /login. La navegación del cliente no
+ * actualiza `document.referrer`, y el evento `login_google_clicked` necesita
+ * saber de dónde vino el clic.
+ */
+export function rememberInternalPath(path: string): void {
+  if (!isSafeNextPath(path)) return;
+  const pathname = path.split("?")[0];
+  if (pathname === "/login" || pathname.startsWith("/auth/")) return;
+  // En /oauth el query trae state y code_challenge: alcanza el path.
+  const stored = pathname.startsWith("/oauth/") ? pathname : path;
+  try {
+    sessionStorage.setItem(LAST_PATH_KEY, stored);
+  } catch {
+    /* storage bloqueado */
+  }
+}
+
+/** Path interno previo, o el referrer del mismo origen si no hay nada guardado. */
+export function readPreviousPath(): string {
+  try {
+    const path = sessionStorage.getItem(LAST_PATH_KEY);
+    if (isSafeNextPath(path) && path.split("?")[0] !== "/login") return path;
+  } catch {
+    /* nada */
+  }
+  if (typeof document === "undefined" || !document.referrer) return "";
+  try {
+    const url = new URL(document.referrer);
+    if (typeof window === "undefined" || url.origin !== window.location.origin) return "";
+    const path = `${url.pathname}${url.search}`;
+    if (!isSafeNextPath(path) || path.split("?")[0] === "/login") return "";
+    return path;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Valor de `from` en `login_google_clicked`: la pantalla anterior, o el
+ * `next` de la query si no hay una.
+ */
+export function loginClickFrom(search: string): string {
+  const previous = readPreviousPath();
+  if (previous) return previous;
+  const next = new URLSearchParams(search).get("next");
+  if (isSafeNextPath(next)) return next;
+  return peekPostLoginNext() ?? "";
+}

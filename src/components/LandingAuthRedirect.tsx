@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { consumePostLoginNext } from "@/lib/postLogin";
+import { takePostLoginDestination } from "@/lib/postLogin";
 import { captureSignupIfNew } from "@/lib/analytics";
 
 /**
@@ -33,7 +33,7 @@ export default function LandingAuthRedirect() {
       if (done) return;
       done = true;
       captureSignupIfNew(session.user);
-      router.replace(consumePostLoginNext() ?? "/tracker");
+      router.replace(takePostLoginDestination(window.location.search));
     };
 
     // La sesión puede quedar lista antes o después de suscribirnos.

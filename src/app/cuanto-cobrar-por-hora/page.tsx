@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/cuanto-cobrar-por-hora`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y RATE_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-07-31";
-const UPDATED_ISO = "2026-12-10";
+const UPDATED_ISO = "2026-12-14";
 
 // Es la página que más impresiones trae desde Google (481 en tres meses, en
 // posición 7) y la que menos clics convierte: 4. La query principal es
@@ -18,15 +18,12 @@ const UPDATED_ISO = "2026-12-10";
 // disparan son variantes por especialidad ("cuánto cobrar por hora como
 // diseñador / programador") y por país.
 //
-// El title dice primero qué es (una calculadora) y que es gratis, y va sin la
-// plantilla "| Registruti": con la marca pasaba los 60 caracteres y Google lo
-// cortaba justo antes de "Calculadora". La description promete el resultado
-// en un minuto y nombra las variables, que son lo que la gente ya trae en la
-// cabeza cuando busca.
+// El title dice la pregunta y que la calculadora es gratis. Con la plantilla
+// "| Registruti" queda en 70 caracteres, así que va absolute.
 export const metadata: Metadata = {
-  title: { absolute: "Calculadora: cuánto cobrar por hora como freelance (gratis)" },
+  title: { absolute: "Cuánto cobrar por hora como freelance: calculadora gratis" },
   description:
-    "Calculá tu tarifa por hora en un minuto según cuánto querés ganar, tus gastos, impuestos y horas facturables. Gratis, en español y pensada para LATAM.",
+    "Calculá tu tarifa por hora según lo que querés ganar, tus gastos, impuestos y horas facturables. Gratis, en español y pensada para LATAM.",
   keywords: [
     "cuánto cobrar por hora",
     "cuánto cobrar por hora freelance",
@@ -47,15 +44,15 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     siteName: SITE_NAME,
     locale: "es_AR",
-    title: "Calculadora: ¿cuánto cobrar por hora como freelance?",
+    title: "Cuánto cobrar por hora como freelance: calculadora gratis",
     description:
-      "La fórmula real: ingreso deseado + gastos + impuestos ÷ horas facturables. Calculala en 9 monedas, gratis y sin registro.",
+      "Calculá tu tarifa por hora según lo que querés ganar, tus gastos, impuestos y horas facturables. Gratis, en español y pensada para LATAM.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "¿Cuánto cobrar por hora como freelance? Calculadora gratis",
+    title: "Cuánto cobrar por hora como freelance: calculadora gratis",
     description:
-      "Tu tarifa no es el sueldo dividido 160. Calculá la real: gastos, impuestos y horas facturables incluidas.",
+      "Calculá tu tarifa por hora según lo que querés ganar, tus gastos, impuestos y horas facturables. Gratis, en español y pensada para LATAM.",
   },
 };
 
@@ -150,7 +147,7 @@ const JSON_LD = {
       "@type": "WebPage",
       "@id": PAGE_URL,
       url: PAGE_URL,
-      name: "Calculadora: cuánto cobrar por hora como freelance (gratis)",
+      name: "Cuánto cobrar por hora como freelance: calculadora gratis",
       description:
         "Calculadora gratuita de tarifa por hora para freelancers y consultores, con gastos, impuestos y horas facturables, en 9 monedas. Con rangos por especialidad y por país.",
       inLanguage: "es",

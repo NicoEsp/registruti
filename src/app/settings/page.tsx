@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import UpgradeModal from "@/components/UpgradeModal";
@@ -226,7 +227,18 @@ function Settings() {
         </form>
       )}
 
-      <PlanSection />
+      <Suspense
+        fallback={
+          <section className="mt-8">
+            <h2 className="mb-3 text-sm font-semibold text-slate-700">Plan</h2>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-sm text-slate-400">Cargando…</p>
+            </div>
+          </section>
+        }
+      >
+        <PlanSection />
+      </Suspense>
 
       <McpSection />
 
@@ -236,12 +248,19 @@ function Settings() {
 }
 
 function PlanSection() {
+  const searchParams = useSearchParams();
   const [status, setStatus] = useState<PlanStatus | null>(null);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const upgrade = searchParams.get("upgrade") === "1";
 
   useEffect(() => {
     fetchPlanStatus().then(setStatus);
   }, []);
+
+  // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google.
+  useEffect(() => {
+    if (upgrade) setShowUpgrade(true);
+  }, [upgrade]);
 
   return (
     <section className="mt-8">

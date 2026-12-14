@@ -2,7 +2,7 @@ import Link from "next/link";
 import SumaTusHoras from "@/components/blog/SumaTusHoras";
 
 /**
- * Cuerpo de "Factura E para exportar servicios: cómo hacerla en ARCA".
+ * Cuerpo de "Cómo hacer una Factura E en ARCA (exportación de servicios)".
  * Se renderiza dentro de un contenedor `.article`.
  *
  * "Factura E" tiene 1.000 búsquedas por mes en Argentina. La busca el
@@ -132,6 +132,19 @@ export default function FacturaEArticle() {
           que el área de pagos de tu cliente lo entienda sin traducir.
         </li>
       </ul>
+
+      <h3 id="id-impositivo">Qué es el ID impositivo en la factura E</h3>
+      <p>
+        El ID impositivo es la identificación tributaria de tu cliente en su propio país. Según
+        dónde esté, puede ser el VAT (Europa), el EIN (Estados Unidos), el RFC (México), el NIF
+        (España) u otro equivalente. No es la CUIT genérica que ARCA asigna cuando elegís el país:
+        esa solo agrupa a los receptores de ese país, y el ID impositivo identifica a tu cliente.
+      </p>
+      <p>
+        ARCA no lo exige siempre: para el sistema alcanza con el país, y el campo puede no ser
+        obligatorio. Conviene cargarlo igual, para que tu cliente pueda usar el comprobante en su
+        contabilidad.
+      </p>
 
       <h3 id="paso-4">4. Detalle de la operación</h3>
       <p>

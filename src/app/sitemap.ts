@@ -14,13 +14,14 @@ import { POSTS } from "@/lib/blog";
 // la guía de control de horas. Landings: title y H2 del veredicto propios.
 // Calculadora de tarifa: title, description y enlaces a la de horas.
 // 10/12: enlace desde los rangos en dólares a las guías de monotributo e invoice.
+// 14/12: titles de las dos calculadoras, tabla de horas por semana y CTA de Lifetime.
 const HOME_UPDATED = "2026-12-09";
-const PRECIOS_UPDATED = "2026-12-09";
+const PRECIOS_UPDATED = "2026-12-14";
 const TOGGL_UPDATED = "2026-10-24";
 const CLOCKIFY_UPDATED = "2026-10-24";
 const HARVEST_UPDATED = "2026-10-24";
-const RATE_CALC_UPDATED = "2026-12-10";
-const HOURS_CALC_UPDATED = "2026-10-24";
+const RATE_CALC_UPDATED = "2026-12-14";
+const HOURS_CALC_UPDATED = "2026-12-14";
 const TIME_TRACKER_UPDATED = "2026-10-24";
 // Coincide con el "Última actualización" que muestran las páginas legales.
 const LEGAL_UPDATED = "2026-07-02";

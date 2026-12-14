@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
+import LifetimePurchaseButton from "@/components/marketing/LifetimePurchaseButton";
 import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT } from "@/lib/plan";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -90,12 +91,7 @@ export default function PreciosPage() {
               ))}
             </ul>
 
-            <Link
-              href="/login"
-              className="mt-8 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-center text-base font-semibold text-white shadow-sm hover:from-indigo-700 hover:to-indigo-600"
-            >
-              Crear cuenta y desbloquear
-            </Link>
+            <LifetimePurchaseButton />
           </div>
         </div>
 

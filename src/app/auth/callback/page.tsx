@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { consumePostLoginNext } from "@/lib/postLogin";
+import { takePostLoginDestination } from "@/lib/postLogin";
 import { captureSignupIfNew } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
@@ -28,7 +28,7 @@ export default function AuthCallbackPage() {
       // Única pasada por acá en todo el alta: si la cuenta se creó recién, es
       // un registro nuevo y no un login de alguien que vuelve.
       captureSignupIfNew(session.user);
-      router.replace(consumePostLoginNext() ?? "/tracker");
+      router.replace(takePostLoginDestination(window.location.search));
     };
 
     supabase.auth.getSession().then(({ data }) => {

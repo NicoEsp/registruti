@@ -289,13 +289,13 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "factura-c",
-    title: "Factura C en ARCA: cómo hacerla paso a paso (monotributo)",
-    metaTitle: "Factura C en ARCA: cómo hacerla paso a paso (monotributo)",
+    title: "Cómo hacer una Factura C en ARCA, paso a paso (monotributo)",
+    metaTitle: "Cómo hacer una Factura C en ARCA, paso a paso (monotributo)",
     description:
-      "Qué es la factura C, quién la emite y cómo hacerla en Comprobantes en línea de ARCA: punto de venta, receptor, período y detalle de horas, paso a paso.",
+      "Cómo emitir la Factura C en Comprobantes en línea de ARCA: punto de venta, receptor, período y detalle de horas, más los errores comunes.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
-    updatedISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 9,
     // "Factura C" tiene 5.200 búsquedas por mes en Argentina y la hace el
@@ -346,13 +346,13 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "factura-e-servicios-al-exterior",
-    title: "Factura E para exportar servicios: cómo hacerla en ARCA",
-    metaTitle: "Factura E para exportar servicios: cómo hacerla en ARCA",
+    title: "Cómo hacer una Factura E en ARCA (exportación de servicios)",
+    metaTitle: "Cómo hacer una Factura E en ARCA (exportación de servicios)",
     description:
-      "Cómo emitir la factura E de exportación de servicios en ARCA siendo monotributista o inscripto: datos del cliente del exterior, moneda y cotización.",
+      "Cómo emitir la factura E de exportación de servicios en ARCA: datos del cliente del exterior, ID impositivo, moneda y cotización. Monotributo e inscriptos.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
-    updatedISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 8,
     // "Factura E" tiene 1.000 búsquedas por mes en Argentina: el freelance que
@@ -392,6 +392,10 @@ export const POSTS: BlogPost[] = [
       {
         q: "¿Cómo corrijo una factura E con un error?",
         a: "Igual que cualquier factura electrónica: no se edita. Emitís una Nota de crédito E por el mismo importe, asociada a la factura equivocada, y después la factura E correcta.",
+      },
+      {
+        q: "¿Qué es el ID impositivo en la factura E?",
+        a: "Es la identificación tributaria de tu cliente en su país: VAT, EIN, RFC, NIF o el equivalente. No es la CUIT genérica que ARCA asigna al elegir el país. ARCA no lo exige siempre (para el sistema alcanza con el país), pero conviene incluirlo para que tu cliente pueda usar el comprobante en su contabilidad.",
       },
     ],
   },

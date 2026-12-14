@@ -1,6 +1,7 @@
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
 import crypto from "node:crypto";
 import { getAdminClient } from "@/lib/supabaseAdmin";
+import { captureServer } from "@/lib/analyticsServer";
 
 // Webhook de LemonSqueezy para el lifetime access de Registruti.
 // Al confirmarse un pago (order_created), marca profiles.pro = true del usuario
@@ -164,10 +165,23 @@ export async function POST(req: NextRequest) {
   if (sale?.duplicate) {
     return new Response("Orden ya procesada.", { status: 200 });
   }
-  if (!sale?.user_id) {
+  const grantedUserId = sale?.user_id ?? null;
+  if (!grantedUserId) {
     // 200 para no reintentar en loop: queda como venta pendiente en /admin.
     return new Response("Usuario no encontrado: venta pendiente de cuenta.", { status: 200 });
   }
+
+  // Después de responder: un PostHog lento no puede hacer que Lemon reintente
+  // y cuente el pago dos veces. `after` mantiene el isolate hasta que sale.
+  // Sin user_id (venta pendiente) no hay a quién atribuirlo.
+  after(() =>
+    captureServer(grantedUserId, "purchase_completed", {
+      order_id: orderId,
+      currency: attributes.currency ?? null,
+      amount_cents: intOrNull(attributes.total),
+      test_mode: body.meta?.test_mode === true,
+    })
+  );
 
   return new Response("ok", { status: 200 });
 }
