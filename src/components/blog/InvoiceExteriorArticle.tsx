@@ -89,7 +89,9 @@ export default function InvoiceExteriorArticle() {
       <p>
         El domicilio y el ID impositivo del cliente (VAT, EIN, RFC, NIF) no son un campo del
         invoice: el formulario arma el documento con el nombre, el contacto y el mail del cliente,
-        y no hay dónde cargar una nota. ARCA los pide en la factura E. Si el área de pagos también
+        y no hay dónde cargar una nota. En la factura E, ARCA no exige el ID impositivo siempre:
+        para el sistema alcanza con el país, pero conviene cargarlo para que tu cliente pueda usar
+        el comprobante en su contabilidad. Si el área de pagos también
         los quiere junto con el documento comercial, ponelos en el mail con el que mandás el PDF o
         el link. No agregues una línea de horas para eso: cambiaría el total.
       </p>

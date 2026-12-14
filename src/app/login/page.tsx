@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { peekPostLoginNext } from "@/lib/postLogin";
+import { isSafeNextPath, loginClickFrom, peekPostLoginNext, setPostLoginNext } from "@/lib/postLogin";
+import { capture } from "@/lib/analytics";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
 
@@ -15,13 +16,20 @@ export default function LoginPage() {
   const [connectingApp, setConnectingApp] = useState(false);
 
   useEffect(() => {
-    const next = peekPostLoginNext() ?? "";
-    setConnectingApp(next.startsWith("/oauth/"));
+    const next = new URLSearchParams(window.location.search).get("next");
+    // El query tiene que quedar guardado antes del redirect a Google: la
+    // callback de Supabase no puede llevarlo en la URL (allowlist exacta).
+    if (isSafeNextPath(next)) setPostLoginNext(next);
+    const stored = peekPostLoginNext() ?? "";
+    setConnectingApp(stored.startsWith("/oauth/"));
   }, []);
 
   async function handleGoogle() {
     setError(null);
     setBusy(true);
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (isSafeNextPath(next)) setPostLoginNext(next);
+    capture("login_google_clicked", { from: loginClickFrom(window.location.search) });
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },

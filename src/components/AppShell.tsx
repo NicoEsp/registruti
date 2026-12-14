@@ -14,6 +14,7 @@ import Onboarding from "@/components/Onboarding";
 import CommandPalette from "@/components/CommandPalette";
 import QuickAddEntry from "@/components/QuickAddEntry";
 import { isAdminEmail } from "@/lib/admin";
+import { isSafeNextPath, peekPostLoginNext, setPostLoginNext } from "@/lib/postLogin";
 
 const NAV_ITEMS = [
   { href: "/tracker", label: "Tracker", icon: "clock" },
@@ -102,16 +103,30 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    let cancelled = false;
+    // Si no hay sesión, volvemos a esta pantalla después del login. No pisamos
+    // un destino que ya se eligió (el CTA de Lifetime o la autorización del MCP).
+    const goToLogin = () => {
+      const here = `${window.location.pathname}${window.location.search}`;
+      if (isSafeNextPath(here) && !peekPostLoginNext()) setPostLoginNext(here);
+      router.replace("/login");
+    };
+
     supabase.auth.getSession().then(({ data }) => {
+      if (cancelled) return;
       setSession(data.session);
       setLoading(false);
-      if (!data.session) router.replace("/login");
+      if (!data.session) goToLogin();
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      if (cancelled) return;
       setSession(newSession);
-      if (!newSession) router.replace("/login");
+      if (!newSession) goToLogin();
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
   }, [router]);
 
   useEffect(() => {

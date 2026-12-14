@@ -145,6 +145,7 @@ export const POSTS: BlogPost[] = [
       "Qué datos lleva un invoice para un cliente del exterior, en qué se diferencia de la factura C y de la E, y cómo indicar cómo te pagan.",
     date: "10 de diciembre de 2026",
     dateISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 8,
     // El término "factura E" lo trabaja la guía de ARCA. Acá la intención es
@@ -181,7 +182,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿El invoice tiene que llevar el ID impositivo del cliente?",
-        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) los pide ARCA en la factura E. Si el cliente también los quiere junto con el invoice, van en el mail con el PDF o el link. No hay un campo de notas en el formulario, y una línea de horas extra cambiaría el total.",
+        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) no son un campo de ese formulario. En la factura E, ARCA no exige el ID impositivo siempre: para el sistema alcanza con el país. Conviene incluirlo igual, para que tu cliente pueda usar el comprobante en su contabilidad. Si también lo quiere junto con el invoice, va en el mail con el PDF o el link. No hay un campo de notas, y una línea de horas extra cambiaría el total.",
       },
     ],
   },
@@ -378,13 +379,13 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "factura-c",
-    title: "Factura C en ARCA: cómo hacerla paso a paso (monotributo)",
-    metaTitle: "Factura C en ARCA: cómo hacerla paso a paso (monotributo)",
+    title: "Cómo hacer una Factura C en ARCA, paso a paso (monotributo)",
+    metaTitle: "Cómo hacer una Factura C en ARCA, paso a paso (monotributo)",
     description:
-      "Qué es la factura C, quién la emite y cómo hacerla en Comprobantes en línea de ARCA: punto de venta, receptor, período y detalle de horas, paso a paso.",
+      "Cómo emitir la Factura C en Comprobantes en línea de ARCA: punto de venta, receptor, período y detalle de horas, más los errores comunes.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
-    updatedISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 9,
     // "Factura C" tiene 5.200 búsquedas por mes en Argentina y la hace el
@@ -435,13 +436,13 @@ export const POSTS: BlogPost[] = [
   },
   {
     slug: "factura-e-servicios-al-exterior",
-    title: "Factura E para exportar servicios: cómo hacerla en ARCA",
-    metaTitle: "Factura E para exportar servicios: cómo hacerla en ARCA",
+    title: "Cómo hacer una Factura E en ARCA (exportación de servicios)",
+    metaTitle: "Cómo hacer una Factura E en ARCA (exportación de servicios)",
     description:
-      "Cómo emitir la factura E de exportación de servicios en ARCA siendo monotributista o inscripto: datos del cliente del exterior, moneda y cotización.",
+      "Cómo emitir la factura E de exportación de servicios en ARCA: datos del cliente del exterior, ID impositivo, moneda y cotización. Monotributo e inscriptos.",
     date: "24 de octubre de 2026",
     dateISO: "2026-10-24",
-    updatedISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 8,
     // "Factura E" tiene 1.000 búsquedas por mes en Argentina: el freelance que
@@ -481,6 +482,10 @@ export const POSTS: BlogPost[] = [
       {
         q: "¿Cómo corrijo una factura E con un error?",
         a: "Igual que cualquier factura electrónica: no se edita. Emitís una Nota de crédito E por el mismo importe, asociada a la factura equivocada, y después la factura E correcta.",
+      },
+      {
+        q: "¿Qué es el ID impositivo en la factura E?",
+        a: "Es la identificación tributaria de tu cliente en su país: VAT, EIN, RFC, NIF o el equivalente. No es la CUIT genérica que ARCA asigna al elegir el país. ARCA no lo exige siempre (para el sistema alcanza con el país), pero conviene incluirlo para que tu cliente pueda usar el comprobante en su contabilidad.",
       },
     ],
   },

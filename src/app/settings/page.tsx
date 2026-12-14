@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import UpgradeModal from "@/components/UpgradeModal";
@@ -226,7 +227,18 @@ function Settings() {
         </form>
       )}
 
-      <PlanSection />
+      <Suspense
+        fallback={
+          <section className="mt-8">
+            <h2 className="mb-3 text-sm font-semibold text-slate-700">Plan</h2>
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-sm text-slate-400">Cargando…</p>
+            </div>
+          </section>
+        }
+      >
+        <PlanSection />
+      </Suspense>
 
       <McpSection />
 
@@ -236,12 +248,23 @@ function Settings() {
 }
 
 function PlanSection() {
+  const searchParams = useSearchParams();
   const [status, setStatus] = useState<PlanStatus | null>(null);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const upgrade = searchParams.get("upgrade") === "1";
 
   useEffect(() => {
     fetchPlanStatus().then(setStatus);
   }, []);
+
+  // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google.
+  // Solo si el plan gratis está confirmado. Un error de is_pro_self no es eso,
+  // y quien ya tiene Lifetime no ve la oferta.
+  const confirmedFree = status !== null && status.entitlementKnown && !status.pro;
+
+  useEffect(() => {
+    if (upgrade && confirmedFree) setShowUpgrade(true);
+  }, [upgrade, confirmedFree]);
 
   return (
     <section className="mt-8">
@@ -258,6 +281,10 @@ function PlanSection() {
               Tenés clientes e invoices ilimitados. Gracias por bancar el proyecto.
             </p>
           </div>
+        ) : !status.entitlementKnown ? (
+          <p className="text-sm text-slate-500">
+            No pudimos confirmar tu plan. Recargá la página antes de comprar.
+          </p>
         ) : (
           <div className="space-y-4">
             <div>
@@ -283,7 +310,9 @@ function PlanSection() {
           </div>
         )}
       </div>
-      {showUpgrade && <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />}
+      {showUpgrade && confirmedFree && (
+        <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />
+      )}
     </section>
   );
 }

@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/calculadora-de-horas-trabajadas`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y HOURS_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-10-24";
-const UPDATED_ISO = "2026-12-11";
+const UPDATED_ISO = "2026-12-14";
 
 // "Calculadora de horas trabajadas" tiene 450 búsquedas por mes en Argentina
 // y 400 en México, con dificultad casi nula, y sumando "calculadora",
@@ -18,12 +18,12 @@ const UPDATED_ISO = "2026-12-11";
 // guías sino herramientas: la que gana en Argentina es Jibble, y segunda está
 // Cucutime con DR 10. Hay lugar para una herramienta que funcione y que, a
 // diferencia de las de nómina, le hable al freelancer que se controla solo.
-// El title dice qué es y que es gratis; con la plantilla "| Registruti" queda
-// en 51 caracteres.
+// El title nombra la herramienta y la acción (entrada y salida). Con la
+// plantilla "| Registruti" queda en 62 caracteres, así que va absolute.
 export const metadata: Metadata = {
-  title: "Calculadora de horas trabajadas gratis",
+  title: { absolute: "Calculadora de horas trabajadas: entrada y salida" },
   description:
-    "Sumá las horas trabajadas por día y por semana con entrada, salida y descansos, pasalas a decimal y calculá cuánto cobrar. Gratis y sin registro.",
+    "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
   keywords: [
     "calculadora de horas trabajadas",
     "calculadora de horas",
@@ -43,17 +43,41 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     siteName: SITE_NAME,
     locale: "es_AR",
-    title: "Calculadora de horas trabajadas gratis | Registruti",
+    title: "Calculadora de horas trabajadas: entrada y salida",
     description:
-      "Entrada, salida y descansos de cada día: el total de la semana en horas y minutos, en decimal y en plata. Sin registro.",
+      "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Calculadora de horas trabajadas gratis",
+    title: "Calculadora de horas trabajadas: entrada y salida",
     description:
-      "Sumá tu semana con entrada, salida y descansos. Total en hh:mm, en decimal y cuánto cobrar.",
+      "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
   },
 };
+
+// Semana de 5 días. 38 ÷ 5 = 7,6 h y 0,6 × 60 = 36 min. El resto cierra exacto.
+const WEEK_TO_DAY = [
+  { week: "20 h", day: "4 h" },
+  { week: "30 h", day: "6 h" },
+  { week: "38 h", day: "7 h 36 min" },
+  { week: "40 h", day: "8 h" },
+  { week: "45 h", day: "9 h" },
+] as const;
+
+const DAY_EXAMPLES = [
+  {
+    q: "De 8 a 13, ¿cuántas horas son?",
+    a: "5 horas. 13 menos 8, sin descanso en el medio.",
+  },
+  {
+    q: "De 9 a 18 con 1 hora de almuerzo, ¿cuántas horas son?",
+    a: "8 horas. De 9 a 18 son 9 horas, y 9 menos 1 de almuerzo son 8.",
+  },
+  {
+    q: "De 10 a 16:30, ¿cuántas horas son?",
+    a: "6 horas y 30 minutos. De 10 a 16 son 6 horas, más los 30 minutos.",
+  },
+] as const;
 
 // Lo que confunde a casi todo el mundo: 7:45 no son 7,45 horas.
 const DECIMAL_TABLE = [
@@ -105,9 +129,9 @@ const JSON_LD = {
       "@type": "WebPage",
       "@id": PAGE_URL,
       url: PAGE_URL,
-      name: "Calculadora de horas trabajadas gratis",
+      name: "Calculadora de horas trabajadas: entrada y salida",
       description:
-        "Calculadora gratuita de horas trabajadas por día y por semana: entrada, salida y descansos, total en horas y minutos, en decimal y monto a cobrar según tu tarifa.",
+        "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
       inLanguage: "es",
       datePublished: PUBLISHED_ISO,
       dateModified: UPDATED_ISO,
@@ -216,6 +240,48 @@ export default function CalculadoraHorasTrabajadasPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* Semana a día */}
+        <section id="horas-por-semana" className="mx-auto mt-16 max-w-3xl scroll-mt-20">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Horas por semana a horas por día
+          </h2>
+          <p className="mt-4 text-slate-600">
+            Si tenés un total de la semana y querés saber cuánto toca por día, dividí por los días
+            que trabajás. Con una semana de 5 días, la cuenta queda así:
+          </p>
+          <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <th className="px-5 py-3">Horas por semana</th>
+                  <th className="px-5 py-3">Horas por día</th>
+                  <th className="px-5 py-3">Cuenta</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {WEEK_TO_DAY.map((row) => (
+                  <tr key={row.week}>
+                    <td className="px-5 py-3 font-medium tabular-nums">{row.week}</td>
+                    <td className="px-5 py-3 tabular-nums text-slate-600">{row.day}</td>
+                    <td className="px-5 py-3 tabular-nums text-slate-500">
+                      {row.week} ÷ 5 días = {row.day}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h3 className="mt-8 text-lg font-semibold">Ejemplos de entrada y salida</h3>
+          <ul className="mt-4 space-y-4">
+            {DAY_EXAMPLES.map((example) => (
+              <li key={example.q}>
+                <p className="font-medium text-slate-800">{example.q}</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{example.a}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Minutos a decimal */}

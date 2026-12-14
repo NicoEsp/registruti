@@ -76,6 +76,12 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   al vuelo desde el tracker / registro rápido, o por MCP (`source: "mcp"`,
  *   sale del servidor como el de horas).
  * - `invoice_viewed` — alguien abrió el enlace público de un invoice.
+ * - `login_google_clicked` — clic en "Continuar con Google", justo antes de
+ *   `signInWithOAuth`. `from` es la pantalla anterior o, si no hay, el `next`.
+ * - `lifetime_cta_clicked` — clic en el botón de Lifetime de /precios.
+ *   `logged_in` dice si ya había sesión.
+ * - `purchase_completed` — el webhook de Lemon Squeezy registró un pago de
+ *   lifetime (no un reintento ni un reembolso). Sale del servidor.
  */
 export type AnalyticsEvent =
   | "signed_up"
@@ -90,7 +96,10 @@ export type AnalyticsEvent =
   | "hours_calculator_repeat_clicked"
   | "hours_calculator_day_filled"
   | "client_created"
-  | "invoice_viewed";
+  | "invoice_viewed"
+  | "login_google_clicked"
+  | "lifetime_cta_clicked"
+  | "purchase_completed";
 
 type Props = Record<string, unknown>;
 
