@@ -258,9 +258,10 @@ function PlanSection() {
   }, []);
 
   // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google.
+  // Quien ya tiene Lifetime no ve la oferta de compra.
   useEffect(() => {
-    if (upgrade) setShowUpgrade(true);
-  }, [upgrade]);
+    if (upgrade && status !== null && !status.pro) setShowUpgrade(true);
+  }, [upgrade, status]);
 
   return (
     <section className="mt-8">
@@ -302,7 +303,9 @@ function PlanSection() {
           </div>
         )}
       </div>
-      {showUpgrade && <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />}
+      {showUpgrade && status !== null && !status.pro && (
+        <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />
+      )}
     </section>
   );
 }

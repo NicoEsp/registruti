@@ -56,6 +56,7 @@ export const POSTS: BlogPost[] = [
       "Qué datos lleva un invoice para un cliente del exterior, en qué se diferencia de la factura C y de la E, y cómo indicar cómo te pagan.",
     date: "10 de diciembre de 2026",
     dateISO: "2026-12-10",
+    updatedISO: "2026-12-14",
     tag: "Facturación",
     readingMinutes: 8,
     // El término "factura E" lo trabaja la guía de ARCA. Acá la intención es
@@ -92,7 +93,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿El invoice tiene que llevar el ID impositivo del cliente?",
-        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) los pide ARCA en la factura E. Si el cliente también los quiere junto con el invoice, van en el mail con el PDF o el link. No hay un campo de notas en el formulario, y una línea de horas extra cambiaría el total.",
+        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) no son un campo de ese formulario. En la factura E, ARCA no exige el ID impositivo siempre: para el sistema alcanza con el país. Conviene incluirlo igual, para que tu cliente pueda usar el comprobante en su contabilidad. Si también lo quiere junto con el invoice, va en el mail con el PDF o el link. No hay un campo de notas, y una línea de horas extra cambiaría el total.",
       },
     ],
   },

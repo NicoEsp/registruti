@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { capture } from "@/lib/analytics";
 import { LIFETIME_PRICE_ARS } from "@/lib/plan";
@@ -17,20 +17,46 @@ const UPGRADE_PATH = "/settings?upgrade=1";
 export default function LifetimePurchaseButton() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const started = useRef(false);
   const price = LIFETIME_PRICE_ARS.toLocaleString("es-AR");
 
+  useEffect(() => {
+    // Volver con el botón atrás puede restaurar la página desde bfcache
+    // con el botón todavía deshabilitado.
+    function onPageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      started.current = false;
+      setBusy(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
+  function goToLogin() {
+    setPostLoginNext(UPGRADE_PATH);
+    router.push(`/login?next=${encodeURIComponent(UPGRADE_PATH)}`);
+  }
+
   async function handleClick() {
-    if (busy) return;
+    if (busy || started.current) return;
+    started.current = true;
     setBusy(true);
-    const { data } = await supabase.auth.getSession();
-    const loggedIn = Boolean(data.session);
+    let loggedIn = false;
+    try {
+      const { data } = await supabase.auth.getSession();
+      loggedIn = Boolean(data.session);
+    } catch {
+      // Sin sesión confirmada, el mismo camino que si no hubiera cuenta.
+      capture("lifetime_cta_clicked", { logged_in: false });
+      goToLogin();
+      return;
+    }
     capture("lifetime_cta_clicked", { logged_in: loggedIn });
     if (loggedIn) {
       router.push(UPGRADE_PATH);
       return;
     }
-    setPostLoginNext(UPGRADE_PATH);
-    router.push(`/login?next=${encodeURIComponent(UPGRADE_PATH)}`);
+    goToLogin();
   }
 
   return (
