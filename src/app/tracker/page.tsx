@@ -70,6 +70,7 @@ function Tracker() {
   const [clientsLoaded, setClientsLoaded] = useState(false);
   // Cliente pedido por URL (?cliente=<id>), pendiente hasta que carguen los clientes.
   const pendingClientRef = useRef<string | null>(null);
+  const loadSeq = useRef(0);
 
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => toISODate(addDays(weekStart, i))),
@@ -77,6 +78,7 @@ function Tracker() {
   );
 
   const loadData = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     const from = toISODate(weekStart);
     const to = toISODate(addDays(weekStart, 6));
@@ -89,6 +91,9 @@ function Tracker() {
         .lte("entry_date", to)
         .order("created_at", { ascending: false }),
     ]);
+    // Una carga más nueva ya empezó (crear el cliente y guardar la entrada
+    // disparan dos). Esta no pisa la lista ni suelta loading.
+    if (seq !== loadSeq.current) return;
     if (clientsRes.error || entriesRes.error) {
       setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
     } else {
