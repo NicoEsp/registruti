@@ -47,10 +47,11 @@ function Clients() {
   // Moneda sugerida para clientes nuevos, según el país del perfil.
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
   const [dataVersion, setDataVersion] = useState(0);
-  // La lista llegó bien al menos una vez. Si la primera carga falla, queda
-  // vacía y no sirve para saber si ya están los 3 clientes en uso.
-  const [clientsLoaded, setClientsLoaded] = useState(false);
-  const plan = usePlanStatus(dataVersion);
+  // true solo si la última carga de la lista terminó bien. Una recarga que
+  // falla deja la lista vieja en pantalla, pero el conteo pasa al plan.
+  const [clientsFresh, setClientsFresh] = useState(false);
+  const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
+  const loadSeq = useRef(0);
 
   useEffect(() => {
     fetchProfile().then((profile) => {
@@ -60,6 +61,7 @@ function Clients() {
   }, []);
 
   const loadData = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     // Los totales son de toda la historia y PostgREST corta cada respuesta en
     // "Max rows": se pagina para no perder entradas pasadas las primeras 1000.
@@ -73,11 +75,14 @@ function Clients() {
           .range(first, last)
       ),
     ]);
+    // Una carga más nueva ya empezó. Esta no publica la lista ni suelta loading.
+    if (seq !== loadSeq.current) return;
     if (clientsRes.error || entriesRes.error) {
+      setClientsFresh(false);
       setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
     } else {
       setClients(clientsRes.data);
-      setClientsLoaded(true);
+      setClientsFresh(true);
       const map = new Map<string, number>();
       for (const e of entriesRes.data) {
         map.set(e.client_id, (map.get(e.client_id) ?? 0) + e.duration_minutes);
@@ -96,9 +101,15 @@ function Clients() {
   // Plan gratis: hasta FREE_CLIENT_LIMIT clientes activos (no archivados).
   // Con la lista cargada manda esa lista. Si nunca llegó, el conteo del plan.
   const listedActive = clients.filter((c) => !c.archived).length;
-  const activeCount =
-    clientsLoaded || plan?.activeClients == null ? listedActive : plan.activeClients;
-  const atClientLimit = plan !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
+  const freshPlanClients =
+    syncedRevision === dataVersion && plan != null && plan.activeClients != null
+      ? plan.activeClients
+      : null;
+  // Lista nueva si la última carga salió bien. Si falló, el conteo del plan
+  // recién leído. null: todavía no hay un conteo de esta recarga.
+  const activeCount = clientsFresh ? listedActive : freshPlanClients;
+  const atClientLimit =
+    plan !== null && activeCount !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
 
   // Apertura del alta desde la command palette, vía evento o ?nuevo=1.
   // Si ya hay un formulario abierto (alta o edición), no lo pisamos.
@@ -109,7 +120,7 @@ function Clients() {
   const pendingNewClient = useRef(false);
   const openNewForm = () => {
     if (formOpenRef.current) return;
-    if (plan === null || loading) {
+    if (plan === null || loading || activeCount === null) {
       pendingNewClient.current = true;
       return;
     }
@@ -127,10 +138,10 @@ function Clients() {
   useOpenParam(NEW_CLIENT_PARAM, openNewForm);
 
   useEffect(() => {
-    if (plan === null || loading || !pendingNewClient.current) return;
+    if (plan === null || loading || activeCount === null || !pendingNewClient.current) return;
     pendingNewClient.current = false;
     openNewForm();
-  }, [plan, loading, atClientLimit]);
+  }, [plan, loading, activeCount, atClientLimit]);
 
   async function toggleArchived(client: Client) {
     const { error: err } = await supabase
@@ -166,8 +177,8 @@ function Clients() {
         </div>
         <UsageMeter
           status={plan}
-          clientsUsed={!loading && !error ? activeCount : undefined}
-          clientsPending={loading}
+          clientsUsed={!loading && clientsFresh ? listedActive : undefined}
+          clientsPending={loading || activeCount === null}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>

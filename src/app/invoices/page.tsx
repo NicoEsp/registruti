@@ -57,9 +57,8 @@ function Invoices() {
   // lista de clientes ya llegó al menos una vez. El modal lo necesita para no
   // confundir el [] inicial con "no tiene clientes".
   const [clientsLoaded, setClientsLoaded] = useState(false);
-  // La lista de invoices llegó bien al menos una vez. Si la primera carga
-  // falla, el array queda vacío y no sirve para el aviso del plan gratis.
-  const [invoicesLoaded, setInvoicesLoaded] = useState(false);
+  // true solo si la última carga de invoices terminó bien.
+  const [invoicesFresh, setInvoicesFresh] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [upgradeReason, setUpgradeReason] = useState<"invoices" | "general" | null>(null);
@@ -68,7 +67,8 @@ function Invoices() {
     null
   );
   const [dataVersion, setDataVersion] = useState(0);
-  const plan = usePlanStatus(dataVersion);
+  const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
+  const loadSeq = useRef(0);
   const [newClientId, setNewClientId] = useState<string | null>(null);
   const [newFrom, setNewFrom] = useState<string | null>(null);
   const [newTo, setNewTo] = useState<string | null>(null);
@@ -79,6 +79,7 @@ function Invoices() {
   );
 
   const loadData = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     const [invoicesRes, clientsRes, issuerData, unbilledRes] = await Promise.all([
       supabase.from("invoices").select("*").order("created_at", { ascending: false }),
@@ -95,13 +96,15 @@ function Invoices() {
           .range(first, last)
       ),
     ]);
+    if (seq !== loadSeq.current) return;
     if (invoicesRes.error || clientsRes.error) {
+      setInvoicesFresh(false);
       setError(invoicesRes.error?.message ?? clientsRes.error?.message ?? null);
     } else {
       setInvoices(invoicesRes.data);
       setClients(clientsRes.data);
       setClientsLoaded(true);
-      setInvoicesLoaded(true);
+      setInvoicesFresh(true);
       setIssuer(issuerData);
       const map = new Map<string, { minutes: number; earliest: string }>();
       for (const e of unbilledRes.data ?? []) {
@@ -127,11 +130,13 @@ function Invoices() {
     loadData();
   }, [loadData]);
 
-  // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total. Con la lista
-  // cargada manda esa lista. Si nunca llegó, el conteo del plan.
-  const invoiceCount =
-    invoicesLoaded || plan?.invoices == null ? invoices.length : plan.invoices;
-  const atInvoiceLimit = plan !== null && !plan.pro && invoiceCount >= FREE_INVOICE_LIMIT;
+  // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total. La lista manda
+  // si la última carga salió bien. Si falló, se espera el conteo nuevo del plan.
+  const freshPlanInvoices =
+    syncedRevision === dataVersion && plan != null && plan.invoices != null ? plan.invoices : null;
+  const invoiceCount = invoicesFresh ? invoices.length : freshPlanInvoices;
+  const atInvoiceLimit =
+    plan !== null && invoiceCount !== null && !plan.pro && invoiceCount >= FREE_INVOICE_LIMIT;
   const oneInvoiceLeft =
     plan !== null &&
     plan.entitlementKnown &&
@@ -144,7 +149,7 @@ function Invoices() {
 
   const openInvoice = useCallback(
     (preset?: { clientId?: string; from?: string }) => {
-      if (plan === null || loading) {
+      if (plan === null || loading || invoiceCount === null) {
         pendingInvoice.current = preset ?? {};
         return;
       }
@@ -161,16 +166,16 @@ function Invoices() {
       if (preset?.from) setNewFrom(preset.from);
       setShowNew(true);
     },
-    [plan, loading, atInvoiceLimit, oneInvoiceLeft, showNew]
+    [plan, loading, invoiceCount, atInvoiceLimit, oneInvoiceLeft, showNew]
   );
   const openNew = useCallback(() => openInvoice(), [openInvoice]);
 
   useEffect(() => {
-    if (plan === null || loading || pendingInvoice.current === null) return;
+    if (plan === null || loading || invoiceCount === null || pendingInvoice.current === null) return;
     const preset = pendingInvoice.current;
     pendingInvoice.current = null;
     openInvoice(preset);
-  }, [plan, loading, openInvoice]);
+  }, [plan, loading, invoiceCount, openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
@@ -247,8 +252,8 @@ function Invoices() {
         </div>
         <UsageMeter
           status={plan}
-          invoicesUsed={!loading && !error ? invoices.length : undefined}
-          invoicesPending={loading}
+          invoicesUsed={!loading && invoicesFresh ? invoices.length : undefined}
+          invoicesPending={loading || invoiceCount === null}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>

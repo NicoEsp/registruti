@@ -22,19 +22,26 @@ export function isConfirmedFree(status: PlanStatus | null): status is PlanStatus
  * Lee el plan cuando `revision` pasa de 0 (la página ya recargó sus listas).
  * El 0 inicial no dispara una consulta extra antes de ese primer load.
  */
-export function usePlanStatus(revision = 0): PlanStatus | null {
+export function usePlanStatus(revision = 0): {
+  status: PlanStatus | null;
+  /** Revisión cuya respuesta ya llegó. Si es menor, el conteo del plan todavía es el anterior. */
+  syncedRevision: number;
+} {
   const [status, setStatus] = useState<PlanStatus | null>(null);
+  const [syncedRevision, setSyncedRevision] = useState(0);
   useEffect(() => {
     if (revision === 0) return;
     let cancelled = false;
     fetchPlanStatus().then((next) => {
-      if (!cancelled) setStatus(next);
+      if (cancelled) return;
+      setStatus(next);
+      setSyncedRevision(revision);
     });
     return () => {
       cancelled = true;
     };
   }, [revision]);
-  return status;
+  return { status, syncedRevision };
 }
 
 const priceLabel = `ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}`;

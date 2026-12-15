@@ -62,7 +62,7 @@ function Tracker() {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showPlanUpgrade, setShowPlanUpgrade] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
-  const plan = usePlanStatus(dataVersion);
+  const { status: plan } = usePlanStatus(dataVersion);
   const [showBulk, setShowBulk] = useState(false);
   // `clients` arranca en [] y eso se parece a "no tiene clientes": hasta la
   // primera carga no se ofrece crear uno (ni se deja enviar), para no mostrar
