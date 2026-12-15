@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import DurationInput from "@/components/DurationInput";
 import MonthBulkEntry from "@/components/MonthBulkEntry";
 import UpgradeModal from "@/components/UpgradeModal";
+import { UsageMeter, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { createClientQuick } from "@/lib/clients";
 import {
@@ -59,6 +60,9 @@ function Tracker() {
   const [billable, setBillable] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showPlanUpgrade, setShowPlanUpgrade] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
+  const plan = usePlanStatus(dataVersion);
   const [showBulk, setShowBulk] = useState(false);
   // `clients` arranca en [] y eso se parece a "no tiene clientes": hasta la
   // primera carga no se ofrece crear uno (ni se deja enviar), para no mostrar
@@ -106,6 +110,7 @@ function Tracker() {
       if (landed) showToast("✓ Cliente creado. Ahora cargá tu primera hora.");
     }
     setLoading(false);
+    setDataVersion((v) => v + 1);
   }, [weekStart]);
 
   // Se lee antes de la primera carga (los efectos corren en orden) y se
@@ -232,6 +237,11 @@ function Tracker() {
             Semana <strong className="text-slate-900">{formatDuration(weekTotal)}</strong>
           </span>
         </div>
+        <UsageMeter
+          status={plan}
+          className="mb-3"
+          onUpgrade={() => setShowPlanUpgrade(true)}
+        />
         <div className="flex items-center gap-2">
           <button
             onClick={() => shiftWeek(-1)}
@@ -476,6 +486,9 @@ function Tracker() {
       )}
 
       {showUpgrade && <UpgradeModal reason="clients" onClose={() => setShowUpgrade(false)} />}
+      {showPlanUpgrade && (
+        <UpgradeModal reason="general" onClose={() => setShowPlanUpgrade(false)} />
+      )}
 
       {showBulk && (
         <MonthBulkEntry

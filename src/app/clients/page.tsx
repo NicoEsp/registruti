@@ -7,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import UpgradeModal from "@/components/UpgradeModal";
+import { UpgradeNudge, UsageMeter, isConfirmedFree, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/lib/appEvents";
 import { countryFor } from "@/lib/countries";
 import { fetchProfile } from "@/lib/profile";
-import { FREE_CLIENT_LIMIT, fetchIsPro, isClientLimitError } from "@/lib/plan";
+import { FREE_CLIENT_LIMIT, isClientLimitError } from "@/lib/plan";
 import { CLIENT_COLORS, CURRENCIES, type Client, type TimeEntry } from "@/lib/types";
 import { formatDuration, formatMoney } from "@/lib/format";
 import { capture } from "@/lib/analytics";
@@ -41,17 +42,18 @@ function Clients() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [deleting, setDeleting] = useState<Client | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<"clients" | "general" | null>(null);
+  const [showNudge, setShowNudge] = useState(false);
   // Moneda sugerida para clientes nuevos, según el país del perfil.
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
-  const [pro, setPro] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
+  const plan = usePlanStatus(dataVersion);
 
   useEffect(() => {
     fetchProfile().then((profile) => {
       const currency = countryFor(profile?.country ?? null)?.currency;
       if (currency) setDefaultCurrency(currency);
     });
-    fetchIsPro().then(setPro);
   }, []);
 
   const loadData = useCallback(async () => {
@@ -80,6 +82,7 @@ function Clients() {
       setError(null);
     }
     setLoading(false);
+    setDataVersion((v) => v + 1);
   }, []);
 
   useEffect(() => {
@@ -88,7 +91,7 @@ function Clients() {
 
   // Plan gratis: hasta FREE_CLIENT_LIMIT clientes activos (no archivados).
   const activeCount = clients.filter((c) => !c.archived).length;
-  const atClientLimit = !pro && activeCount >= FREE_CLIENT_LIMIT;
+  const atClientLimit = plan !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
 
   // Apertura del alta desde la command palette, vía evento o ?nuevo=1.
   // Si ya hay un formulario abierto (alta o edición), no lo pisamos.
@@ -96,9 +99,11 @@ function Clients() {
   formOpenRef.current = showForm || editing !== null;
   const openNewForm = () => {
     if (formOpenRef.current) return;
-    // Al topar el límite, en vez del alta mostramos el paywall.
+    // Al topar el límite no se abre el alta. Si el plan gratis está confirmado,
+    // primero el aviso; si la consulta falló, el paywall de siempre.
     if (atClientLimit) {
-      setShowUpgrade(true);
+      if (isConfirmedFree(plan)) setShowNudge(true);
+      else setUpgradeReason("clients");
       return;
     }
     setEditing(null);
@@ -129,21 +134,21 @@ function Clients() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
-        <div className="flex items-center gap-3">
-          {!pro && (
-            <span className="hidden text-xs text-slate-400 sm:inline">
-              {activeCount}/{FREE_CLIENT_LIMIT} en plan gratis
-            </span>
-          )}
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
           <button
             onClick={openNewForm}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
             + Nuevo cliente
           </button>
         </div>
+        <UsageMeter
+          status={plan}
+          clientsUsed={!loading && !error ? activeCount : undefined}
+          onUpgrade={() => setUpgradeReason("general")}
+        />
       </div>
 
       {error && (
@@ -323,7 +328,7 @@ function Clients() {
           onLimit={() => {
             setShowForm(false);
             setEditing(null);
-            setShowUpgrade(true);
+            setUpgradeReason("clients");
           }}
           onSaved={(createdClient) => {
             setShowForm(false);
@@ -339,7 +344,21 @@ function Clients() {
         />
       )}
 
-      {showUpgrade && <UpgradeModal reason="clients" onClose={() => setShowUpgrade(false)} />}
+      {showNudge && (
+        <UpgradeNudge
+          trigger="clients_full"
+          onUpgrade={() => {
+            setShowNudge(false);
+            setUpgradeReason("general");
+          }}
+          onContinue={() => setShowNudge(false)}
+          onClose={() => setShowNudge(false)}
+        />
+      )}
+
+      {upgradeReason && (
+        <UpgradeModal reason={upgradeReason} onClose={() => setUpgradeReason(null)} />
+      )}
 
       {deleting && (
         <ConfirmDialog

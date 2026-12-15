@@ -6,6 +6,7 @@ import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import SampleInvoicePreview from "@/components/SampleInvoicePreview";
 import UpgradeModal from "@/components/UpgradeModal";
+import { UpgradeNudge, UsageMeter, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import { fetchInvoiceEntries } from "@/lib/invoiceEntries";
@@ -25,7 +26,7 @@ import {
 } from "@/lib/appEvents";
 import { downloadInvoicePdf, type InvoiceIssuer } from "@/lib/invoicePdf";
 import { fetchIssuer } from "@/lib/profile";
-import { FREE_INVOICE_LIMIT, fetchIsPro, isInvoiceLimitError } from "@/lib/plan";
+import { FREE_INVOICE_LIMIT, isInvoiceLimitError } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 import type { Client, Invoice, TimeEntry } from "@/lib/types";
 import {
@@ -58,8 +59,13 @@ function Invoices() {
   const [clientsLoaded, setClientsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
-  const [pro, setPro] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<"invoices" | "general" | null>(null);
+  const [showNudge, setShowNudge] = useState(false);
+  const [nudgePreset, setNudgePreset] = useState<{ clientId?: string; from?: string } | null>(
+    null
+  );
+  const [dataVersion, setDataVersion] = useState(0);
+  const plan = usePlanStatus(dataVersion);
   const [newClientId, setNewClientId] = useState<string | null>(null);
   const [newFrom, setNewFrom] = useState<string | null>(null);
   const [newTo, setNewTo] = useState<string | null>(null);
@@ -110,22 +116,36 @@ function Invoices() {
       );
     }
     setLoading(false);
+    setDataVersion((v) => v + 1);
   }, []);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  useEffect(() => {
-    fetchIsPro().then(setPro);
-  }, []);
-
   // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total.
-  const atInvoiceLimit = !pro && invoices.length >= FREE_INVOICE_LIMIT;
-  const openNew = useCallback(() => {
-    if (atInvoiceLimit) setShowUpgrade(true);
-    else setShowNew(true);
-  }, [atInvoiceLimit]);
+  const atInvoiceLimit = plan !== null && !plan.pro && invoices.length >= FREE_INVOICE_LIMIT;
+  const oneInvoiceLeft =
+    plan !== null && plan.entitlementKnown && !plan.pro && invoices.length === FREE_INVOICE_LIMIT - 1;
+
+  const openInvoice = useCallback(
+    (preset?: { clientId?: string; from?: string }) => {
+      if (atInvoiceLimit) {
+        setUpgradeReason("invoices");
+        return;
+      }
+      if (oneInvoiceLeft && !showNew) {
+        setNudgePreset(preset ?? {});
+        setShowNudge(true);
+        return;
+      }
+      if (preset?.clientId) setNewClientId(preset.clientId);
+      if (preset?.from) setNewFrom(preset.from);
+      setShowNew(true);
+    },
+    [atInvoiceLimit, oneInvoiceLeft, showNew]
+  );
+  const openNew = useCallback(() => openInvoice(), [openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
@@ -190,21 +210,21 @@ function Invoices() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Invoices</h1>
-        <div className="flex items-center gap-3">
-          {!pro && (
-            <span className="hidden text-xs text-slate-400 sm:inline">
-              {invoices.length}/{FREE_INVOICE_LIMIT} en plan gratis
-            </span>
-          )}
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Invoices</h1>
           <button
             onClick={openNew}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
             + Nuevo invoice
           </button>
         </div>
+        <UsageMeter
+          status={plan}
+          invoicesUsed={!loading && !error ? invoices.length : undefined}
+          onUpgrade={() => setUpgradeReason("general")}
+        />
       </div>
 
       {error && (
@@ -224,15 +244,9 @@ function Invoices() {
           </p>
           <button
             onClick={() => {
-              if (atInvoiceLimit) {
-                setShowUpgrade(true);
-                return;
-              }
-              setNewClientId(topUnbilled.clientId);
               // El período arranca en la entrada sin facturar más vieja, para
               // que el modal muestre exactamente las horas que promete el banner.
-              setNewFrom(topUnbilled.earliest);
-              setShowNew(true);
+              openInvoice({ clientId: topUnbilled.clientId, from: topUnbilled.earliest });
             }}
             className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
           >
@@ -386,7 +400,7 @@ function Invoices() {
             setNewClientId(null);
             setNewFrom(null);
             setNewTo(null);
-            setShowUpgrade(true);
+            setUpgradeReason("invoices");
           }}
           onRateChanged={loadData}
           onCreated={() => {
@@ -399,7 +413,32 @@ function Invoices() {
         />
       )}
 
-      {showUpgrade && <UpgradeModal reason="invoices" onClose={() => setShowUpgrade(false)} />}
+      {showNudge && (
+        <UpgradeNudge
+          trigger="last_invoice"
+          onUpgrade={() => {
+            setShowNudge(false);
+            setNudgePreset(null);
+            setUpgradeReason("general");
+          }}
+          onContinue={() => {
+            const preset = nudgePreset;
+            setShowNudge(false);
+            setNudgePreset(null);
+            if (preset?.clientId) setNewClientId(preset.clientId);
+            if (preset?.from) setNewFrom(preset.from);
+            setShowNew(true);
+          }}
+          onClose={() => {
+            setShowNudge(false);
+            setNudgePreset(null);
+          }}
+        />
+      )}
+
+      {upgradeReason && (
+        <UpgradeModal reason={upgradeReason} onClose={() => setUpgradeReason(null)} />
+      )}
     </div>
   );
 }
@@ -768,7 +807,16 @@ function NewInvoiceModal({
           <div className="rounded-lg bg-slate-50 p-3 text-sm">
             {preview.length === 0 ? (
               <p className="text-slate-500">
-                No hay horas facturables sin facturar en este período.
+                No hay horas facturables sin facturar en este período. Para que una hora entre,
+                marcala como facturable en el{" "}
+                <Link
+                  href="/tracker"
+                  onClick={onClose}
+                  className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                >
+                  Tracker
+                </Link>
+                : el checkbox Facturable está junto a la duración.
               </p>
             ) : (
               <>

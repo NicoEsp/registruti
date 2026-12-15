@@ -82,6 +82,12 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   `logged_in` dice si ya había sesión.
  * - `purchase_completed` — el webhook de Lemon Squeezy registró un pago de
  *   lifetime (no un reintento ni un reembolso). Sale del servidor.
+ * - `usage_meter_viewed` — se mostró el medidor del plan gratis. Una vez por
+ *   vista de /clients, /invoices o /tracker. `clients_used` e `invoices_used`.
+ * - `upgrade_nudge_shown` — aviso suave antes del último invoice
+ *   (`last_invoice`) o al querer un cliente con los 3 en uso (`clients_full`).
+ * - `upgrade_nudge_clicked` — clic en "Desbloquear Lifetime" de ese aviso.
+ *   Mismo `trigger`. El modal que se abre después sigue con `paywall_shown`.
  */
 export type AnalyticsEvent =
   | "signed_up"
@@ -99,7 +105,10 @@ export type AnalyticsEvent =
   | "invoice_viewed"
   | "login_google_clicked"
   | "lifetime_cta_clicked"
-  | "purchase_completed";
+  | "purchase_completed"
+  | "usage_meter_viewed"
+  | "upgrade_nudge_shown"
+  | "upgrade_nudge_clicked";
 
 type Props = Record<string, unknown>;
 
