@@ -47,6 +47,9 @@ function Clients() {
   // Moneda sugerida para clientes nuevos, según el país del perfil.
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
   const [dataVersion, setDataVersion] = useState(0);
+  // La lista llegó bien al menos una vez. Si la primera carga falla, queda
+  // vacía y no sirve para saber si ya están los 3 clientes en uso.
+  const [clientsLoaded, setClientsLoaded] = useState(false);
   const plan = usePlanStatus(dataVersion);
 
   useEffect(() => {
@@ -74,6 +77,7 @@ function Clients() {
       setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
     } else {
       setClients(clientsRes.data);
+      setClientsLoaded(true);
       const map = new Map<string, number>();
       for (const e of entriesRes.data) {
         map.set(e.client_id, (map.get(e.client_id) ?? 0) + e.duration_minutes);
@@ -90,7 +94,10 @@ function Clients() {
   }, [loadData]);
 
   // Plan gratis: hasta FREE_CLIENT_LIMIT clientes activos (no archivados).
-  const activeCount = clients.filter((c) => !c.archived).length;
+  // Con la lista cargada manda esa lista. Si nunca llegó, el conteo del plan.
+  const listedActive = clients.filter((c) => !c.archived).length;
+  const activeCount =
+    clientsLoaded || plan?.activeClients == null ? listedActive : plan.activeClients;
   const atClientLimit = plan !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
 
   // Apertura del alta desde la command palette, vía evento o ?nuevo=1.
@@ -102,7 +109,7 @@ function Clients() {
   const pendingNewClient = useRef(false);
   const openNewForm = () => {
     if (formOpenRef.current) return;
-    if (plan === null) {
+    if (plan === null || loading) {
       pendingNewClient.current = true;
       return;
     }
@@ -120,10 +127,10 @@ function Clients() {
   useOpenParam(NEW_CLIENT_PARAM, openNewForm);
 
   useEffect(() => {
-    if (plan === null || !pendingNewClient.current) return;
+    if (plan === null || loading || !pendingNewClient.current) return;
     pendingNewClient.current = false;
     openNewForm();
-  }, [plan, atClientLimit]);
+  }, [plan, loading, atClientLimit]);
 
   async function toggleArchived(client: Client) {
     const { error: err } = await supabase

@@ -57,6 +57,9 @@ function Invoices() {
   // lista de clientes ya llegó al menos una vez. El modal lo necesita para no
   // confundir el [] inicial con "no tiene clientes".
   const [clientsLoaded, setClientsLoaded] = useState(false);
+  // La lista de invoices llegó bien al menos una vez. Si la primera carga
+  // falla, el array queda vacío y no sirve para el aviso del plan gratis.
+  const [invoicesLoaded, setInvoicesLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
   const [upgradeReason, setUpgradeReason] = useState<"invoices" | "general" | null>(null);
@@ -98,6 +101,7 @@ function Invoices() {
       setInvoices(invoicesRes.data);
       setClients(clientsRes.data);
       setClientsLoaded(true);
+      setInvoicesLoaded(true);
       setIssuer(issuerData);
       const map = new Map<string, { minutes: number; earliest: string }>();
       for (const e of unbilledRes.data ?? []) {
@@ -123,18 +127,24 @@ function Invoices() {
     loadData();
   }, [loadData]);
 
-  // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total.
-  const atInvoiceLimit = plan !== null && !plan.pro && invoices.length >= FREE_INVOICE_LIMIT;
+  // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total. Con la lista
+  // cargada manda esa lista. Si nunca llegó, el conteo del plan.
+  const invoiceCount =
+    invoicesLoaded || plan?.invoices == null ? invoices.length : plan.invoices;
+  const atInvoiceLimit = plan !== null && !plan.pro && invoiceCount >= FREE_INVOICE_LIMIT;
   const oneInvoiceLeft =
-    plan !== null && plan.entitlementKnown && !plan.pro && invoices.length === FREE_INVOICE_LIMIT - 1;
+    plan !== null &&
+    plan.entitlementKnown &&
+    !plan.pro &&
+    invoiceCount === FREE_INVOICE_LIMIT - 1;
 
-  // ?nueva=1 y el atajo pueden llegar antes de que resuelva el plan. Sin esto
-  // oneInvoiceLeft es false y el modal se abre sin el aviso.
+  // ?nueva=1, el atajo, o un clic mientras se recarga la lista. Decidir con el
+  // conteo viejo se saltea el aviso del último invoice.
   const pendingInvoice = useRef<{ clientId?: string; from?: string } | null>(null);
 
   const openInvoice = useCallback(
     (preset?: { clientId?: string; from?: string }) => {
-      if (plan === null) {
+      if (plan === null || loading) {
         pendingInvoice.current = preset ?? {};
         return;
       }
@@ -151,16 +161,16 @@ function Invoices() {
       if (preset?.from) setNewFrom(preset.from);
       setShowNew(true);
     },
-    [plan, atInvoiceLimit, oneInvoiceLeft, showNew]
+    [plan, loading, atInvoiceLimit, oneInvoiceLeft, showNew]
   );
   const openNew = useCallback(() => openInvoice(), [openInvoice]);
 
   useEffect(() => {
-    if (plan === null || pendingInvoice.current === null) return;
+    if (plan === null || loading || pendingInvoice.current === null) return;
     const preset = pendingInvoice.current;
     pendingInvoice.current = null;
     openInvoice(preset);
-  }, [plan, openInvoice]);
+  }, [plan, loading, openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
