@@ -135,6 +135,8 @@ function Invoices() {
   const freshPlanInvoices =
     syncedRevision === dataVersion && plan != null && plan.invoices != null ? plan.invoices : null;
   const invoiceCount = invoicesFresh ? invoices.length : freshPlanInvoices;
+  const countSettled = !loading && syncedRevision === dataVersion;
+  const countFailed = countSettled && plan !== null && invoiceCount === null;
   const atInvoiceLimit =
     plan !== null && invoiceCount !== null && !plan.pro && invoiceCount >= FREE_INVOICE_LIMIT;
   const oneInvoiceLeft =
@@ -149,8 +151,13 @@ function Invoices() {
 
   const openInvoice = useCallback(
     (preset?: { clientId?: string; from?: string }) => {
-      if (plan === null || loading || invoiceCount === null) {
+      if (!countSettled || plan === null) {
         pendingInvoice.current = preset ?? {};
+        return;
+      }
+      if (invoiceCount === null) {
+        pendingInvoice.current = preset ?? {};
+        loadData();
         return;
       }
       if (atInvoiceLimit) {
@@ -166,16 +173,20 @@ function Invoices() {
       if (preset?.from) setNewFrom(preset.from);
       setShowNew(true);
     },
-    [plan, loading, invoiceCount, atInvoiceLimit, oneInvoiceLeft, showNew]
+    [plan, countSettled, invoiceCount, atInvoiceLimit, oneInvoiceLeft, showNew, loadData]
   );
   const openNew = useCallback(() => openInvoice(), [openInvoice]);
 
   useEffect(() => {
-    if (plan === null || loading || invoiceCount === null || pendingInvoice.current === null) return;
+    if (pendingInvoice.current === null || !countSettled || plan === null) return;
+    if (invoiceCount === null) {
+      pendingInvoice.current = null;
+      return;
+    }
     const preset = pendingInvoice.current;
     pendingInvoice.current = null;
     openInvoice(preset);
-  }, [plan, loading, invoiceCount, openInvoice]);
+  }, [plan, countSettled, invoiceCount, openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
@@ -253,13 +264,20 @@ function Invoices() {
         <UsageMeter
           status={plan}
           invoicesUsed={!loading && invoicesFresh ? invoices.length : undefined}
-          invoicesPending={loading || invoiceCount === null}
+          invoicesPending={!countFailed && (loading || invoiceCount === null)}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>
 
-      {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
+      {(error || countFailed) && (
+        <p className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          <span>{error ?? "No pudimos contar los invoices del plan gratis."}</span>
+          {countFailed && (
+            <button type="button" onClick={() => loadData()} className="font-medium underline">
+              Reintentar
+            </button>
+          )}
+        </p>
       )}
 
       {!loading && topUnbilled && (

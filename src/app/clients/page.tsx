@@ -108,6 +108,10 @@ function Clients() {
   // Lista nueva si la última carga salió bien. Si falló, el conteo del plan
   // recién leído. null: todavía no hay un conteo de esta recarga.
   const activeCount = clientsFresh ? listedActive : freshPlanClients;
+  // loading o el plan de esta recarga todavía en vuelo: hay que esperar.
+  // Si ya terminó y el conteo sigue en null, falló: no se deja el alta colgada.
+  const countSettled = !loading && syncedRevision === dataVersion;
+  const countFailed = countSettled && plan !== null && activeCount === null;
   const atClientLimit =
     plan !== null && activeCount !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
 
@@ -120,8 +124,13 @@ function Clients() {
   const pendingNewClient = useRef(false);
   const openNewForm = () => {
     if (formOpenRef.current) return;
-    if (plan === null || loading || activeCount === null) {
+    if (!countSettled || plan === null) {
       pendingNewClient.current = true;
+      return;
+    }
+    if (activeCount === null) {
+      pendingNewClient.current = true;
+      loadData();
       return;
     }
     // Al topar el límite no se abre el alta. Si el plan gratis está confirmado,
@@ -138,10 +147,14 @@ function Clients() {
   useOpenParam(NEW_CLIENT_PARAM, openNewForm);
 
   useEffect(() => {
-    if (plan === null || loading || activeCount === null || !pendingNewClient.current) return;
+    if (!pendingNewClient.current || !countSettled || plan === null) return;
+    if (activeCount === null) {
+      pendingNewClient.current = false;
+      return;
+    }
     pendingNewClient.current = false;
     openNewForm();
-  }, [plan, loading, activeCount, atClientLimit]);
+  }, [plan, countSettled, activeCount, atClientLimit]);
 
   async function toggleArchived(client: Client) {
     const { error: err } = await supabase
@@ -178,13 +191,20 @@ function Clients() {
         <UsageMeter
           status={plan}
           clientsUsed={!loading && clientsFresh ? listedActive : undefined}
-          clientsPending={loading || activeCount === null}
+          clientsPending={!countFailed && (loading || activeCount === null)}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>
 
-      {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
+      {(error || countFailed) && (
+        <p className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          <span>{error ?? "No pudimos contar los clientes del plan gratis."}</span>
+          {countFailed && (
+            <button type="button" onClick={() => loadData()} className="font-medium underline">
+              Reintentar
+            </button>
+          )}
+        </p>
       )}
 
       {loading ? (

@@ -506,6 +506,7 @@ function Tracker() {
           clients={activeClients}
           entryClient={clientById.get(editing.client_id)}
           onClose={() => setEditing(null)}
+          onClientCreated={loadData}
           onSaved={() => {
             setEditing(null);
             loadData();
@@ -537,6 +538,7 @@ function EditEntryModal({
   entryClient,
   onClose,
   onSaved,
+  onClientCreated,
 }: {
   entry: TimeEntry;
   clients: Client[];
@@ -544,6 +546,8 @@ function EditEntryModal({
   entryClient?: Client;
   onClose: () => void;
   onSaved: () => void;
+  /** El cliente ya quedó guardado, aunque falle el update de la entrada. */
+  onClientCreated?: () => void;
 }) {
   const [description, setDescription] = useState(entry.description);
   const [clientId, setClientId] = useState(entry.client_id);
@@ -560,7 +564,8 @@ function EditEntryModal({
   // El cliente de la entrada puede estar archivado: se suma para que el select
   // lo muestre y guardar no la mueva a otro.
   const options = useMemo(() => {
-    const all = [...clients, ...created];
+    const known = new Set(clients.map((c) => c.id));
+    const all = [...clients, ...created.filter((c) => !known.has(c.id))];
     return all.some((c) => c.id === entry.client_id) || !entryClient
       ? all
       : [...all, entryClient];
@@ -587,6 +592,7 @@ function EditEntryModal({
       setCreated((cur) => [...cur, res.client]);
       setClientId(res.client.id);
       setNewClientName("");
+      onClientCreated?.();
     }
     const { error: err } = await supabase
       .from("time_entries")
