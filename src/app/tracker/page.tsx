@@ -62,7 +62,9 @@ function Tracker() {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showPlanUpgrade, setShowPlanUpgrade] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
-  const { status: plan } = usePlanStatus(dataVersion);
+  const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
+  // El conteo anterior no es el de esta recarga: el medidor espera el plan nuevo.
+  const planPending = syncedRevision !== dataVersion;
   const [showBulk, setShowBulk] = useState(false);
   // `clients` arranca en [] y eso se parece a "no tiene clientes": hasta la
   // primera carga no se ofrece crear uno (ni se deja enviar), para no mostrar
@@ -71,6 +73,10 @@ function Tracker() {
   // Cliente pedido por URL (?cliente=<id>), pendiente hasta que carguen los clientes.
   const pendingClientRef = useRef<string | null>(null);
   const loadSeq = useRef(0);
+  // La semana elegida ahora. Un guardado que empezó en otra semana recarga esta,
+  // no la que tenía capturada el callback.
+  const weekStartRef = useRef(weekStart);
+  weekStartRef.current = weekStart;
 
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => toISODate(addDays(weekStart, i))),
@@ -79,9 +85,10 @@ function Tracker() {
 
   const loadData = useCallback(async () => {
     const seq = ++loadSeq.current;
+    const week = weekStartRef.current;
     setLoading(true);
-    const from = toISODate(weekStart);
-    const to = toISODate(addDays(weekStart, 6));
+    const from = toISODate(week);
+    const to = toISODate(addDays(week, 6));
     const [clientsRes, entriesRes] = await Promise.all([
       supabase.from("clients").select("*").order("name"),
       supabase
@@ -116,7 +123,7 @@ function Tracker() {
     }
     setLoading(false);
     setDataVersion((v) => v + 1);
-  }, [weekStart]);
+  }, []);
 
   // Se lee antes de la primera carga (los efectos corren en orden) y se
   // aplica cuando los clientes resuelven.
@@ -126,7 +133,7 @@ function Tracker() {
 
   useEffect(() => {
     loadData();
-  }, [loadData]);
+  }, [loadData, weekStart]);
 
   // Refrescar en vivo cuando se registra tiempo desde el atajo global (T / ⌘K / botón +).
   useAppEvent(ENTRY_ADDED_EVENT, loadData);
@@ -244,6 +251,8 @@ function Tracker() {
         </div>
         <UsageMeter
           status={plan}
+          clientsPending={planPending}
+          invoicesPending={planPending}
           className="mb-3"
           onUpgrade={() => setShowPlanUpgrade(true)}
         />

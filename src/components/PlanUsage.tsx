@@ -74,9 +74,10 @@ export function UsageMeter({
   const clients = typeof clientsUsed === "number" ? clientsUsed : (status?.activeClients ?? null);
   const invoices = typeof invoicesUsed === "number" ? invoicesUsed : (status?.invoices ?? null);
   const visible = isConfirmedFree(status);
-  // Un null del plan no es definitivo si la lista de la página sigue cargando.
-  const clientsReady = typeof clients === "number" || (clients === null && !clientsPending);
-  const invoicesReady = typeof invoices === "number" || (invoices === null && !invoicesPending);
+  // Pendiente: el número que ya tenemos es de la recarga anterior. No se muestra
+  // como si fuera el actual. Un null sin pendiente es un conteo que falló.
+  const clientsReady = !clientsPending && (typeof clients === "number" || clients === null);
+  const invoicesReady = !invoicesPending && (typeof invoices === "number" || invoices === null);
 
   useEffect(() => {
     if (!visible || !clientsReady || !invoicesReady || viewed.current) return;
@@ -84,7 +85,7 @@ export function UsageMeter({
     capture("usage_meter_viewed", { clients_used: clients, invoices_used: invoices });
   }, [visible, clientsReady, invoicesReady, clients, invoices]);
 
-  if (!visible || (!clientsReady && !invoicesReady)) return null;
+  if (!visible) return null;
 
   const parts = [
     clientsReady
@@ -98,11 +99,12 @@ export function UsageMeter({
         : `${invoices} de ${FREE_INVOICE_LIMIT} invoices`
       : null,
   ].filter((part): part is string => part !== null);
+  if (parts.length === 0) parts.push("actualizando");
 
   return (
     <p className={`text-sm leading-relaxed text-slate-600 ${className}`}>
       Plan gratis · {parts.join(" · ")}
-      {parts.length > 0 ? " · " : ""}
+      {" · "}
       <button
         type="button"
         onClick={onUpgrade}
