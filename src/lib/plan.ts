@@ -28,8 +28,9 @@ export interface PlanStatus {
    * plan gratis confirmado: no hay que ofrecer la compra automática.
    */
   entitlementKnown: boolean;
-  activeClients: number;
-  invoices: number;
+  /** null si la consulta de conteo falló. 0 es un cero real. */
+  activeClients: number | null;
+  invoices: number | null;
 }
 
 /**
@@ -67,17 +68,22 @@ export async function fetchPlanStatus(): Promise<PlanStatus> {
   return {
     pro: entitlement === true,
     entitlementKnown: entitlement !== null,
-    activeClients: clientsRes.count ?? 0,
-    invoices: invoicesRes.count ?? 0,
+    activeClients: countResult(clientsRes),
+    invoices: countResult(invoicesRes),
   };
 }
 
+function countResult(res: { count: number | null; error: { message: string } | null }): number | null {
+  if (res.error || res.count === null) return null;
+  return res.count;
+}
+
 export function clientsAtLimit(status: PlanStatus): boolean {
-  return !status.pro && status.activeClients >= FREE_CLIENT_LIMIT;
+  return !status.pro && status.activeClients !== null && status.activeClients >= FREE_CLIENT_LIMIT;
 }
 
 export function invoicesAtLimit(status: PlanStatus): boolean {
-  return !status.pro && status.invoices >= FREE_INVOICE_LIMIT;
+  return !status.pro && status.invoices !== null && status.invoices >= FREE_INVOICE_LIMIT;
 }
 
 /**

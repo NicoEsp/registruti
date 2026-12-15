@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import DurationInput from "@/components/DurationInput";
 import MonthBulkEntry from "@/components/MonthBulkEntry";
 import UpgradeModal from "@/components/UpgradeModal";
+import { UsageMeter, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { createClientQuick } from "@/lib/clients";
 import {
@@ -59,6 +60,11 @@ function Tracker() {
   const [billable, setBillable] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showPlanUpgrade, setShowPlanUpgrade] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
+  const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
+  // El conteo anterior no es el de esta recarga: el medidor espera el plan nuevo.
+  const planPending = syncedRevision !== dataVersion;
   const [showBulk, setShowBulk] = useState(false);
   // `clients` arranca en [] y eso se parece a "no tiene clientes": hasta la
   // primera carga no se ofrece crear uno (ni se deja enviar), para no mostrar
@@ -66,6 +72,11 @@ function Tracker() {
   const [clientsLoaded, setClientsLoaded] = useState(false);
   // Cliente pedido por URL (?cliente=<id>), pendiente hasta que carguen los clientes.
   const pendingClientRef = useRef<string | null>(null);
+  const loadSeq = useRef(0);
+  // La semana elegida ahora. Un guardado que empezó en otra semana recarga esta,
+  // no la que tenía capturada el callback.
+  const weekStartRef = useRef(weekStart);
+  weekStartRef.current = weekStart;
 
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => toISODate(addDays(weekStart, i))),
@@ -73,9 +84,11 @@ function Tracker() {
   );
 
   const loadData = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    const week = weekStartRef.current;
     setLoading(true);
-    const from = toISODate(weekStart);
-    const to = toISODate(addDays(weekStart, 6));
+    const from = toISODate(week);
+    const to = toISODate(addDays(week, 6));
     const [clientsRes, entriesRes] = await Promise.all([
       supabase.from("clients").select("*").order("name"),
       supabase
@@ -85,6 +98,9 @@ function Tracker() {
         .lte("entry_date", to)
         .order("created_at", { ascending: false }),
     ]);
+    // Una carga más nueva ya empezó (crear el cliente y guardar la entrada
+    // disparan dos). Esta no pisa la lista ni suelta loading.
+    if (seq !== loadSeq.current) return;
     if (clientsRes.error || entriesRes.error) {
       setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
     } else {
@@ -106,7 +122,8 @@ function Tracker() {
       if (landed) showToast("✓ Cliente creado. Ahora cargá tu primera hora.");
     }
     setLoading(false);
-  }, [weekStart]);
+    setDataVersion((v) => v + 1);
+  }, []);
 
   // Se lee antes de la primera carga (los efectos corren en orden) y se
   // aplica cuando los clientes resuelven.
@@ -116,7 +133,7 @@ function Tracker() {
 
   useEffect(() => {
     loadData();
-  }, [loadData]);
+  }, [loadData, weekStart]);
 
   // Refrescar en vivo cuando se registra tiempo desde el atajo global (T / ⌘K / botón +).
   useAppEvent(ENTRY_ADDED_EVENT, loadData);
@@ -232,6 +249,13 @@ function Tracker() {
             Semana <strong className="text-slate-900">{formatDuration(weekTotal)}</strong>
           </span>
         </div>
+        <UsageMeter
+          status={plan}
+          clientsPending={planPending}
+          invoicesPending={planPending}
+          className="mb-3"
+          onUpgrade={() => setShowPlanUpgrade(true)}
+        />
         <div className="flex items-center gap-2">
           <button
             onClick={() => shiftWeek(-1)}
@@ -476,6 +500,9 @@ function Tracker() {
       )}
 
       {showUpgrade && <UpgradeModal reason="clients" onClose={() => setShowUpgrade(false)} />}
+      {showPlanUpgrade && (
+        <UpgradeModal reason="general" onClose={() => setShowPlanUpgrade(false)} />
+      )}
 
       {showBulk && (
         <MonthBulkEntry
@@ -493,6 +520,7 @@ function Tracker() {
           clients={activeClients}
           entryClient={clientById.get(editing.client_id)}
           onClose={() => setEditing(null)}
+          onClientCreated={loadData}
           onSaved={() => {
             setEditing(null);
             loadData();
@@ -524,6 +552,7 @@ function EditEntryModal({
   entryClient,
   onClose,
   onSaved,
+  onClientCreated,
 }: {
   entry: TimeEntry;
   clients: Client[];
@@ -531,6 +560,8 @@ function EditEntryModal({
   entryClient?: Client;
   onClose: () => void;
   onSaved: () => void;
+  /** El cliente ya quedó guardado, aunque falle el update de la entrada. */
+  onClientCreated?: () => void;
 }) {
   const [description, setDescription] = useState(entry.description);
   const [clientId, setClientId] = useState(entry.client_id);
@@ -547,7 +578,8 @@ function EditEntryModal({
   // El cliente de la entrada puede estar archivado: se suma para que el select
   // lo muestre y guardar no la mueva a otro.
   const options = useMemo(() => {
-    const all = [...clients, ...created];
+    const known = new Set(clients.map((c) => c.id));
+    const all = [...clients, ...created.filter((c) => !known.has(c.id))];
     return all.some((c) => c.id === entry.client_id) || !entryClient
       ? all
       : [...all, entryClient];
@@ -574,6 +606,7 @@ function EditEntryModal({
       setCreated((cur) => [...cur, res.client]);
       setClientId(res.client.id);
       setNewClientName("");
+      onClientCreated?.();
     }
     const { error: err } = await supabase
       .from("time_entries")

@@ -7,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import UpgradeModal from "@/components/UpgradeModal";
+import { UpgradeNudge, UsageMeter, isConfirmedFree, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@/lib/appEvents";
 import { countryFor } from "@/lib/countries";
 import { fetchProfile } from "@/lib/profile";
-import { FREE_CLIENT_LIMIT, fetchIsPro, isClientLimitError } from "@/lib/plan";
+import { FREE_CLIENT_LIMIT, isClientLimitError } from "@/lib/plan";
 import { CLIENT_COLORS, CURRENCIES, type Client, type TimeEntry } from "@/lib/types";
 import { formatDuration, formatMoney } from "@/lib/format";
 import { capture } from "@/lib/analytics";
@@ -41,20 +42,26 @@ function Clients() {
   const [editing, setEditing] = useState<Client | null>(null);
   const [deleting, setDeleting] = useState<Client | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<"clients" | "general" | null>(null);
+  const [showNudge, setShowNudge] = useState(false);
   // Moneda sugerida para clientes nuevos, según el país del perfil.
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
-  const [pro, setPro] = useState(false);
+  const [dataVersion, setDataVersion] = useState(0);
+  // true solo si la última carga de la lista terminó bien. Una recarga que
+  // falla deja la lista vieja en pantalla, pero el conteo pasa al plan.
+  const [clientsFresh, setClientsFresh] = useState(false);
+  const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
+  const loadSeq = useRef(0);
 
   useEffect(() => {
     fetchProfile().then((profile) => {
       const currency = countryFor(profile?.country ?? null)?.currency;
       if (currency) setDefaultCurrency(currency);
     });
-    fetchIsPro().then(setPro);
   }, []);
 
   const loadData = useCallback(async () => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     // Los totales son de toda la historia y PostgREST corta cada respuesta en
     // "Max rows": se pagina para no perder entradas pasadas las primeras 1000.
@@ -68,10 +75,14 @@ function Clients() {
           .range(first, last)
       ),
     ]);
+    // Una carga más nueva ya empezó. Esta no publica la lista ni suelta loading.
+    if (seq !== loadSeq.current) return;
     if (clientsRes.error || entriesRes.error) {
+      setClientsFresh(false);
       setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
     } else {
       setClients(clientsRes.data);
+      setClientsFresh(true);
       const map = new Map<string, number>();
       for (const e of entriesRes.data) {
         map.set(e.client_id, (map.get(e.client_id) ?? 0) + e.duration_minutes);
@@ -80,6 +91,7 @@ function Clients() {
       setError(null);
     }
     setLoading(false);
+    setDataVersion((v) => v + 1);
   }, []);
 
   useEffect(() => {
@@ -87,18 +99,45 @@ function Clients() {
   }, [loadData]);
 
   // Plan gratis: hasta FREE_CLIENT_LIMIT clientes activos (no archivados).
-  const activeCount = clients.filter((c) => !c.archived).length;
-  const atClientLimit = !pro && activeCount >= FREE_CLIENT_LIMIT;
+  // Con la lista cargada manda esa lista. Si nunca llegó, el conteo del plan.
+  const listedActive = clients.filter((c) => !c.archived).length;
+  const freshPlanClients =
+    syncedRevision === dataVersion && plan != null && plan.activeClients != null
+      ? plan.activeClients
+      : null;
+  // Lista nueva si la última carga salió bien. Si falló, el conteo del plan
+  // recién leído. null: todavía no hay un conteo de esta recarga.
+  const activeCount = clientsFresh ? listedActive : freshPlanClients;
+  // loading o el plan de esta recarga todavía en vuelo: hay que esperar.
+  // Si ya terminó y el conteo sigue en null, falló: no se deja el alta colgada.
+  const countSettled = !loading && syncedRevision === dataVersion;
+  const countFailed = countSettled && plan !== null && activeCount === null;
+  const atClientLimit =
+    plan !== null && activeCount !== null && !plan.pro && activeCount >= FREE_CLIENT_LIMIT;
 
   // Apertura del alta desde la command palette, vía evento o ?nuevo=1.
   // Si ya hay un formulario abierto (alta o edición), no lo pisamos.
   const formOpenRef = useRef(false);
   formOpenRef.current = showForm || editing !== null;
+  // ?nuevo=1 puede llegar antes de que resuelva el plan. Sin esto el alta se
+  // abre aunque ya estén los 3 clientes en uso.
+  const pendingNewClient = useRef(false);
   const openNewForm = () => {
     if (formOpenRef.current) return;
-    // Al topar el límite, en vez del alta mostramos el paywall.
+    if (!countSettled || plan === null) {
+      pendingNewClient.current = true;
+      return;
+    }
+    if (activeCount === null) {
+      pendingNewClient.current = true;
+      loadData();
+      return;
+    }
+    // Al topar el límite no se abre el alta. Si el plan gratis está confirmado,
+    // primero el aviso; si la consulta falló, el paywall de siempre.
     if (atClientLimit) {
-      setShowUpgrade(true);
+      if (isConfirmedFree(plan)) setShowNudge(true);
+      else setUpgradeReason("clients");
       return;
     }
     setEditing(null);
@@ -106,6 +145,16 @@ function Clients() {
   };
   useAppEvent(NEW_CLIENT_EVENT, openNewForm);
   useOpenParam(NEW_CLIENT_PARAM, openNewForm);
+
+  useEffect(() => {
+    if (!pendingNewClient.current || !countSettled || plan === null) return;
+    if (activeCount === null) {
+      pendingNewClient.current = false;
+      return;
+    }
+    pendingNewClient.current = false;
+    openNewForm();
+  }, [plan, countSettled, activeCount, atClientLimit]);
 
   async function toggleArchived(client: Client) {
     const { error: err } = await supabase
@@ -129,25 +178,33 @@ function Clients() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
-        <div className="flex items-center gap-3">
-          {!pro && (
-            <span className="hidden text-xs text-slate-400 sm:inline">
-              {activeCount}/{FREE_CLIENT_LIMIT} en plan gratis
-            </span>
-          )}
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
           <button
             onClick={openNewForm}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
           >
             + Nuevo cliente
           </button>
         </div>
+        <UsageMeter
+          status={plan}
+          clientsUsed={!loading && clientsFresh ? listedActive : undefined}
+          clientsPending={!countFailed && (loading || activeCount === null)}
+          onUpgrade={() => setUpgradeReason("general")}
+        />
       </div>
 
-      {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
+      {(error || countFailed) && (
+        <p className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
+          <span>{error ?? "No pudimos contar los clientes del plan gratis."}</span>
+          {countFailed && (
+            <button type="button" onClick={() => loadData()} className="font-medium underline">
+              Reintentar
+            </button>
+          )}
+        </p>
       )}
 
       {loading ? (
@@ -323,7 +380,7 @@ function Clients() {
           onLimit={() => {
             setShowForm(false);
             setEditing(null);
-            setShowUpgrade(true);
+            setUpgradeReason("clients");
           }}
           onSaved={(createdClient) => {
             setShowForm(false);
@@ -339,7 +396,21 @@ function Clients() {
         />
       )}
 
-      {showUpgrade && <UpgradeModal reason="clients" onClose={() => setShowUpgrade(false)} />}
+      {showNudge && (
+        <UpgradeNudge
+          trigger="clients_full"
+          onUpgrade={() => {
+            setShowNudge(false);
+            setUpgradeReason("general");
+          }}
+          onContinue={() => setShowNudge(false)}
+          onClose={() => setShowNudge(false)}
+        />
+      )}
+
+      {upgradeReason && (
+        <UpgradeModal reason={upgradeReason} onClose={() => setUpgradeReason(null)} />
+      )}
 
       {deleting && (
         <ConfirmDialog
