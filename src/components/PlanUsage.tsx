@@ -48,6 +48,8 @@ export function UsageMeter({
   status,
   clientsUsed,
   invoicesUsed,
+  clientsPending = false,
+  invoicesPending = false,
   onUpgrade,
   className = "mt-2",
 }: {
@@ -55,26 +57,45 @@ export function UsageMeter({
   /** Si la página ya tiene el conteo cargado, pisa el del plan. */
   clientsUsed?: number;
   invoicesUsed?: number;
+  /** true mientras la página todavía puede pasar un conteo propio. */
+  clientsPending?: boolean;
+  invoicesPending?: boolean;
   onUpgrade: () => void;
   className?: string;
 }) {
   const viewed = useRef(false);
-  const clients = clientsUsed ?? status?.activeClients ?? 0;
-  const invoices = invoicesUsed ?? status?.invoices ?? 0;
+  const clients = typeof clientsUsed === "number" ? clientsUsed : (status?.activeClients ?? null);
+  const invoices = typeof invoicesUsed === "number" ? invoicesUsed : (status?.invoices ?? null);
   const visible = isConfirmedFree(status);
+  // Un null del plan no es definitivo si la lista de la página sigue cargando.
+  const clientsReady = typeof clients === "number" || (clients === null && !clientsPending);
+  const invoicesReady = typeof invoices === "number" || (invoices === null && !invoicesPending);
 
   useEffect(() => {
-    if (!visible || viewed.current) return;
+    if (!visible || !clientsReady || !invoicesReady || viewed.current) return;
     viewed.current = true;
     capture("usage_meter_viewed", { clients_used: clients, invoices_used: invoices });
-  }, [visible, clients, invoices]);
+  }, [visible, clientsReady, invoicesReady, clients, invoices]);
 
-  if (!visible) return null;
+  if (!visible || (!clientsReady && !invoicesReady)) return null;
+
+  const parts = [
+    clientsReady
+      ? clients === null
+        ? "no pudimos contar los clientes"
+        : `${clients} de ${FREE_CLIENT_LIMIT} clientes`
+      : null,
+    invoicesReady
+      ? invoices === null
+        ? "no pudimos contar los invoices"
+        : `${invoices} de ${FREE_INVOICE_LIMIT} invoices`
+      : null,
+  ].filter((part): part is string => part !== null);
 
   return (
     <p className={`text-sm leading-relaxed text-slate-600 ${className}`}>
-      Plan gratis · {clients} de {FREE_CLIENT_LIMIT} clientes · {invoices} de {FREE_INVOICE_LIMIT}{" "}
-      invoices ·{" "}
+      Plan gratis · {parts.join(" · ")}
+      {parts.length > 0 ? " · " : ""}
       <button
         type="button"
         onClick={onUpgrade}

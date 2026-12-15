@@ -292,11 +292,13 @@ function PlanSection() {
               <p className="mt-1 text-sm text-slate-500">
                 Usás{" "}
                 <span className="font-medium text-slate-700">
-                  {status.activeClients}/{FREE_CLIENT_LIMIT}
+                  {status.activeClients === null
+                    ? "—"
+                    : `${status.activeClients}/${FREE_CLIENT_LIMIT}`}
                 </span>{" "}
                 clientes y{" "}
                 <span className="font-medium text-slate-700">
-                  {status.invoices}/{FREE_INVOICE_LIMIT}
+                  {status.invoices === null ? "—" : `${status.invoices}/${FREE_INVOICE_LIMIT}`}
                 </span>{" "}
                 invoices.
               </p>

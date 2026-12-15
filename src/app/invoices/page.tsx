@@ -128,8 +128,16 @@ function Invoices() {
   const oneInvoiceLeft =
     plan !== null && plan.entitlementKnown && !plan.pro && invoices.length === FREE_INVOICE_LIMIT - 1;
 
+  // ?nueva=1 y el atajo pueden llegar antes de que resuelva el plan. Sin esto
+  // oneInvoiceLeft es false y el modal se abre sin el aviso.
+  const pendingInvoice = useRef<{ clientId?: string; from?: string } | null>(null);
+
   const openInvoice = useCallback(
     (preset?: { clientId?: string; from?: string }) => {
+      if (plan === null) {
+        pendingInvoice.current = preset ?? {};
+        return;
+      }
       if (atInvoiceLimit) {
         setUpgradeReason("invoices");
         return;
@@ -143,9 +151,16 @@ function Invoices() {
       if (preset?.from) setNewFrom(preset.from);
       setShowNew(true);
     },
-    [atInvoiceLimit, oneInvoiceLeft, showNew]
+    [plan, atInvoiceLimit, oneInvoiceLeft, showNew]
   );
   const openNew = useCallback(() => openInvoice(), [openInvoice]);
+
+  useEffect(() => {
+    if (plan === null || pendingInvoice.current === null) return;
+    const preset = pendingInvoice.current;
+    pendingInvoice.current = null;
+    openInvoice(preset);
+  }, [plan, openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
@@ -223,6 +238,7 @@ function Invoices() {
         <UsageMeter
           status={plan}
           invoicesUsed={!loading && !error ? invoices.length : undefined}
+          invoicesPending={loading}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>

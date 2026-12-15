@@ -97,8 +97,15 @@ function Clients() {
   // Si ya hay un formulario abierto (alta o edición), no lo pisamos.
   const formOpenRef = useRef(false);
   formOpenRef.current = showForm || editing !== null;
+  // ?nuevo=1 puede llegar antes de que resuelva el plan. Sin esto el alta se
+  // abre aunque ya estén los 3 clientes en uso.
+  const pendingNewClient = useRef(false);
   const openNewForm = () => {
     if (formOpenRef.current) return;
+    if (plan === null) {
+      pendingNewClient.current = true;
+      return;
+    }
     // Al topar el límite no se abre el alta. Si el plan gratis está confirmado,
     // primero el aviso; si la consulta falló, el paywall de siempre.
     if (atClientLimit) {
@@ -111,6 +118,12 @@ function Clients() {
   };
   useAppEvent(NEW_CLIENT_EVENT, openNewForm);
   useOpenParam(NEW_CLIENT_PARAM, openNewForm);
+
+  useEffect(() => {
+    if (plan === null || !pendingNewClient.current) return;
+    pendingNewClient.current = false;
+    openNewForm();
+  }, [plan, atClientLimit]);
 
   async function toggleArchived(client: Client) {
     const { error: err } = await supabase
@@ -147,6 +160,7 @@ function Clients() {
         <UsageMeter
           status={plan}
           clientsUsed={!loading && !error ? activeCount : undefined}
+          clientsPending={loading}
           onUpgrade={() => setUpgradeReason("general")}
         />
       </div>
