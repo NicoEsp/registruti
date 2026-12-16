@@ -211,6 +211,11 @@ export default function FacturaEArticle() {
 
       <h2 id="invoice">La factura E y el invoice en inglés</h2>
       <p>
+        El invoice que arma Registruti no es una factura fiscal. Es el documento comercial para tu
+        cliente: el detalle de horas, la tarifa y el monto. La factura E la seguís emitiendo vos en
+        ARCA. <Link href="/invoice-de-ejemplo">Mirá el invoice de ejemplo</Link>.
+      </p>
+      <p>
         A tu cliente del exterior la factura E le sirve como comprobante, pero muchas veces su
         proceso de pagos pide además un <em>invoice</em>: un documento con sus datos, los tuyos, el
         detalle del servicio, el importe en su moneda y cómo pagarte. Son dos documentos con un
