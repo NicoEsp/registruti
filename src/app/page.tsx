@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
+import InvoiceDocument from "@/components/InvoiceDocument";
 import LandingAuthRedirect from "@/components/LandingAuthRedirect";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
 import { LIFETIME_PRICE_ARS, LIFETIME_PRICE_USD } from "@/lib/plan";
+import {
+  SAMPLE_CLIENT,
+  SAMPLE_ENTRIES,
+  SAMPLE_INVOICE,
+  SAMPLE_ISSUER,
+} from "@/lib/sampleInvoice";
 import {
   SITE_AUTHOR,
   SITE_DESCRIPTION,
@@ -307,7 +314,12 @@ export default function LandingPage() {
                 Ver un invoice de ejemplo
               </Link>
             </div>
-            <p className="mt-4 text-sm text-slate-500">Sin tarjeta de crédito. Sin instalación.</p>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-600">
+              El invoice es un documento comercial para tu cliente: el detalle de horas, la tarifa y
+              el monto. No es una factura fiscal. La electrónica de ARCA, DGI, SII o SAT la seguís
+              emitiendo vos.
+            </p>
+            <p className="mt-2 text-sm text-slate-500">Sin tarjeta de crédito. Sin instalación.</p>
           </div>
 
           {/* Mock del producto */}
@@ -368,6 +380,40 @@ export default function LandingPage() {
             <div
               className="absolute -bottom-6 -right-6 -z-10 h-40 w-40 rounded-full bg-gradient-to-br from-indigo-300/40 to-violet-400/40 blur-2xl"
               aria-hidden
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* El mock del hero es decorativo. Acá está el documento real, el mismo
+          que abre el cliente con el link público, para verlo antes de crear cuenta. */}
+      <section className="border-t border-slate-100 bg-slate-50">
+        <div className="mx-auto max-w-3xl px-4 py-16">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Así le llega a tu cliente</h2>
+          <p className="mt-3 text-slate-600">
+            Cada invoice tiene un link público. Tu cliente lo abre sin crear cuenta: ve las horas,
+            la tarifa, el total y cómo pagarte, y puede bajar el PDF. Es el mismo documento que el{" "}
+            <Link
+              href="/invoice-de-ejemplo"
+              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+            >
+              invoice de ejemplo
+            </Link>
+            .
+          </p>
+          <div className="mt-8">
+            <p className="mb-3">
+              <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                Ejemplo
+              </span>
+            </p>
+            <InvoiceDocument
+              invoice={SAMPLE_INVOICE}
+              clientName={SAMPLE_CLIENT.name}
+              clientContact={SAMPLE_CLIENT.contact_name}
+              clientEmail={SAMPLE_CLIENT.email}
+              entries={SAMPLE_ENTRIES}
+              issuer={SAMPLE_ISSUER}
             />
           </div>
         </div>

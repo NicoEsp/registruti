@@ -232,6 +232,11 @@ export default function FacturaCArticle() {
 
       <h2 id="invoice-y-factura">La factura C y el invoice: dos documentos, un mismo total</h2>
       <p>
+        El invoice que arma Registruti no es una factura fiscal. Es el documento comercial para tu
+        cliente: el detalle de horas, la tarifa y el monto. La factura C la seguís emitiendo vos en
+        ARCA. <Link href="/invoice-de-ejemplo">Mirá el invoice de ejemplo</Link>.
+      </p>
+      <p>
         La factura C es el comprobante fiscal: la emite ARCA, lleva CAE y es lo que tu cliente
         registra en su contabilidad. El <em>invoice</em> o detalle de horas es el documento
         comercial: qué hiciste, qué día, cuánto tardaste y cuánto sale, para que el cliente lo
