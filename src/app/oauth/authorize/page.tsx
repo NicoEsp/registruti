@@ -191,12 +191,12 @@ function Consent() {
         <p className="mt-4 text-sm text-slate-500">
           Volvé a tu cliente MCP y probá conectar Registruti de nuevo. Si sigue fallando,
           escribinos a{" "}
-          <a href="mailto:hola@registruti.app" className="text-indigo-600 hover:underline">
+          <a href="mailto:hola@registruti.app" className="text-brand-600 hover:underline">
             hola@registruti.app
           </a>
           .
         </p>
-        <Link href="/" className="mt-5 inline-block text-sm font-medium text-indigo-600 hover:underline">
+        <Link href="/" className="mt-5 inline-block text-sm font-medium text-brand-600 hover:underline">
           Ir a Registruti
         </Link>
       </Frame>
@@ -225,7 +225,7 @@ function Consent() {
             className="h-10 w-10 rounded-lg border border-slate-200 object-contain"
           />
         ) : (
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-xl" aria-hidden>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-xl" aria-hidden>
             🔌
           </span>
         )}
@@ -260,7 +260,7 @@ function Consent() {
           type="button"
           onClick={switchAccount}
           disabled={busy}
-          className="text-indigo-600 hover:underline disabled:opacity-50"
+          className="text-brand-600 hover:underline disabled:opacity-50"
         >
           Cambiar de cuenta
         </button>
@@ -279,7 +279,7 @@ function Consent() {
           type="button"
           onClick={() => decide("approve")}
           disabled={busy}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
         >
           {busy ? "Autorizando…" : "Autorizar"}
         </button>

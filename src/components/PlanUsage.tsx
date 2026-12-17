@@ -108,7 +108,7 @@ export function UsageMeter({
       <button
         type="button"
         onClick={onUpgrade}
-        className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+        className="font-medium text-brand-600 underline-offset-2 hover:underline"
       >
         Pasá a Lifetime
       </button>
@@ -155,7 +155,7 @@ export function UpgradeNudge({
               capture("upgrade_nudge_clicked", { trigger });
               onUpgrade();
             }}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             Desbloquear Lifetime
           </button>

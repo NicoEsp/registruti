@@ -74,8 +74,8 @@ export default function UpgradeModal({
           <p className="mt-1 text-amber-700">{copy.blocked}</p>
         </div>
 
-        <div className="rounded-lg border-2 border-indigo-100 bg-indigo-50 px-4 py-3">
-          <p className="text-center text-xs font-medium uppercase tracking-wide text-indigo-600">
+        <div className="rounded-lg border-2 border-brand-100 bg-brand-50 px-4 py-3">
+          <p className="text-center text-xs font-medium uppercase tracking-wide text-brand-600">
             Pago único, sin suscripción
           </p>
           <p className="mt-1 text-center text-3xl font-bold tracking-tight text-slate-900">
@@ -110,7 +110,7 @@ export default function UpgradeModal({
           aria-disabled={href === null}
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
-          className={`block w-full rounded-lg bg-indigo-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-indigo-700 ${
+          className={`block w-full rounded-lg bg-brand-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700 ${
             href === null ? "pointer-events-none opacity-60" : ""
           }`}
         >

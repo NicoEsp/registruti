@@ -64,8 +64,8 @@ export default function PreciosPage() {
             </Link>
           </div>
 
-          <div className="relative flex flex-col rounded-2xl border-2 border-indigo-500 bg-white p-8 shadow-md">
-            <span className="absolute -top-3 right-8 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-1 text-xs font-semibold text-white">
+          <div className="relative flex flex-col rounded-2xl border-2 border-brand-500 bg-white p-8 shadow-md">
+            <span className="absolute -top-3 right-8 rounded-full bg-brand-600 px-4 py-1 text-xs font-semibold text-white">
               Sin suscripción
             </span>
             <h2 className="text-xl font-semibold">Lifetime access</h2>
@@ -101,7 +101,7 @@ export default function PreciosPage() {
             Track Starter (USD 108 por año, todos los años), se paga solo.
           </p>
           <p className="text-base font-medium text-slate-900">
-            <span className="text-indigo-600">Pago único, sin suscripción:</span> pagás una vez y es
+            <span className="text-brand-600">Pago único, sin suscripción:</span> pagás una vez y es
             tuyo para siempre
           </p>
           <p>
@@ -174,7 +174,7 @@ export default function PreciosPage() {
         </p>
         <Link
           href="/login"
-          className="mt-8 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+          className="mt-8 inline-block rounded-xl bg-brand-600 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:bg-brand-700"
         >
           Armá tu primer invoice gratis
         </Link>

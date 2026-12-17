@@ -7,7 +7,7 @@
  * - Otros estáticos (íconos, imágenes de marca): stale-while-revalidate.
  * - Nunca toca requests que no sean GET ni orígenes externos (Supabase).
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `registruti-static-${VERSION}`;
 const PAGES_CACHE = `registruti-pages-${VERSION}`;
 const OFFLINE_URL = "/offline.html";

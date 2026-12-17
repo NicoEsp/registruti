@@ -277,7 +277,7 @@ function Tracker() {
           <button
             onClick={goToToday}
             disabled={isViewingToday}
-            className="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 sm:py-1.5"
+            className="shrink-0 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-40 sm:py-1.5"
             title="Ir a hoy"
           >
             Hoy
@@ -299,16 +299,16 @@ function Tracker() {
               onClick={() => setDate(day)}
               className={`flex min-w-0 flex-col items-center rounded-lg border px-0.5 py-2 transition sm:rounded-xl sm:px-2 ${
                 selected
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                  ? "border-brand-600 bg-brand-600 text-white shadow-sm"
                   : isToday
-                    ? "border-indigo-300 bg-white"
-                    : "border-slate-200 bg-white hover:border-indigo-300"
+                    ? "border-brand-300 bg-white"
+                    : "border-slate-200 bg-white hover:border-brand-300"
               }`}
               title={`Seleccionar ${formatDayLabel(day)} para cargar horas`}
             >
               <span
                 className={`text-[10px] font-medium uppercase ${
-                  selected ? "text-indigo-100" : isToday ? "text-indigo-600" : "text-slate-400"
+                  selected ? "text-brand-100" : isToday ? "text-brand-600" : "text-slate-400"
                 }`}
               >
                 {DAY_ABBREV[d.getDay()]}
@@ -316,7 +316,7 @@ function Tracker() {
               <span className="text-sm font-semibold sm:text-base">{d.getDate()}</span>
               <span
                 className={`font-mono text-[10px] ${
-                  selected ? "text-indigo-100" : "text-slate-500"
+                  selected ? "text-brand-100" : "text-slate-500"
                 }`}
               >
                 {dayTotal > 0 ? formatDuration(dayTotal) : "—"}
@@ -342,7 +342,7 @@ function Tracker() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Descripción de la tarea"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div className="w-full sm:w-auto">
@@ -375,7 +375,7 @@ function Tracker() {
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div className="flex-1 sm:w-36 sm:flex-none">
@@ -390,7 +390,7 @@ function Tracker() {
           <button
             type="submit"
             disabled={saving || !canSubmit}
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-50 sm:py-2"
+            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 active:scale-[0.98] disabled:opacity-50 sm:py-2"
           >
             {saving ? "Guardando…" : "Agregar"}
           </button>
@@ -404,7 +404,7 @@ function Tracker() {
         type="button"
         onClick={() => setShowBulk(true)}
         disabled={!clientsLoaded}
-        className="mb-8 w-full rounded-xl border border-dashed border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 disabled:opacity-50"
+        className="mb-8 w-full rounded-xl border border-dashed border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50"
       >
         ¿Ya sabés las horas del mes? Cargá varios días de una vez →
       </button>
@@ -458,7 +458,7 @@ function Tracker() {
                         <button
                           onClick={() => handleRepeat(entry)}
                           disabled={repeatingId === entry.id}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-slate-400 hover:bg-slate-50 hover:text-indigo-600 disabled:opacity-30"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-slate-400 hover:bg-slate-50 hover:text-brand-600 disabled:opacity-30"
                           title="Repetir hoy"
                           aria-label="Repetir hoy"
                         >
@@ -467,7 +467,7 @@ function Tracker() {
                         <button
                           onClick={() => setEditing(entry)}
                           disabled={!!entry.invoice_id}
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-slate-400 hover:bg-slate-50 hover:text-indigo-600 disabled:opacity-30"
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm text-slate-400 hover:bg-slate-50 hover:text-brand-600 disabled:opacity-30"
                           title={entry.invoice_id ? "Entrada facturada" : "Editar"}
                           aria-label="Editar"
                         >
@@ -632,7 +632,7 @@ function EditEntryModal({
           <input
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div>
@@ -652,7 +652,7 @@ function EditEntryModal({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div className="flex-1">
@@ -673,7 +673,7 @@ function EditEntryModal({
           <button
             type="submit"
             disabled={saving || !canSave}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             Guardar
           </button>

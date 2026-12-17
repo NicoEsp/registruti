@@ -37,14 +37,14 @@ export default function SampleInvoicePage() {
           <SampleInvoicePreview />
         </div>
 
-        <div className="mt-10 rounded-2xl border border-indigo-100 bg-white p-6 text-center shadow-sm">
+        <div className="mt-10 rounded-2xl border border-brand-100 bg-white p-6 text-center shadow-sm">
           <p className="text-base font-semibold">Tu próximo invoice empieza con tu próxima hora</p>
           <p className="mt-1 text-sm text-slate-600">
             Cargá lo que hiciste hoy y el invoice del mes sale de ahí. Gratis, sin tarjeta.
           </p>
           <Link
             href="/login"
-            className="mt-4 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+            className="mt-4 inline-block rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-brand-700"
           >
             Empezá gratis hoy
           </Link>
