@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import LifetimePrice from "@/components/LifetimePrice";
 import { capture } from "@/lib/analytics";
 import {
   FREE_CLIENT_LIMIT,
   FREE_INVOICE_LIMIT,
-  LIFETIME_PRICE_ARS,
   fetchPlanStatus,
   type PlanStatus,
 } from "@/lib/plan";
@@ -43,8 +43,6 @@ export function usePlanStatus(revision = 0): {
   }, [revision]);
   return { status, syncedRevision };
 }
-
-const priceLabel = `ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}`;
 
 /**
  * Medidor del plan gratis. Visible en mobile y desktop. No se muestra si la
@@ -141,13 +139,14 @@ export function UpgradeNudge({
 
   const copy =
     trigger === "last_invoice"
-      ? `Te queda 1 invoice del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre, pago único de ${priceLabel}.`
-      : `Ya usás los ${FREE_CLIENT_LIMIT} clientes del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre, pago único de ${priceLabel}.`;
+      ? "Te queda 1 invoice del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre."
+      : `Ya usás los ${FREE_CLIENT_LIMIT} clientes del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre.`;
 
   return (
     <Modal title="Plan gratis" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-slate-700">{copy}</p>
+        <LifetimePrice variant="compact" lead="Pago único de" />
         <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="button"

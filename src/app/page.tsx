@@ -5,9 +5,10 @@ import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
 import InvoiceDocument from "@/components/InvoiceDocument";
 import LandingAuthRedirect from "@/components/LandingAuthRedirect";
+import LifetimePrice, { LifetimeFaqAnswer } from "@/components/LifetimePrice";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
-import { FREE_CLIENT_LIMIT, LIFETIME_PRICE_ARS, LIFETIME_PRICE_USD } from "@/lib/plan";
+import { FREE_CLIENT_LIMIT, LIFETIME_PRICE_ARS } from "@/lib/plan";
 import {
   SAMPLE_CLIENT,
   SAMPLE_ENTRIES,
@@ -517,8 +518,7 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="text-3xl font-semibold leading-tight sm:text-4xl">
-              Gratis hasta {FREE_CLIENT_LIMIT} clientes, o ARS{" "}
-              {LIFETIME_PRICE_ARS.toLocaleString("es-AR")} una sola vez
+              Gratis hasta {FREE_CLIENT_LIMIT} clientes, o ilimitado con un solo pago
             </h2>
             <p className="mt-4 leading-relaxed text-slate-600">
               El plan gratis no vence. El lifetime access se paga una vez, desde la app y cuando lo
@@ -562,9 +562,9 @@ export default function LandingPage() {
                 Pago único
               </p>
               <h3 className="mt-1 text-xl font-semibold">Lifetime access</h3>
-              <p className="mt-1 text-3xl font-bold tracking-tight">
-                ARS {LIFETIME_PRICE_ARS.toLocaleString("es-AR")}
-              </p>
+              <div className="mt-2">
+                <LifetimePrice />
+              </div>
               <p className="text-sm text-slate-500">pago único, tuyo de por vida</p>
               <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
                 {[
@@ -622,7 +622,11 @@ export default function LandingPage() {
                   <tr key={row.criterio}>
                     <td className="px-5 py-4 font-medium">{row.criterio}</td>
                     <td className={`px-5 py-4 ${row.wins ? "font-medium text-emerald-700" : "text-slate-500"}`}>
-                      {row.diamble}
+                      {row.criterio === "Precio para facturar con tarifas" ? (
+                        <LifetimePrice variant="compact" lead="Gratis, o un pago único de" />
+                      ) : (
+                        row.diamble
+                      )}
                     </td>
                     <td className="px-5 py-4 text-slate-500">{row.toggl}</td>
                   </tr>
@@ -663,7 +667,11 @@ export default function LandingPage() {
                     </span>
                   </span>
                 </summary>
-                <p className="mt-3 leading-relaxed text-slate-600">{faq.a}</p>
+                {faq.q === "¿Cuánto cuesta Registruti?" ? (
+                  <LifetimeFaqAnswer text={faq.a} />
+                ) : (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{faq.a}</p>
+                )}
                 {faq.link ? (
                   <p className="mt-2 text-sm">
                     <Link href={faq.link.href} className={TEXT_LINK}>

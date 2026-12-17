@@ -56,7 +56,7 @@ const COMPARISON = [
   },
   {
     criterio: "Previsibilidad del costo",
-    registruti: "Gratis, o un pago único de por vida",
+    registruti: "Gratis, o un pago único",
     competitor: "Por asiento (desde USD 9/mes anual) más cargos por volumen de uso",
     wins: true,
   },
@@ -68,7 +68,7 @@ const COMPARISON = [
   },
   {
     criterio: "Modelo de cobro",
-    registruti: "Freemium + lifetime access (pago único, sin suscripción)",
+    registruti: "Plan gratis, o un pago único",
     competitor: "Suscripción por usuario + cargos por uso",
     wins: true,
   },
