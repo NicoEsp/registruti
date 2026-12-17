@@ -618,9 +618,9 @@ export default function LandingPage() {
             </Link>
           </div>
         </div>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-slate-500">
-          El lifetime access se desbloquea desde la app cuando lo necesites. Comparado con Toggl
-          Track Starter (USD 108 por año, todos los años), se paga solo.
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-slate-600">
+          <span className="font-medium text-indigo-600">Pago único, sin suscripción.</span> Toggl
+          Track Starter cuesta USD 108 por año, todos los años.
         </p>
       </section>
 
