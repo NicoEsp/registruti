@@ -4,7 +4,7 @@ import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
 import LifetimePurchaseButton from "@/components/marketing/LifetimePurchaseButton";
 import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT } from "@/lib/plan";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Precios de ${SITE_NAME}: gratis o Lifetime con pago único`,
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     description: `Plan gratis para siempre o pago único de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} sin suscripción. Time tracking y facturación para freelancers.`,
     url: `${SITE_URL}/precios`,
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 

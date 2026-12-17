@@ -1,20 +1,22 @@
 @import "tailwindcss";
 
-/* Paleta propia. El acento es "verde billete": sale del rubro (cobrar en
-   dólares a clientes de afuera), no del default de Tailwind. Reemplaza al
-   índigo en todo el sitio: usar `brand-*` donde antes iba `indigo-*`. */
+/* Paleta propia. El acento es un índigo de tinta, el de las copias en papel
+   carbónico de los talonarios de facturas: mismo tono que el índigo de
+   siempre de la marca, con la mitad de saturación que el de Tailwind
+   (#6366F1/#4F46E5), que es el que usa cualquier producto hecho por defecto.
+   Escala en OKLCH, tono 277. Usar `brand-*`, nunca `indigo-*`/`violet-*`. */
 @theme {
-  --color-brand-50: #eff6f1;
-  --color-brand-100: #d9ebdf;
-  --color-brand-200: #b3d6c0;
-  --color-brand-300: #84ba9b;
-  --color-brand-400: #559b75;
-  --color-brand-500: #357f59;
-  --color-brand-600: #236847;
-  --color-brand-700: #1c5439;
-  --color-brand-800: #17442f;
-  --color-brand-900: #133826;
-  --color-brand-950: #0a2016;
+  --color-brand-50: #f3f5fe;
+  --color-brand-100: #e4e8fc;
+  --color-brand-200: #cbd2f7;
+  --color-brand-300: #a6b0eb;
+  --color-brand-400: #7a84d4;
+  --color-brand-500: #5960be;
+  --color-brand-600: #4447aa;
+  --color-brand-700: #37398f;
+  --color-brand-800: #2a2c72;
+  --color-brand-900: #202258;
+  --color-brand-950: #101136;
 
   /* Radios con criterio: el papel (invoices, capturas) casi recto, los
      controles apenas redondeados. Las cajas de contenido no llevan radio. */

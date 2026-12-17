@@ -421,12 +421,51 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Funcionalidades como lista, no como grilla de tarjetas. */}
+      {/* Funcionalidades como lista, no como grilla de tarjetas. La conexión
+          MCP va primera y destacada: es el diferencial del producto. */}
       <section id="funcionalidades" className="scroll-mt-20 border-t border-slate-200 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4 py-20">
           <h2 className="max-w-2xl text-3xl font-semibold leading-tight sm:text-4xl">
             Qué hace Registruti, además de sumar horas
           </h2>
+
+          <div className="mt-10 grid gap-8 border-t-4 border-brand-600 bg-white px-6 py-8 sm:px-8 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-5">
+              <p className="text-sm font-semibold text-brand-700">Conexión MCP</p>
+              <h3 className="mt-2 text-2xl font-semibold leading-snug">
+                Cargá horas hablándole a Claude
+              </h3>
+              <p className="mt-3 leading-relaxed text-slate-600">
+                Registruti tiene servidor MCP integrado: la conectás con un clic a Claude (web,
+                escritorio o celular), Claude Code o Cursor, y cargás o consultás tus horas desde la
+                conversación, sin abrir la app. No hay que instalar nada ni copiar tokens.
+              </p>
+              <p className="mt-5">
+                <Link href="/blog/mcp" className={TEXT_LINK}>
+                  Ver el tutorial →
+                </Link>
+              </p>
+            </div>
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Lo que le podés pedir
+              </p>
+              <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200 font-mono text-sm text-slate-800">
+                {[
+                  "Cargá 2 horas de hoy para Acme: reunión de kickoff",
+                  "Corregí la entrada de ayer de Acme: fueron 1:30",
+                  "¿Cuántas horas facturables llevo este mes?",
+                  "¿Qué me falta facturar de Estudio Galley?",
+                  "¿Qué invoices tengo enviados sin cobrar?",
+                ].map((prompt) => (
+                  <li key={prompt} className="py-3">
+                    “{prompt}”
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
           <dl className="mt-10 border-b border-slate-200">
             {FEATURES.map((feature) => (
               <div
@@ -445,31 +484,17 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* MCP y calculadoras: dos columnas separadas por una línea. Las
-          calculadoras son la página con más impresiones orgánicas del sitio y
-          la búsqueda con más volumen del blog: desde acá les pasamos autoridad
+      {/* Calculadoras: son la página con más impresiones orgánicas del sitio y
+          la búsqueda con más volumen del blog. Desde acá les pasamos autoridad
           interna y le damos al visitante nuevo el paso previo a cargar su
           primer cliente (la tarifa calculada viaja al onboarding). */}
       <section className="border-t border-slate-200">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-slate-200">
-          <div className="lg:pr-12">
-            <h2 className="text-2xl font-semibold leading-snug">Cargá horas hablándole a Claude</h2>
-            <p className="mt-3 leading-relaxed text-slate-600">
-              Registruti tiene servidor MCP integrado: conectala con un clic a Claude (web,
-              escritorio o celular), Claude Code o Cursor y pedile “cargá 2 horas de hoy para Acme”
-              o “¿cuánto facturo este mes?” sin abrir la app.
-            </p>
-            <p className="mt-5">
-              <Link href="/blog/mcp" className={TEXT_LINK}>
-                Ver el tutorial →
-              </Link>
-            </p>
-          </div>
-          <div className="lg:pl-12">
-            <h2 className="text-2xl font-semibold leading-snug">
-              Dos calculadoras gratis: cuánto cobrar por hora y cuántas horas trabajaste
-            </h2>
-            <p className="mt-3 leading-relaxed text-slate-600">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-20 lg:grid-cols-12 lg:gap-10">
+          <h2 className="text-2xl font-semibold leading-snug lg:col-span-5">
+            Dos calculadoras gratis: cuánto cobrar por hora y cuántas horas trabajaste
+          </h2>
+          <div className="lg:col-span-7">
+            <p className="leading-relaxed text-slate-600">
               Calculá tu tarifa freelance con la fórmula real (ingreso deseado, gastos, impuestos y
               horas facturables, en 9 monedas) y sumá las horas de la semana con entrada, salida y
               descansos. Sin registro. Cuando creás tu cuenta, el primer cliente ya arranca con la
