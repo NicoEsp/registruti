@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
+import LifetimePrice from "@/components/LifetimePrice";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
 
@@ -34,7 +35,7 @@ export interface AlternativePageProps {
   reasons: { icon: string; title: string; body: string }[];
   comparisonTitle: string;
   comparisonNote: string;
-  comparison: { criterio: string; registruti: string; competitor: string; wins: boolean }[];
+  comparison: { criterio: string; registruti: ReactNode; competitor: string; wins: boolean }[];
   /** Sección propia de cada página (precios, contexto extra). */
   extra?: ReactNode;
   whenCompetitorTitle: string;
@@ -139,7 +140,16 @@ export default function AlternativePage(props: AlternativePageProps) {
                         row.wins ? "font-medium text-emerald-700" : "text-slate-500"
                       }`}
                     >
-                      {row.registruti}
+                      {row.criterio === "Modelo de cobro" || row.criterio === "Previsibilidad del costo" ? (
+                        <LifetimePrice
+                          variant="compact"
+                          lead={
+                            typeof row.registruti === "string" ? `${row.registruti} de` : undefined
+                          }
+                        />
+                      ) : (
+                        row.registruti
+                      )}
                     </td>
                     <td className="px-5 py-4 text-slate-500">{row.competitor}</td>
                   </tr>

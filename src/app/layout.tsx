@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { Analytics } from "@vercel/analytics/next";
+import { PriceCurrencyProvider } from "@/components/LifetimePrice";
 import PostHogProvider from "@/components/PostHogProvider";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -91,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={GeistSans.className}>
       <body>
-        {children}
+        <PriceCurrencyProvider>{children}</PriceCurrencyProvider>
         <ServiceWorkerRegister />
         <Analytics />
         <PostHogProvider />

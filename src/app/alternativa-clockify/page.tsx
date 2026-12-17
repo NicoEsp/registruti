@@ -74,7 +74,7 @@ const COMPARISON = [
   },
   {
     criterio: "Modelo de cobro",
-    registruti: "Freemium + lifetime access (pago único, sin suscripción)",
+    registruti: "Plan gratis, o un pago único",
     competitor: "Suscripción mensual/anual por usuario",
     wins: true,
   },

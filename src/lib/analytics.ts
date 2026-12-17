@@ -88,6 +88,11 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   (`last_invoice`) o al querer un cliente con los 3 en uso (`clients_full`).
  * - `upgrade_nudge_clicked` — clic en "Desbloquear Lifetime" de ese aviso.
  *   Mismo `trigger`. El modal que se abre después sigue con `paywall_shown`.
+ * - `price_currency_toggled` — el usuario cambió el toggle ARS/USD del Lifetime.
+ *   `currency` es la que quedó elegida. `source` es la página (`home`, `precios`, …).
+ * - `price_currency_auto` — no había elección guardada y se usó el país del
+ *   request. `country` es el código o `unknown`. `currency` queda en ARS si el
+ *   país es AR o no se conoce, y en USD si es otro.
  */
 export type AnalyticsEvent =
   | "signed_up"
@@ -108,7 +113,9 @@ export type AnalyticsEvent =
   | "purchase_completed"
   | "usage_meter_viewed"
   | "upgrade_nudge_shown"
-  | "upgrade_nudge_clicked";
+  | "upgrade_nudge_clicked"
+  | "price_currency_toggled"
+  | "price_currency_auto";
 
 type Props = Record<string, unknown>;
 
