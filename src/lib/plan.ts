@@ -18,8 +18,23 @@ export const CHECKOUT_CONTACT_EMAIL = "hola@registruti.app";
 // Precio del lifetime access en ARS. Fuente única para toda la UI.
 export const LIFETIME_PRICE_ARS = 100_000;
 
-// Precio en USD para internacionalización futura (opcional).
+// ARS 100.000 / ~1.645 (oficial venta 16-dic-2026). Actualizar a mano.
+export const LIFETIME_PRICE_USD_APPROX = 60;
+
+// Precio en USD para internacionalización futura (opcional). No es el
+// aproximado que muestra el toggle: el cobro sigue siendo en pesos.
 export const LIFETIME_PRICE_USD: number | null = null;
+
+export type PriceCurrency = "ARS" | "USD";
+
+export const LIFETIME_PRICE_CHARGE_NOTE =
+  "Se cobra en pesos argentinos; tu banco lo convierte a tu moneda.";
+
+/** Texto del monto. ARS es lo que renderiza el server; USD es aproximado. */
+export function lifetimeAmount(currency: PriceCurrency): string {
+  if (currency === "USD") return `aprox. USD ${LIFETIME_PRICE_USD_APPROX}`;
+  return `ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}`;
+}
 
 export interface PlanStatus {
   pro: boolean;

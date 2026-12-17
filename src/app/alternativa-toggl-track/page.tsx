@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import LifetimePrice from "@/components/LifetimePrice";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
 import SiteHeader from "@/components/marketing/SiteHeader";
@@ -88,7 +89,7 @@ const COMPARISON: { criterio: string; registruti: string; toggl: string; wins: b
   },
   {
     criterio: "Modelo de cobro",
-    registruti: "Freemium + lifetime access (pago único, sin suscripción)",
+    registruti: "Plan gratis, o un pago único",
     toggl: "Suscripción mensual/anual por usuario",
     wins: true,
   },
@@ -287,7 +288,11 @@ export default function AlternativaTogglPage() {
                         row.wins ? "font-medium text-emerald-700" : "text-slate-500"
                       }`}
                     >
-                      {row.registruti}
+                      {row.criterio === "Modelo de cobro" ? (
+                        <LifetimePrice variant="compact" lead={`${row.registruti} de`} />
+                      ) : (
+                        row.registruti
+                      )}
                     </td>
                     <td className="px-5 py-4 text-slate-500">{row.toggl}</td>
                   </tr>
@@ -337,7 +342,7 @@ export default function AlternativaTogglPage() {
                     Gratis (tarifas y facturas incluidas)
                   </td>
                   <td className="px-5 py-4 font-medium text-emerald-700">
-                    USD 0 · lifetime access opcional con pago único
+                    <LifetimePrice variant="compact" lead="USD 0, o un pago único de" />
                   </td>
                 </tr>
               </tbody>

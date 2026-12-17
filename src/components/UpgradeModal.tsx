@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import Modal from "@/components/Modal";
 import { supabase } from "@/lib/supabase";
+import LifetimePrice from "@/components/LifetimePrice";
 import {
   buildCheckoutUrl,
   CHECKOUT_URL,
   FREE_CLIENT_LIMIT,
   FREE_INVOICE_LIMIT,
-  LIFETIME_PRICE_ARS,
 } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 
@@ -25,7 +25,7 @@ const COPY: Record<Reason, { title: string; blocked: string }> = {
   },
   general: {
     title: "Registruti, para siempre",
-    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} invoices. Desbloqueá todo de por vida con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}.`,
+    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} invoices. Desbloqueá todo de por vida con un único pago.`,
   },
 };
 
@@ -78,9 +78,9 @@ export default function UpgradeModal({
           <p className="text-center text-xs font-medium uppercase tracking-wide text-indigo-600">
             Pago único, sin suscripción
           </p>
-          <p className="mt-1 text-center text-3xl font-bold tracking-tight text-slate-900">
-            ARS {LIFETIME_PRICE_ARS.toLocaleString("es-AR")}
-          </p>
+          <div className="mt-2">
+            <LifetimePrice align="center" />
+          </div>
           <p className="mt-1 text-center text-xs text-slate-600">
             Acceso de por vida, todas las actualizaciones
           </p>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
+import LifetimePrice from "@/components/LifetimePrice";
 import LifetimePurchaseButton from "@/components/marketing/LifetimePurchaseButton";
 import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT } from "@/lib/plan";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -69,9 +70,9 @@ export default function PreciosPage() {
               Sin suscripción
             </span>
             <h2 className="text-xl font-semibold">Lifetime access</h2>
-            <p className="mt-2 text-4xl font-bold tracking-tight">
-              ARS {LIFETIME_PRICE_ARS.toLocaleString("es-AR")}
-            </p>
+            <div className="mt-2">
+              <LifetimePrice prominent />
+            </div>
             <p className="text-sm text-slate-500">pago único, tuyo de por vida</p>
 
             <ul className="mt-6 flex-1 space-y-3 text-sm text-slate-600">
