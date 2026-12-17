@@ -123,7 +123,7 @@ export default function LoginPage() {
               href="/invoice-de-ejemplo"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-medium text-indigo-600 hover:underline"
+              className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-700"
             >
               Mirá un invoice de ejemplo
             </Link>{" "}
@@ -216,12 +216,12 @@ export default function LoginPage() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="tu@email.com"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
               />
               <button
                 type="submit"
                 disabled={emailBusy || googleBusy}
-                className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {emailBusy ? "Enviando…" : "Mandame el link"}
               </button>
