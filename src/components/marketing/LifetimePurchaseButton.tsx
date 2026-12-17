@@ -12,8 +12,8 @@ const UPGRADE_PATH = "/settings?upgrade=1";
 
 /**
  * CTA de Lifetime en /precios. Con sesión, abre el pago en Ajustes. Sin
- * sesión, guarda ese destino y manda a /login: al volver de Google el
- * callback retoma /settings?upgrade=1.
+ * sesión, guarda ese destino y manda a /login: al volver (Google o el mail,
+ * en el mismo navegador) el callback retoma /settings?upgrade=1.
  */
 export default function LifetimePurchaseButton() {
   const router = useRouter();
@@ -71,7 +71,7 @@ export default function LifetimePurchaseButton() {
         Desbloquear Lifetime · {price}
       </button>
       <p className="mt-2 text-center text-xs text-slate-500">
-        Entrás con Google y te llevamos directo al pago.
+        Te llevamos directo al pago.
       </p>
     </div>
   );
