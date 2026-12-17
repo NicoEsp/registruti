@@ -231,6 +231,11 @@ export default function FacturaEArticle() {
         <Link href="/blog/invoice-para-clientes-del-exterior">
           cómo hacer un invoice para clientes del exterior
         </Link>
+        . Si llegaste con la pregunta literal (“¿cómo le facturo a un cliente extranjero?”), las
+        respuestas cortas están en{" "}
+        <Link href="/blog/preguntas-facturar-cliente-extranjero">
+          preguntas para facturarle a un cliente extranjero
+        </Link>
         .
       </p>
 
