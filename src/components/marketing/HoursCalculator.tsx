@@ -85,7 +85,7 @@ export function formatDecimalHours(minutes: number, locale: string): string {
 const HOURS_LOCALE = "es-AR";
 
 const inputClass =
-  "w-full min-h-11 scroll-mt-40 rounded-lg border border-slate-300 px-2.5 py-2 text-base tabular-nums shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 md:min-h-0 md:scroll-mt-0 md:text-sm";
+  "w-full min-h-11 scroll-mt-40 rounded-lg border border-slate-300 px-2.5 py-2 text-base tabular-nums shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100 md:min-h-0 md:scroll-mt-0 md:text-sm";
 
 const fieldLabelClass = "mb-1 block text-xs font-medium uppercase tracking-wide text-slate-500";
 
@@ -215,7 +215,7 @@ export default function HoursCalculator() {
             className={
               notice
                 ? `mt-3 rounded-lg px-3 py-2.5 text-sm ${
-                    notice.tone === "ok" ? "bg-indigo-50 text-indigo-800" : "bg-amber-50 text-amber-950"
+                    notice.tone === "ok" ? "bg-brand-50 text-brand-800" : "bg-amber-50 text-amber-950"
                   }`
                 : "sr-only"
             }
@@ -242,7 +242,7 @@ export default function HoursCalculator() {
               <Link
                 href="/login"
                 onClick={() => capture("hours_calculator_cta_clicked", { placement: "sticky" })}
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-3 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-center text-sm font-semibold leading-tight text-white shadow-sm"
               >
                 Guardar mis horas por cliente, gratis
               </Link>
@@ -267,7 +267,7 @@ export default function HoursCalculator() {
                 <li
                   key={label}
                   className={`rounded-2xl border px-3 py-3 transition-colors duration-500 ${
-                    flashed ? "border-indigo-400 bg-indigo-100" : "border-slate-200 bg-slate-50/70"
+                    flashed ? "border-brand-400 bg-brand-100" : "border-slate-200 bg-slate-50/70"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -350,7 +350,7 @@ export default function HoursCalculator() {
                   const flashed = flashWeekdays && i >= 1 && i <= 4;
                   // El fondo va en las celdas: con border-collapse el del <tr>
                   // no se pinta, y el flash de "copiado" no se vería.
-                  const flashCell = flashed ? "bg-indigo-100" : "";
+                  const flashCell = flashed ? "bg-brand-100" : "";
                   return (
                     <tr key={label}>
                       <td className={`py-2 pr-3 font-medium text-slate-700 transition-colors duration-500 ${flashCell}`}>
@@ -409,7 +409,7 @@ export default function HoursCalculator() {
               type="checkbox"
               checked={roundTo15}
               onChange={(e) => setRoundTo15(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 md:h-4 md:w-4"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-500 md:h-4 md:w-4"
             />
             <span>
               Redondear cada día a bloques de 15 minutos.{" "}
@@ -422,28 +422,28 @@ export default function HoursCalculator() {
         </div>
 
         {/* Resultado */}
-        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-500 p-6 text-white">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-100">
+        <div className="rounded-2xl bg-brand-600 p-6 text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-100">
             Horas trabajadas en la semana
           </p>
           <p className="mt-2 text-4xl font-bold tabular-nums">{formatHoursMinutes(totalMinutes)}</p>
-          <p className="mt-1 text-sm text-indigo-100">
+          <p className="mt-1 text-sm text-brand-100">
             {formatDecimalHours(totalMinutes, HOURS_LOCALE)} horas en decimal
           </p>
 
           <dl className="mt-6 space-y-3 border-t border-white/20 pt-5 text-sm">
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Días trabajados</dt>
+              <dt className="text-brand-100">Días trabajados</dt>
               <dd className="font-semibold tabular-nums">{workedDays}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Promedio por día</dt>
+              <dt className="text-brand-100">Promedio por día</dt>
               <dd className="font-semibold tabular-nums">
                 {workedDays ? formatHoursMinutes(averageMinutes) : "—"}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Proyección mensual (× 4,33)</dt>
+              <dt className="text-brand-100">Proyección mensual (× 4,33)</dt>
               <dd className="font-semibold tabular-nums">
                 {formatHoursMinutes(Math.round(totalMinutes * 4.33))}
               </dd>
@@ -466,7 +466,7 @@ export default function HoursCalculator() {
                     const next = Number(e.target.value);
                     setRate(Number.isNaN(next) || next < 0 ? 0 : next);
                   }}
-                  className="w-full min-h-11 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-base tabular-nums text-white placeholder:text-indigo-200 focus:border-white focus:outline-none md:min-h-0 md:text-sm"
+                  className="w-full min-h-11 rounded-lg border border-white/30 bg-white/10 px-3 py-2 text-base tabular-nums text-white placeholder:text-brand-200 focus:border-white focus:outline-none md:min-h-0 md:text-sm"
                 />
               </label>
               <label className="block">
@@ -485,14 +485,14 @@ export default function HoursCalculator() {
               </label>
             </div>
             {rate > 0 ? (
-              <p className="mt-3 text-indigo-100">
+              <p className="mt-3 text-brand-100">
                 Total a cobrar:{" "}
                 <strong className="text-lg text-white tabular-nums">
                   {formatMoney(amount, selected.code, selected.locale)}
                 </strong>
               </p>
             ) : (
-              <p className="mt-3 text-indigo-100">
+              <p className="mt-3 text-brand-100">
                 ¿No sabés tu tarifa?{" "}
                 <Link href="/cuanto-cobrar-por-hora" className="font-medium text-white underline">
                   Calculala acá
@@ -507,11 +507,11 @@ export default function HoursCalculator() {
           <Link
             href="/login"
             onClick={() => capture("hours_calculator_cta_clicked")}
-            className="mt-6 flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+            className="mt-6 flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
           >
             Guardar mis horas por cliente, gratis
           </Link>
-          <p className="mt-2 text-center text-xs text-indigo-100">
+          <p className="mt-2 text-center text-xs text-brand-100">
             Registruti suma tus horas por cliente, con su tarifa, y arma el invoice del mes.
           </p>
         </div>

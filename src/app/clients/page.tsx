@@ -183,7 +183,7 @@ function Clients() {
           <h1 className="text-2xl font-semibold tracking-tight">Clientes</h1>
           <button
             onClick={openNewForm}
-            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             + Nuevo cliente
           </button>
@@ -212,7 +212,7 @@ function Clients() {
       ) : visible.length === 0 ? (
         <p className="py-12 text-center text-sm text-slate-400">
           Todavía no tenés clientes. Agregá el primero, o cargá tu primera hora directo en el{" "}
-          <Link href="/tracker" className="font-medium text-indigo-600 hover:underline">
+          <Link href="/tracker" className="font-medium text-brand-600 hover:underline">
             Tracker
           </Link>
           : el cliente se crea en el mismo paso.
@@ -253,7 +253,7 @@ function Clients() {
                 <div className="flex shrink-0 gap-1">
                   <button
                     onClick={() => setEditing(client)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-indigo-600"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-brand-600"
                     title="Editar"
                   >
                     ✎
@@ -332,7 +332,7 @@ function Clients() {
                   <td className="px-4 py-3 text-right">
                     <button
                       onClick={() => setEditing(client)}
-                      className="mr-3 text-slate-400 hover:text-indigo-600"
+                      className="mr-3 text-slate-400 hover:text-brand-600"
                       title="Editar"
                     >
                       ✎
@@ -507,7 +507,7 @@ function ClientFormModal({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Empresa o cliente"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div>
@@ -516,7 +516,7 @@ function ClientFormModal({
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
             placeholder="Nombre de la persona de contacto"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div>
@@ -525,7 +525,7 @@ function ClientFormModal({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div className="flex gap-3">
@@ -540,7 +540,7 @@ function ClientFormModal({
               step="0.01"
               value={rate}
               onChange={(e) => setRate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -551,7 +551,7 @@ function ClientFormModal({
                 setCurrencyTouched(true);
                 setCurrency(e.target.value);
               }}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             >
               {CURRENCIES.map((c) => (
                 <option key={c} value={c}>
@@ -590,7 +590,7 @@ function ClientFormModal({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {client ? "Guardar" : "Crear"}
           </button>

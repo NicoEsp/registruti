@@ -54,7 +54,7 @@ function Field({ label, hint, value, onChange, min, max, step = 1, suffix }: Fie
             if (Number.isNaN(next)) return;
             onChange(Math.min(max, Math.max(min, next)));
           }}
-          className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm tabular-nums shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         {suffix ? (
           <span className="shrink-0 text-sm text-slate-500" aria-hidden>
@@ -137,7 +137,7 @@ export default function RateCalculator() {
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
             >
               {CALCULATOR_CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -214,30 +214,30 @@ export default function RateCalculator() {
         </div>
 
         {/* Resultado */}
-        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-500 p-6 text-white">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-100">
+        <div className="rounded-2xl bg-brand-600 p-6 text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-100">
             Tu tarifa por hora
           </p>
           <p className="mt-2 text-4xl font-bold tabular-nums">{money(result.targetRate)}</p>
-          <p className="mt-1 text-sm text-indigo-100">
+          <p className="mt-1 text-sm text-brand-100">
             Recomendada, con {Math.round(MARGIN * 100)}% de margen
           </p>
 
           <dl className="mt-6 space-y-3 border-t border-white/20 pt-5 text-sm">
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Mínimo para no perder plata</dt>
+              <dt className="text-brand-100">Mínimo para no perder plata</dt>
               <dd className="font-semibold tabular-nums">{money(result.minRate)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Tarifa por día</dt>
+              <dt className="text-brand-100">Tarifa por día</dt>
               <dd className="font-semibold tabular-nums">{money(result.dayRate)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Tenés que facturar por mes</dt>
+              <dt className="text-brand-100">Tenés que facturar por mes</dt>
               <dd className="font-semibold tabular-nums">{money(result.grossMonth)}</dd>
             </div>
             <div className="flex items-baseline justify-between gap-3">
-              <dt className="text-indigo-100">Horas facturables al mes</dt>
+              <dt className="text-brand-100">Horas facturables al mes</dt>
               <dd className="font-semibold tabular-nums">
                 {Math.round(result.billableHoursMonth)} hs
               </dd>
@@ -246,7 +246,7 @@ export default function RateCalculator() {
 
           <div className="mt-6 rounded-xl bg-white/10 p-4 text-sm">
             <p className="font-semibold">La cuenta que hace casi todo el mundo</p>
-            <p className="mt-1.5 text-indigo-100">
+            <p className="mt-1.5 text-brand-100">
               Dividir el ingreso deseado por 8 horas diarias da{" "}
               <strong className="text-white tabular-nums">{money(result.naiveRate)}</strong> por
               hora
@@ -273,11 +273,11 @@ export default function RateCalculator() {
               // mide cuántos pasan de la calculadora al registro.
               capture("calculator_cta_clicked");
             }}
-            className="mt-6 block rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+            className="mt-6 block rounded-xl bg-white px-5 py-3 text-center text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50"
           >
             Empezá a cobrar {money(result.targetRate)} la hora
           </Link>
-          <p className="mt-2 text-center text-xs text-indigo-100">
+          <p className="mt-2 text-center text-xs text-brand-100">
             Creás tu cuenta gratis y tu primer cliente ya arranca con esta tarifa cargada.
           </p>
         </div>

@@ -199,12 +199,12 @@ export default function CuantoCobrarPorHoraPage() {
       <main className="mx-auto max-w-5xl px-4 py-14">
         {/* Hero */}
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
             Calculadora gratis · sin registro · 9 monedas
           </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             ¿Cuánto cobrar por hora{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-brand-600 bg-clip-text text-transparent">
               como freelance?
             </span>
           </h1>
@@ -223,7 +223,7 @@ export default function CuantoCobrarPorHoraPage() {
             ¿Lo que necesitás es sumar las horas de la semana? Usá la{" "}
             <Link
               href="/calculadora-de-horas-trabajadas"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               calculadora de horas trabajadas
             </Link>
@@ -258,7 +258,7 @@ export default function CuantoCobrarPorHoraPage() {
               },
             ].map((step, i) => (
               <li key={step.title} className="flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-indigo-500 text-sm font-bold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -278,7 +278,7 @@ export default function CuantoCobrarPorHoraPage() {
         </section>
 
         {/* El error clásico */}
-        <section className="mx-auto mt-16 max-w-3xl rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6">
+        <section className="mx-auto mt-16 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/50 p-6">
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Por qué “sueldo ÷ 160 horas” te deja corto
           </h2>
@@ -319,7 +319,7 @@ export default function CuantoCobrarPorHoraPage() {
             que sí se cobran de las que no, y cómo se las reportás al cliente, está en la{" "}
             <Link
               href="/blog/horas-facturables"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               guía de horas facturables
             </Link>
@@ -340,14 +340,14 @@ export default function CuantoCobrarPorHoraPage() {
             ese trabajo desde el monotributo, el comprobante y el tope en pesos están en{" "}
             <Link
               href="/blog/monotributo-y-cobrar-del-exterior"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               monotributo y cobrar del exterior
             </Link>
             , y el documento que el cliente usa para pagarte en{" "}
             <Link
               href="/blog/invoice-para-clientes-del-exterior"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               cómo hacer un invoice para clientes del exterior
             </Link>
@@ -427,7 +427,7 @@ export default function CuantoCobrarPorHoraPage() {
             qué pasa con el trabajo que se sale del alcance, en{" "}
             <Link
               href="/blog/cobrar-por-hora-o-por-proyecto"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               ¿Cobrar por hora o por proyecto? Cómo decidir y cómo cotizar cada uno
             </Link>
@@ -448,7 +448,7 @@ export default function CuantoCobrarPorHoraPage() {
           </p>
           <p className="mt-4 text-slate-600">
             Para eso está{" "}
-            <Link href="/" className="font-medium text-indigo-600 underline-offset-2 hover:underline">
+            <Link href="/" className="font-medium text-brand-600 underline-offset-2 hover:underline">
               Registruti
             </Link>
             : cada cliente con su tarifa por hora y su moneda —las mismas 9 de la calculadora—, las
@@ -459,7 +459,7 @@ export default function CuantoCobrarPorHoraPage() {
           <div className="mt-6 flex flex-wrap gap-4">
             <Link
               href="/login"
-              className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+              className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-md hover:bg-brand-700"
             >
               Empezá gratis
             </Link>
@@ -506,7 +506,7 @@ export default function CuantoCobrarPorHoraPage() {
             <li>
               <Link
                 href="/blog/cobrar-por-hora-o-por-proyecto"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 ¿Cobrar por hora o por proyecto? Cómo decidir y cómo cotizar cada uno
               </Link>
@@ -514,7 +514,7 @@ export default function CuantoCobrarPorHoraPage() {
             <li>
               <Link
                 href="/blog/control-de-horas-trabajadas"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Control de horas trabajadas: guía y planilla gratis
               </Link>
@@ -522,7 +522,7 @@ export default function CuantoCobrarPorHoraPage() {
             <li>
               <Link
                 href="/calculadora-de-horas-trabajadas"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Calculadora de horas trabajadas: total semanal y monto a cobrar
               </Link>
@@ -530,7 +530,7 @@ export default function CuantoCobrarPorHoraPage() {
             <li>
               <Link
                 href="/blog/mejores-time-trackers-freelancers"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Los mejores time trackers para freelancers en 2026
               </Link>
@@ -538,7 +538,7 @@ export default function CuantoCobrarPorHoraPage() {
             <li>
               <Link
                 href="/alternativa-toggl-track"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 La alternativa a Toggl Track gratis y en español
               </Link>
@@ -558,7 +558,7 @@ export default function CuantoCobrarPorHoraPage() {
           </p>
           <Link
             href="/login"
-            className="mt-8 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+            className="mt-8 inline-block rounded-xl bg-brand-600 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:bg-brand-700"
           >
             Empezá gratis hoy
           </Link>
