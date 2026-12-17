@@ -5,7 +5,7 @@ import SiteFooter from "@/components/marketing/SiteFooter";
 import LifetimePrice from "@/components/LifetimePrice";
 import LifetimePurchaseButton from "@/components/marketing/LifetimePurchaseButton";
 import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT } from "@/lib/plan";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Precios de ${SITE_NAME}: gratis o Lifetime con pago único`,
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     description: `Plan gratis para siempre o pago único de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} sin suscripción. Time tracking y facturación para freelancers.`,
     url: `${SITE_URL}/precios`,
     type: "website",
+    images: [SITE_OG_IMAGE],
   },
 };
 
@@ -65,8 +66,8 @@ export default function PreciosPage() {
             </Link>
           </div>
 
-          <div className="relative flex flex-col rounded-2xl border-2 border-indigo-500 bg-white p-8 shadow-md">
-            <span className="absolute -top-3 right-8 rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-1 text-xs font-semibold text-white">
+          <div className="relative flex flex-col rounded-2xl border-2 border-brand-500 bg-white p-8 shadow-md">
+            <span className="absolute -top-3 right-8 rounded-full bg-brand-600 px-4 py-1 text-xs font-semibold text-white">
               Sin suscripción
             </span>
             <h2 className="text-xl font-semibold">Lifetime access</h2>
@@ -97,7 +98,7 @@ export default function PreciosPage() {
         </div>
 
         <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-600">
-          <span className="font-medium text-indigo-600">Pago único, sin suscripción.</span> Toggl
+          <span className="font-medium text-brand-600">Pago único, sin suscripción.</span> Toggl
           Track Starter cuesta USD 108 por año, todos los años.
         </p>
       </section>
@@ -167,7 +168,7 @@ export default function PreciosPage() {
         </p>
         <Link
           href="/login"
-          className="mt-8 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+          className="mt-8 inline-block rounded-xl bg-brand-600 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:bg-brand-700"
         >
           Armá tu primer invoice gratis
         </Link>

@@ -60,7 +60,7 @@ export default function ControlHorasArticle() {
       </p>
 
       <h2 id="planilla">La planilla gratis para descargar (Excel y Google Sheets)</h2>
-      <div className="not-prose rounded-2xl border border-indigo-100 bg-indigo-50/50 p-5 sm:p-6">
+      <div className="not-prose rounded-2xl border border-brand-100 bg-brand-50/50 p-5 sm:p-6">
         <p className="text-base font-semibold text-slate-900">
           Planilla de control de horas trabajadas
         </p>
@@ -74,7 +74,7 @@ export default function ControlHorasArticle() {
           <a
             href={PLANILLA_URL}
             download
-            className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:from-indigo-700 hover:to-indigo-600"
+            className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:bg-brand-700"
           >
             Descargar la planilla (.xlsx)
           </a>
@@ -217,7 +217,7 @@ export default function ControlHorasArticle() {
       <div className="not-prose flex flex-wrap gap-3">
         <Link
           href="/calculadora-de-horas-trabajadas"
-          className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:from-indigo-700 hover:to-indigo-600"
+          className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:bg-brand-700"
         >
           Calculadora de horas trabajadas →
         </Link>

@@ -31,7 +31,7 @@ export default function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="whitespace-nowrap rounded-control px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
               {item.label}
             </Link>
@@ -41,7 +41,7 @@ export default function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href={NAV_CTA.href}
-            className="whitespace-nowrap rounded-lg bg-gradient-to-r from-indigo-600 to-indigo-500 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:from-indigo-700 hover:to-indigo-600"
+            className="whitespace-nowrap rounded-control bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
           >
             {NAV_CTA.label}
           </Link>

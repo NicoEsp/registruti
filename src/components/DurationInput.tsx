@@ -64,7 +64,7 @@ export default function DurationInput({
         }}
         placeholder="1:30"
         inputMode="text"
-        className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-indigo-500 focus:outline-none"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-brand-500 focus:outline-none"
       />
       {open && (
         <div className="absolute left-0 top-full z-20 mt-1 w-max rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
@@ -89,8 +89,8 @@ export default function DurationInput({
                 }}
                 className={`rounded-md border px-2 py-1 font-mono text-xs transition ${
                   value === minutes
-                    ? "border-indigo-600 bg-indigo-50 font-semibold text-indigo-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300"
+                    ? "border-brand-600 bg-brand-50 font-semibold text-brand-700"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-brand-300"
                 }`}
               >
                 {formatDuration(minutes)}

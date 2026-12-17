@@ -10,8 +10,8 @@ import Link from "next/link";
  */
 export default function SumaTusHoras({ intro }: { intro: string }) {
   return (
-    <aside className="not-prose rounded-2xl border border-indigo-100 bg-indigo-50/50 p-5 sm:p-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+    <aside className="not-prose rounded-2xl border border-brand-100 bg-brand-50/50 p-5 sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">
         Antes de facturar, sumá tus horas
       </p>
       <p className="mt-2 text-sm leading-relaxed text-slate-700">{intro}</p>
@@ -23,13 +23,13 @@ export default function SumaTusHoras({ intro }: { intro: string }) {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Link
           href="/login"
-          className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:from-indigo-700 hover:to-indigo-600"
+          className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white no-underline shadow-md hover:bg-brand-700"
         >
           Sumar mis horas en Registruti
         </Link>
         <Link
           href="/calculadora-de-horas-trabajadas"
-          className="text-sm font-medium text-indigo-700 underline-offset-2 hover:underline"
+          className="text-sm font-medium text-brand-700 underline-offset-2 hover:underline"
         >
           O usá la calculadora de horas trabajadas →
         </Link>

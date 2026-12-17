@@ -8,7 +8,7 @@ import type { InvoiceIssuer } from "@/lib/invoiceIssuer";
  * que registrarse, crear un cliente, cargar horas y recién ahí generarlo).
  *
  * Fechas fijas a propósito: lo que importa es la forma del documento, no que
- * parezca de hoy. El cliente y el número son los mismos del mock de la landing.
+ * parezca de hoy. Son los mismos datos de las capturas de la landing.
  */
 export const SAMPLE_INVOICE: Omit<Invoice, "user_id"> = {
   id: "ejemplo",

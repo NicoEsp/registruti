@@ -6,14 +6,22 @@ export const SITE_DESCRIPTION =
 
 /**
  * Imagen para compartir en redes (src/app/opengraph-image.jpg, que Next sirve
- * en esa ruta).
+ * en esa ruta). 1200×630: es la medida que X, LinkedIn, Facebook y WhatsApp
+ * muestran sin recortar. X la toma también como twitter:image.
  *
  * Hay que declararla en TODA página que defina su propio `openGraph`: ese
  * objeto reemplaza entero al del layout raíz, imagen incluida. Sin esto, la
  * página se comparte en WhatsApp, X o LinkedIn como un link pelado sin preview
  * —que es lo que pasaba con el blog y con la comparación contra Toggl—.
  */
-export const SITE_OG_IMAGE = "/opengraph-image.jpg";
+export const SITE_OG_IMAGE = {
+  // `?v=` cambia cuando cambia la imagen: X y LinkedIn cachean por URL y, con
+  // la misma, siguen mostrando la vieja durante días.
+  url: "/opengraph-image.jpg?v=2",
+  width: 1200,
+  height: 630,
+  alt: "Registruti: pasá tus horas a un invoice para tu cliente de afuera. Al lado, un invoice de ejemplo por 18:45 horas y USD 750.",
+};
 
 const AUTHOR_SITE = "https://nicoproducto.work";
 const AUTHOR_X = "https://x.com/nicoproducto";

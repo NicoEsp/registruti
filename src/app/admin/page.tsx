@@ -102,7 +102,7 @@ export default function AdminPage() {
           </div>
           <div className="flex items-center gap-4 text-sm">
             <span className="hidden truncate text-slate-500 sm:inline">{email}</span>
-            <Link href="/tracker" className="font-medium text-indigo-600 hover:underline">
+            <Link href="/tracker" className="font-medium text-brand-600 hover:underline">
               Volver a la app
             </Link>
           </div>
@@ -199,7 +199,7 @@ function BackOffice() {
         </div>
         <button
           onClick={() => setGrantTarget({ email: "", locked: false })}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
         >
           + Dar lifetime access
         </button>
@@ -339,7 +339,7 @@ function TabButton({
       onClick={onClick}
       className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${
         active
-          ? "border-indigo-600 text-indigo-700"
+          ? "border-brand-600 text-brand-700"
           : "border-transparent text-slate-500 hover:text-slate-800"
       }`}
     >
@@ -351,7 +351,7 @@ function TabButton({
 function Badge({ tone, children }: { tone: "slate" | "indigo" | "green" | "amber" | "red"; children: React.ReactNode }) {
   const tones = {
     slate: "bg-slate-100 text-slate-600",
-    indigo: "bg-indigo-50 text-indigo-700",
+    indigo: "bg-brand-50 text-brand-700",
     green: "bg-emerald-50 text-emerald-700",
     amber: "bg-amber-100 text-amber-800",
     red: "bg-red-50 text-red-700",
@@ -466,7 +466,7 @@ function UsersTable({
                     {u.plan === "free" && u.email && (
                       <button
                         onClick={() => onGrant(u)}
-                        className="text-sm font-medium text-indigo-600 hover:underline"
+                        className="text-sm font-medium text-brand-600 hover:underline"
                       >
                         Dar lifetime
                       </button>
@@ -682,7 +682,7 @@ function GrantModal({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? "…" : "Dar acceso"}
           </button>

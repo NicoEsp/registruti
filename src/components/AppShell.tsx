@@ -225,7 +225,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-indigo-50 text-indigo-700"
+                    ? "bg-brand-50 text-brand-700"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
@@ -242,7 +242,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {isAdminEmail(session.user.email) && (
             <Link
               href="/admin"
-              className="mb-2 block text-sm font-medium text-slate-600 hover:text-indigo-700"
+              className="mb-2 block text-sm font-medium text-slate-600 hover:text-brand-700"
             >
               Back office
             </Link>
@@ -266,7 +266,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <button
             onClick={() => setQuickAddOpen(true)}
             aria-label="Registrar tiempo"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm transition active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm transition active:scale-95"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4.5 w-4.5" aria-hidden>
               <path d="M12 5v14" />
@@ -299,12 +299,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex min-w-0 flex-1 flex-col items-center gap-1 pb-1.5 pt-2 text-[11px] font-medium transition active:scale-95 ${
-                active ? "text-indigo-600" : "text-slate-500"
+                active ? "text-brand-600" : "text-slate-500"
               }`}
             >
               <span
                 className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
-                  active ? "bg-indigo-50" : ""
+                  active ? "bg-brand-50" : ""
                 }`}
               >
                 <NavIcon name={item.icon} className="h-5 w-5" />

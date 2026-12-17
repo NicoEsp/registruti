@@ -69,7 +69,7 @@ export default function AuthCallbackPage() {
       {error ? (
         <>
           <p className="max-w-sm text-sm text-red-600">{error}</p>
-          <a href="/login" className="text-sm font-medium text-indigo-600 hover:underline">
+          <a href="/login" className="text-sm font-medium text-brand-600 hover:underline">
             Volver a iniciar sesión
           </a>
         </>

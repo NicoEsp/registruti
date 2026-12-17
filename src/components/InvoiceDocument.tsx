@@ -27,7 +27,7 @@ export default function InvoiceDocument({
   const paymentDetails = issuer?.paymentDetails?.trim();
 
   return (
-    <div className="print-page rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    <div className="print-page rounded-paper border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div className="mb-8 flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Invoice</h1>
@@ -134,7 +134,7 @@ export default function InvoiceDocument({
       {/* Un invoice no es un comprobante de ARCA/DGI/SII: conviene que lo
           diga el propio documento, para quien lo emite y para quien lo recibe. */}
       <p className="mt-8 text-[11px] text-slate-400">
-        Detalle de horas y monto a cobrar. No es un comprobante fiscal.
+        Detalle de horas y monto a cobrar, sin validez fiscal.
       </p>
     </div>
   );
