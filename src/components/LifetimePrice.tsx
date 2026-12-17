@@ -22,6 +22,8 @@ type Decision = { currency: PriceCurrency; country: string };
 
 let decisionPromise: Promise<Decision> | null = null;
 let autoCaptured = false;
+/** Elección de esta visita, aunque localStorage no haya podido guardarla. */
+let manualChoice: PriceCurrency | null = null;
 
 function readSaved(): PriceCurrency | null {
   try {
@@ -86,7 +88,7 @@ export function PriceCurrencyProvider({ children }: { children: ReactNode }) {
       return;
     }
     decideFromGeo().then((decision) => {
-      if (cancelled || readSaved()) return;
+      if (cancelled || manualChoice || readSaved()) return;
       currencyRef.current = decision.currency;
       setCurrency(decision.currency);
       if (!autoCaptured) {
@@ -103,10 +105,12 @@ export function PriceCurrencyProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const choose = useCallback((next: PriceCurrency) => {
-    if (currencyRef.current === next) return;
+    const changed = currencyRef.current !== next;
+    manualChoice = next;
+    writeSaved(next);
+    if (!changed) return;
     currencyRef.current = next;
     setCurrency(next);
-    writeSaved(next);
     capture("price_currency_toggled", { currency: next, source: pageSource() });
   }, []);
 
