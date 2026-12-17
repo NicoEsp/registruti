@@ -55,7 +55,7 @@ export default function LoginPage() {
           </p>
 
           {connectingApp && (
-            <p className="mb-4 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs text-indigo-800">
+            <p className="mb-4 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-800">
               Estás conectando una app a tu cuenta de Registruti. Entrá y seguís con la
               autorización.
             </p>

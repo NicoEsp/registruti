@@ -63,7 +63,7 @@ export default function TermsPage() {
           Conservás la titularidad de la información que cargás (clientes, horas, facturas). Nos
           otorgás una licencia limitada para procesarla con el único fin de prestarte el Servicio.
           El tratamiento de datos personales se rige por nuestra{" "}
-          <Link href="/privacy" className="text-indigo-600 hover:underline">
+          <Link href="/privacy" className="text-brand-600 hover:underline">
             Política de Privacidad
           </Link>
           .

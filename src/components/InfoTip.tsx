@@ -23,7 +23,7 @@ export default function InfoTip({ text }: { text: string }) {
         onMouseLeave={() => setOpen(false)}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        className="flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 text-[10px] font-semibold text-slate-400 transition hover:border-indigo-400 hover:text-indigo-600 focus:border-indigo-400 focus:text-indigo-600 focus:outline-none"
+        className="flex h-4 w-4 items-center justify-center rounded-full border border-slate-300 text-[10px] font-semibold text-slate-400 transition hover:border-brand-400 hover:text-brand-600 focus:border-brand-400 focus:text-brand-600 focus:outline-none"
       >
         ?
       </button>

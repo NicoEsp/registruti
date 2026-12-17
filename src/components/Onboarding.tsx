@@ -14,7 +14,7 @@ import { capture } from "@/lib/analytics";
 const ONBOARDED_KEY = "registruti_onboarded_v1";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
 
 /**
  * Wizard de bienvenida para cuentas sin clientes. Se muestra una sola vez.
@@ -154,7 +154,7 @@ export default function Onboarding() {
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className={`h-1 flex-1 rounded-full ${i <= step ? "bg-indigo-600" : "bg-slate-200"}`}
+              className={`h-1 flex-1 rounded-full ${i <= step ? "bg-brand-600" : "bg-slate-200"}`}
             />
           ))}
         </div>
@@ -176,7 +176,7 @@ export default function Onboarding() {
               </button>
               <button
                 onClick={() => setStep(1)}
-                className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 Empezar
               </button>
@@ -223,7 +223,7 @@ export default function Onboarding() {
               {showRate ? (
                 <div>
                   {rateFromCalculator && (
-                    <p className="mb-2 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs text-indigo-700">
+                    <p className="mb-2 rounded-lg border border-brand-100 bg-brand-50 px-3 py-2 text-xs text-brand-700">
                       Dejamos cargada la tarifa que calculaste. Podés cambiarla acá o después,
                       cliente por cliente.
                     </p>
@@ -266,7 +266,7 @@ export default function Onboarding() {
                 <button
                   type="button"
                   onClick={() => setShowRate(true)}
-                  className="text-xs font-medium text-indigo-600 hover:underline"
+                  className="text-xs font-medium text-brand-600 hover:underline"
                 >
                   + Agregar tarifa por hora (opcional, para facturar)
                 </button>
@@ -284,7 +284,7 @@ export default function Onboarding() {
               <button
                 type="submit"
                 disabled={busy || !clientName.trim() || duration == null}
-                className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {busy ? "Registrando…" : "Registrar"}
               </button>
@@ -307,7 +307,7 @@ export default function Onboarding() {
             <div className="mt-6 flex justify-end">
               <button
                 onClick={finish}
-                className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 Ver mi semana
               </button>

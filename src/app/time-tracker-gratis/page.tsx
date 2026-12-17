@@ -177,12 +177,12 @@ export default function TimeTrackerGratisPage() {
       <main className="mx-auto max-w-5xl px-4 py-14">
         {/* Hero */}
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
             Gratis · sin tarjeta · en español
           </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Un time tracker gratis en español{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-brand-600 bg-clip-text text-transparent">
               que también factura
             </span>
           </h1>
@@ -194,7 +194,7 @@ export default function TimeTrackerGratisPage() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/login"
-              className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+              className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-md hover:bg-brand-700"
             >
               Empezá gratis hoy
             </Link>
@@ -211,8 +211,8 @@ export default function TimeTrackerGratisPage() {
         </div>
 
         {/* Qué es */}
-        <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-indigo-700">
+        <section className="mx-auto mt-14 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/50 p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-700">
             Qué es un time tracker (y para qué lo usa un freelance)
           </h2>
           <p className="mt-3 text-slate-700">
@@ -278,7 +278,7 @@ export default function TimeTrackerGratisPage() {
           <ol className="mt-6 space-y-5">
             {STEPS.map((step, i) => (
               <li key={step.title} className="flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-indigo-500 text-sm font-bold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -292,7 +292,7 @@ export default function TimeTrackerGratisPage() {
             También podés cargar horas hablándole a Claude u otro asistente: Registruti tiene un{" "}
             <Link
               href="/blog/mcp"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               servidor MCP integrado
             </Link>{" "}
@@ -317,7 +317,7 @@ export default function TimeTrackerGratisPage() {
             Si tu flujo sí depende de un timer siempre encendido, la comparación honesta está en{" "}
             <Link
               href="/blog/mejores-time-trackers-freelancers"
-              className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               los mejores time trackers para freelancers
             </Link>
@@ -366,10 +366,10 @@ export default function TimeTrackerGratisPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {FREE_VS.map((row) => (
-                  <tr key={row.tool} className={row.tool === "Registruti" ? "bg-indigo-50/40" : ""}>
+                  <tr key={row.tool} className={row.tool === "Registruti" ? "bg-brand-50/40" : ""}>
                     <td className="px-5 py-4 font-medium">
                       {row.tool === "Registruti" ? (
-                        <span className="flex items-center gap-1.5 text-indigo-600">
+                        <span className="flex items-center gap-1.5 text-brand-600">
                           <Logo size={16} /> <Wordmark className="text-sm" />
                         </span>
                       ) : (
@@ -386,15 +386,15 @@ export default function TimeTrackerGratisPage() {
           </div>
           <p className="mx-auto mt-4 max-w-3xl text-center text-sm text-slate-500">
             Comparaciones completas:{" "}
-            <Link href="/alternativa-toggl-track" className="font-medium text-indigo-600 hover:underline">
+            <Link href="/alternativa-toggl-track" className="font-medium text-brand-600 hover:underline">
               Toggl Track
             </Link>
             ,{" "}
-            <Link href="/alternativa-clockify" className="font-medium text-indigo-600 hover:underline">
+            <Link href="/alternativa-clockify" className="font-medium text-brand-600 hover:underline">
               Clockify
             </Link>{" "}
             y{" "}
-            <Link href="/alternativa-harvest" className="font-medium text-indigo-600 hover:underline">
+            <Link href="/alternativa-harvest" className="font-medium text-brand-600 hover:underline">
               Harvest
             </Link>
             .
@@ -435,7 +435,7 @@ export default function TimeTrackerGratisPage() {
             <li>
               <Link
                 href="/blog/control-de-horas-trabajadas"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Control de horas trabajadas: guía y planilla gratis
               </Link>
@@ -443,7 +443,7 @@ export default function TimeTrackerGratisPage() {
             <li>
               <Link
                 href="/calculadora-de-horas-trabajadas"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Calculadora de horas trabajadas
               </Link>
@@ -451,7 +451,7 @@ export default function TimeTrackerGratisPage() {
             <li>
               <Link
                 href="/cuanto-cobrar-por-hora"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Calculadora: cuánto cobrar por hora como freelance
               </Link>
@@ -459,7 +459,7 @@ export default function TimeTrackerGratisPage() {
             <li>
               <Link
                 href="/blog/mejores-time-trackers-freelancers"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Los mejores time trackers para freelancers en 2026
               </Link>
@@ -479,7 +479,7 @@ export default function TimeTrackerGratisPage() {
           </p>
           <Link
             href="/login"
-            className="mt-8 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+            className="mt-8 inline-block rounded-xl bg-brand-600 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:bg-brand-700"
           >
             Empezá gratis hoy
           </Link>

@@ -39,7 +39,7 @@ import {
 import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
 
 export default function InvoicesPage() {
   return (
@@ -256,7 +256,7 @@ function Invoices() {
           <h1 className="text-2xl font-semibold tracking-tight">Invoices</h1>
           <button
             onClick={openNew}
-            className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             + Nuevo invoice
           </button>
@@ -281,8 +281,8 @@ function Invoices() {
       )}
 
       {!loading && topUnbilled && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-3">
-          <p className="text-sm text-indigo-900">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3">
+          <p className="text-sm text-brand-900">
             Tenés{" "}
             <strong className="font-semibold">{formatDuration(topUnbilled.minutes)}</strong> sin
             facturar de{" "}
@@ -297,7 +297,7 @@ function Invoices() {
               // que el modal muestre exactamente las horas que promete el banner.
               openInvoice({ clientId: topUnbilled.clientId, from: topUnbilled.earliest });
             }}
-            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
           >
             Armar invoice
           </button>
@@ -324,7 +324,7 @@ function Invoices() {
               <div className="flex items-center justify-between gap-3">
                 <Link
                   href={`/invoices/${inv.id}`}
-                  className="truncate font-medium text-indigo-600 hover:underline"
+                  className="truncate font-medium text-brand-600 hover:underline"
                 >
                   {inv.invoice_number}
                 </Link>
@@ -385,7 +385,7 @@ function Invoices() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/invoices/${inv.id}`}
-                      className="font-medium text-indigo-600 hover:underline"
+                      className="font-medium text-brand-600 hover:underline"
                     >
                       {inv.invoice_number}
                     </Link>
@@ -762,7 +762,7 @@ function NewInvoiceModal({
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div className="flex-1">
@@ -771,7 +771,7 @@ function NewInvoiceModal({
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
         </div>
@@ -784,7 +784,7 @@ function NewInvoiceModal({
             value={dueDate}
             min={toISODate(now)}
             onChange={(e) => setDueDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
           <p className="mt-1 text-xs text-slate-400">
             Pasada esta fecha, el invoice enviado se marca como vencido.
@@ -861,7 +861,7 @@ function NewInvoiceModal({
                 <Link
                   href="/tracker"
                   onClick={onClose}
-                  className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                  className="font-medium text-brand-600 underline-offset-2 hover:underline"
                 >
                   Tracker
                 </Link>
@@ -907,7 +907,7 @@ function NewInvoiceModal({
           <button
             onClick={handleCreate}
             disabled={busy || !client || !preview || preview.length === 0 || rate <= 0}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? "Creando…" : "Crear invoice"}
           </button>

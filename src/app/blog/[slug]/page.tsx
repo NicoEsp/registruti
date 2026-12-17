@@ -159,7 +159,7 @@ export default async function BlogPostPage({
       </Link>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
-        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700">
+        <span className="rounded-full bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700">
           {post.tag}
         </span>
         <time dateTime={post.dateISO}>{post.date}</time>
@@ -198,7 +198,7 @@ export default async function BlogPostPage({
 
       {post.faqs?.length ? <PostFaqs faqs={post.faqs} /> : null}
 
-      <div className="mt-12 rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 text-center">
+      <div className="mt-12 rounded-2xl border border-brand-100 bg-brand-50/50 p-6 text-center">
         <p className="text-base font-semibold text-slate-900">
           ¿Todavía no usás Registruti?
         </p>
@@ -207,7 +207,7 @@ export default async function BlogPostPage({
         </p>
         <Link
           href="/login"
-          className="mt-4 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-sm font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+          className="mt-4 inline-block rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md hover:bg-brand-700"
         >
           Empezá gratis hoy
         </Link>
@@ -262,7 +262,7 @@ function RelatedPosts({ post }: { post: BlogPost }) {
           <li key={p.slug}>
             <Link
               href={`/blog/${p.slug}`}
-              className="text-sm font-medium text-indigo-600 underline-offset-2 hover:underline"
+              className="text-sm font-medium text-brand-600 underline-offset-2 hover:underline"
             >
               {p.title}
             </Link>
