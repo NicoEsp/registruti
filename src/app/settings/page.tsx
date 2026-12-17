@@ -141,7 +141,7 @@ function Settings() {
             <select
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             >
               <option value="">Elegir…</option>
               {COUNTRIES.map((c) => (
@@ -162,7 +162,7 @@ function Settings() {
               value={businessName}
               onChange={(e) => setBusinessName(e.target.value)}
               placeholder="Tu nombre o el de tu negocio"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -171,7 +171,7 @@ function Settings() {
               value={taxId}
               onChange={(e) => setTaxId(e.target.value)}
               placeholder={taxIdPlaceholder}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
             {!taxIdOk && (
               <p className="mt-1 text-xs text-amber-600">
@@ -187,7 +187,7 @@ function Settings() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="hola@tunegocio.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -197,7 +197,7 @@ function Settings() {
               onChange={(e) => setAddress(e.target.value)}
               rows={2}
               placeholder="Calle 123, Ciudad, País"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -207,7 +207,7 @@ function Settings() {
               onChange={(e) => setPaymentDetails(e.target.value)}
               rows={3}
               placeholder={"Alias: mi.alias.mp\nPayPal: hola@tunegocio.com\nWise: @usuario"}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
             <p className="mt-1 text-xs text-slate-400">
               Van al pie de cada invoice (PDF y link público): alias o CBU, PayPal, Wise,
@@ -218,7 +218,7 @@ function Settings() {
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               {busy ? "Guardando…" : "Guardar"}
             </button>
@@ -305,7 +305,7 @@ function PlanSection() {
             </div>
             <button
               onClick={() => setShowUpgrade(true)}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
             >
               Desbloquear lifetime access
             </button>
@@ -452,7 +452,7 @@ function McpSection() {
       <p className="mb-3 text-xs text-slate-500">
         Cargá horas y consultá cómo vas hablándole a Claude (web, escritorio o celular), Claude
         Code, Cursor u otro cliente MCP.{" "}
-        <Link href="/blog/mcp" className="text-indigo-600 hover:underline">
+        <Link href="/blog/mcp" className="text-brand-600 hover:underline">
           Ver la guía paso a paso
         </Link>
         .
@@ -577,7 +577,7 @@ function McpSection() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ej: Claude Desktop"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
                   />
                 </div>
                 <button
@@ -712,7 +712,7 @@ function PasswordModal({ onClose }: { onClose: () => void }) {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         <div>
@@ -724,7 +724,7 @@ function PasswordModal({ onClose }: { onClose: () => void }) {
             autoComplete="new-password"
             value={confirmation}
             onChange={(e) => setConfirmation(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -739,7 +739,7 @@ function PasswordModal({ onClose }: { onClose: () => void }) {
           <button
             type="submit"
             disabled={busy || !password || !confirmation}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {busy ? "Guardando…" : "Actualizar"}
           </button>

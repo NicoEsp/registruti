@@ -66,7 +66,7 @@ export default function LifetimePurchaseButton() {
         type="button"
         onClick={handleClick}
         disabled={busy}
-        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-center text-base font-semibold leading-snug text-white shadow-sm hover:from-indigo-700 hover:to-indigo-600 disabled:opacity-60"
+        className="flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-600 px-6 py-3 text-center text-base font-semibold leading-snug text-white shadow-sm hover:bg-brand-700 disabled:opacity-60"
       >
         Desbloquear Lifetime · {price}
       </button>

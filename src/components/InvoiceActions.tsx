@@ -12,7 +12,7 @@ export default function InvoiceActions(props: InvoicePdfData) {
     <>
       <button
         onClick={() => downloadInvoicePdf(props)}
-        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+        className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
       >
         Descargar PDF
       </button>

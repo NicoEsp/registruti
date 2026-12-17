@@ -1,1 +1,1 @@
-Registruti — Trackeá tus horas.
+Registruti: pasá tus horas a un invoice para tu cliente de afuera. Al lado, un invoice de ejemplo por 18:45 horas y USD 750.

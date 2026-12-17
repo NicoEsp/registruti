@@ -24,7 +24,7 @@ import {
 } from "@/lib/format";
 
 const INPUT_CLASS =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
 
 /** Minutos válidos de un texto de duración, o null si no se entiende. */
 function toMinutes(text: string): number | null {
@@ -242,7 +242,7 @@ export default function MonthBulkEntry({
           </button>
           <button
             onClick={() => router.push(`/invoices?${params.toString()}`)}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
             Armar el invoice
           </button>
@@ -354,7 +354,7 @@ export default function MonthBulkEntry({
                     className={`w-20 rounded-lg border bg-white px-2.5 py-1.5 font-mono text-sm focus:outline-none ${
                       r.invalid
                         ? "border-red-400 focus:border-red-500"
-                        : "border-slate-300 focus:border-indigo-500"
+                        : "border-slate-300 focus:border-brand-500"
                     }`}
                   />
                   {already ? (
@@ -401,7 +401,7 @@ export default function MonthBulkEntry({
               <button
                 type="submit"
                 disabled={saving || !canSave}
-                className="whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
               >
                 {saving
                   ? "Guardando…"

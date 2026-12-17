@@ -1,11 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
+import { Zilla_Slab } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PriceCurrencyProvider } from "@/components/LifetimePrice";
 import PostHogProvider from "@/components/PostHogProvider";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
+
+// Títulos (h1-h3, vía --font-display en globals.css). Geist queda para el
+// texto corrido.
+const zillaSlab = Zilla_Slab({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-zilla-slab",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -90,7 +100,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={GeistSans.className}>
+    <html lang="es" className={`${GeistSans.variable} ${zillaSlab.variable}`}>
       <body>
         <PriceCurrencyProvider>{children}</PriceCurrencyProvider>
         <ServiceWorkerRegister />

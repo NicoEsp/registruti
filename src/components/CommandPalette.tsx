@@ -163,7 +163,7 @@ export default function CommandPalette({
                       onMouseMove={() => setSelected(index)}
                       className={`mx-2 flex w-[calc(100%-1rem)] items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${
                         index === selected
-                          ? "bg-indigo-50 text-indigo-700"
+                          ? "bg-brand-50 text-brand-700"
                           : "text-slate-700"
                       }`}
                     >

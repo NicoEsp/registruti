@@ -58,12 +58,12 @@ export default function AlternativePage(props: AlternativePageProps) {
       <main className="mx-auto max-w-5xl px-4 py-14">
         {/* Hero */}
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
             {props.badge}
           </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             {props.h1Lead}{" "}
-            <span className="bg-gradient-to-r from-indigo-600 to-indigo-500 bg-clip-text text-transparent">
+            <span className="bg-brand-600 bg-clip-text text-transparent">
               {props.h1Highlight}
             </span>
           </h1>
@@ -71,7 +71,7 @@ export default function AlternativePage(props: AlternativePageProps) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/login"
-              className="rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-3 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+              className="rounded-xl bg-brand-600 px-6 py-3 text-base font-semibold text-white shadow-md hover:bg-brand-700"
             >
               Empezá gratis hoy
             </Link>
@@ -86,8 +86,8 @@ export default function AlternativePage(props: AlternativePageProps) {
         </div>
 
         {/* Veredicto */}
-        <div className="mx-auto mt-14 max-w-3xl rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-indigo-700">
+        <div className="mx-auto mt-14 max-w-3xl rounded-2xl border border-brand-100 bg-brand-50/50 p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-brand-700">
             {props.verdictTitle}
           </h2>
           <p className="mt-3 text-slate-700">{props.verdict}</p>
@@ -124,7 +124,7 @@ export default function AlternativePage(props: AlternativePageProps) {
                 <tr className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                   <th className="px-5 py-4">Criterio</th>
                   <th className="px-5 py-4">
-                    <span className="flex items-center gap-1.5 text-indigo-600">
+                    <span className="flex items-center gap-1.5 text-brand-600">
                       <Logo size={16} /> <Wordmark className="text-sm" />
                     </span>
                   </th>
@@ -185,7 +185,7 @@ export default function AlternativePage(props: AlternativePageProps) {
           <ol className="mt-6 space-y-5">
             {props.migration.map((step, i) => (
               <li key={step.title} className="flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-indigo-500 text-sm font-bold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
                   {i + 1}
                 </span>
                 <div>
@@ -232,7 +232,7 @@ export default function AlternativePage(props: AlternativePageProps) {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                  className="font-medium text-brand-600 underline-offset-2 hover:underline"
                 >
                   {item.label}
                 </Link>
@@ -248,7 +248,7 @@ export default function AlternativePage(props: AlternativePageProps) {
           <p className="mx-auto mt-3 max-w-xl text-slate-600">{props.ctaBody}</p>
           <Link
             href="/login"
-            className="mt-8 inline-block rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:from-indigo-700 hover:to-indigo-600"
+            className="mt-8 inline-block rounded-xl bg-brand-600 px-8 py-3.5 text-base font-semibold text-white shadow-md hover:bg-brand-700"
           >
             Empezá gratis hoy
           </Link>

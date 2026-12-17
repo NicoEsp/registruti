@@ -1,7 +1,43 @@
 @import "tailwindcss";
 
-:root {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* Paleta propia. El acento es un índigo de tinta, el de las copias en papel
+   carbónico de los talonarios de facturas: mismo tono que el índigo de
+   siempre de la marca, con la mitad de saturación que el de Tailwind
+   (#6366F1/#4F46E5), que es el que usa cualquier producto hecho por defecto.
+   Escala en OKLCH, tono 277. Usar `brand-*`, nunca `indigo-*`/`violet-*`. */
+@theme {
+  --color-brand-50: #f3f5fe;
+  --color-brand-100: #e4e8fc;
+  --color-brand-200: #cbd2f7;
+  --color-brand-300: #a6b0eb;
+  --color-brand-400: #7a84d4;
+  --color-brand-500: #5960be;
+  --color-brand-600: #4447aa;
+  --color-brand-700: #37398f;
+  --color-brand-800: #2a2c72;
+  --color-brand-900: #202258;
+  --color-brand-950: #101136;
+
+  /* Radios con criterio: el papel (invoices, capturas) casi recto, los
+     controles apenas redondeados. Las cajas de contenido no llevan radio. */
+  --radius-paper: 3px;
+  --radius-control: 6px;
+}
+
+/* Tipografías. Las variables las define next/font en <html> (layout.tsx):
+   Geist para el texto corrido y Zilla Slab, una slab de máquina de escribir
+   y de formulario, para los títulos. */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-zilla-slab), Rockwell, Georgia, serif;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 html {
@@ -83,7 +119,7 @@ label {
 }
 
 /* Tipografía de artículos del blog (/blog). Estilo prose hecho a mano para no
-   sumar el plugin de typography: paleta slate/indigo, coherente con el sitio. */
+   sumar el plugin de typography: paleta slate/brand, coherente con el sitio. */
 .article {
   color: #334155; /* slate-700 */
   font-size: 1rem;
@@ -111,12 +147,12 @@ label {
    dentro de un artículo traen sus propias clases de Tailwind, y esta regla,
    por especificidad, les pisaría el color y el subrayado. */
 .article a:not([class]) {
-  color: #4f46e5; /* indigo-600 */
+  color: var(--color-brand-600);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .article a:not([class]):hover {
-  color: #4338ca; /* indigo-700 */
+  color: var(--color-brand-700);
 }
 .article strong {
   color: #0f172a;
@@ -164,11 +200,11 @@ label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 .article blockquote {
-  border-left: 3px solid #c7d2fe; /* indigo-200 */
-  background: #eef2ff; /* indigo-50 */
+  border-left: 3px solid var(--color-brand-200);
+  background: var(--color-brand-50);
   border-radius: 0 0.5rem 0.5rem 0;
   padding: 0.75rem 1rem;
-  color: #3730a3; /* indigo-800 */
+  color: var(--color-brand-800);
   font-size: 0.95rem;
 }
 .article blockquote > * + * {

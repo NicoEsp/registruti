@@ -55,9 +55,9 @@ export default function BlogIndexPage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         <Link
           href="/cuanto-cobrar-por-hora"
-          className="block rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 transition hover:border-indigo-200 hover:shadow-md"
+          className="block rounded-2xl border border-brand-100 bg-brand-50/50 p-6 transition hover:border-brand-200 hover:shadow-md"
         >
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-indigo-700 shadow-sm">
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-brand-700 shadow-sm">
             Herramienta gratis
           </span>
           <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">
@@ -68,13 +68,13 @@ export default function BlogIndexPage() {
             horas que realmente podés facturar. En 9 monedas, sin registro, con rangos por
             especialidad y por país.
           </p>
-          <span className="mt-3 inline-block text-sm font-medium text-indigo-600">Calcular →</span>
+          <span className="mt-3 inline-block text-sm font-medium text-brand-600">Calcular →</span>
         </Link>
         <Link
           href="/calculadora-de-horas-trabajadas"
-          className="block rounded-2xl border border-indigo-100 bg-indigo-50/50 p-6 transition hover:border-indigo-200 hover:shadow-md"
+          className="block rounded-2xl border border-brand-100 bg-brand-50/50 p-6 transition hover:border-brand-200 hover:shadow-md"
         >
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-indigo-700 shadow-sm">
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-brand-700 shadow-sm">
             Herramienta gratis
           </span>
           <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">
@@ -84,7 +84,7 @@ export default function BlogIndexPage() {
             Entrada, salida y descansos de cada día: el total de la semana en horas y minutos, en
             decimal y en plata según tu tarifa. Con redondeo opcional a bloques de 15 minutos.
           </p>
-          <span className="mt-3 inline-block text-sm font-medium text-indigo-600">Calcular →</span>
+          <span className="mt-3 inline-block text-sm font-medium text-brand-600">Calcular →</span>
         </Link>
       </div>
 
@@ -93,10 +93,10 @@ export default function BlogIndexPage() {
           <Link
             key={post.slug}
             href={`/blog/${post.slug}`}
-            className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
+            className="block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-200 hover:shadow-md"
           >
             <div className="flex items-center gap-3 text-xs text-slate-500">
-              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700">
+              <span className="rounded-full bg-brand-50 px-2.5 py-0.5 font-medium text-brand-700">
                 {post.tag}
               </span>
               <time dateTime={post.dateISO}>{post.date}</time>
@@ -107,7 +107,7 @@ export default function BlogIndexPage() {
               {post.title}
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">{post.description}</p>
-            <span className="mt-3 inline-block text-sm font-medium text-indigo-600">Leer →</span>
+            <span className="mt-3 inline-block text-sm font-medium text-brand-600">Leer →</span>
           </Link>
         ))}
       </div>
@@ -116,7 +116,7 @@ export default function BlogIndexPage() {
         ¿Comparando herramientas? Empezá por{" "}
         <Link
           href="/alternativa-toggl-track"
-          className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+          className="font-medium text-brand-600 underline-offset-2 hover:underline"
         >
           Registruti como alternativa a Toggl Track
         </Link>
