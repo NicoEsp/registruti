@@ -303,7 +303,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <figure className="mt-14 lg:-mr-16 lg:ml-24">
+          <figure className="mt-14 lg:ml-24 xl:-mr-16">
             {/* En mobile la captura de escritorio achicada no se lee: va a
                 900px, arranca en el título de la pantalla (el menú lateral
                 queda afuera) y se desliza de costado. */}

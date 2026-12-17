@@ -7,6 +7,10 @@
  * - Otros estáticos (íconos, imágenes de marca): stale-while-revalidate.
  * - Nunca toca requests que no sean GET ni orígenes externos (Supabase).
  */
+// Subir la versión reinstala el worker y borra las cachés anteriores al
+// activarse: así no quedan el offline.html ni los íconos viejos. Las páginas
+// que estaban guardadas para verlas sin conexión se pierden hasta la próxima
+// visita con red, que las vuelve a guardar.
 const VERSION = "v2";
 const STATIC_CACHE = `registruti-static-${VERSION}`;
 const PAGES_CACHE = `registruti-pages-${VERSION}`;
