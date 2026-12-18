@@ -58,8 +58,8 @@ export default function PreguntasFacturarExtranjeroArticle() {
         El documento comercial es un{" "}
         <Link href="/blog/invoice-para-clientes-del-exterior">invoice</Link>: tus datos, los del
         cliente, período, horas, tarifa, total, moneda y datos de pago. El comprobante fiscal es la{" "}
-        <Link href="/blog/factura-e-servicios-al-exterior">factura E</Link> de ARCA. Van los dos con
-        el mismo total.
+        <Link href="/blog/factura-e-servicios-al-exterior">factura E</Link> de ARCA, si el servicio
+        se usa en el exterior. Van los dos con el mismo total.
       </p>
 
       <h2 id="generador-gratis">
@@ -79,8 +79,9 @@ export default function PreguntasFacturarExtranjeroArticle() {
         pago. La factura electrónica de ARCA, DGI, SII o SAT la seguís emitiendo aparte. En
         Argentina, el comprobante es la{" "}
         <Link href="/blog/factura-e-servicios-al-exterior">factura E</Link> si el servicio se usa en
-        el exterior, o la <Link href="/blog/factura-c">factura C</Link> si el cliente está en el
-        país.
+        el exterior. Si el cliente está en el país, el monotributista emite{" "}
+        <Link href="/blog/factura-c">factura C</Link>; si estás en otro régimen, el comprobante que
+        te corresponda (A o B si sos responsable inscripto).
       </p>
 
       <h2 id="link-publico">¿Mi cliente puede ver las horas que le facturo?</h2>

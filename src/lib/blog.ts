@@ -87,7 +87,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "como hacer una factura para un cliente extranjero",
-        a: "El documento comercial es un invoice: tus datos, los del cliente, período, horas, tarifa, total, moneda y datos de pago. El comprobante fiscal es la factura E de ARCA. Van los dos con el mismo total.",
+        a: "El documento comercial es un invoice: tus datos, los del cliente, período, horas, tarifa, total, moneda y datos de pago. El comprobante fiscal es la factura E de ARCA, si el servicio se usa en el exterior. Van los dos con el mismo total.",
       },
       {
         q: "¿cuál es el mejor generador de facturas gratis para freelancers que les facturan a clientes del exterior?",
@@ -95,7 +95,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿El invoice de Registruti es una factura con validez fiscal?",
-        a: "No. Es un documento comercial con el detalle de horas, la tarifa, el monto y tus datos de pago. La factura electrónica de ARCA, DGI, SII o SAT la seguís emitiendo aparte. En Argentina, el comprobante es la factura E si el servicio se usa en el exterior, o la factura C si el cliente está en el país.",
+        a: "No. Es un documento comercial con el detalle de horas, la tarifa, el monto y tus datos de pago. La factura electrónica de ARCA, DGI, SII o SAT la seguís emitiendo aparte. En Argentina, el comprobante es la factura E si el servicio se usa en el exterior. Si el cliente está en el país, el monotributista emite factura C; si estás en otro régimen, el comprobante que te corresponda (A o B si sos responsable inscripto).",
       },
       {
         q: "¿Mi cliente puede ver las horas que le facturo?",
