@@ -47,7 +47,10 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  * Todos los eventos que emite la app. Agregar uno nuevo es agregarlo acá: si no
  * está en esta unión, `capture()` no compila.
  *
- * - `signed_up` — primer ingreso de una cuenta nueva (vuelta del OAuth).
+ * - `signed_up` — primer ingreso de una cuenta nueva (vuelta de Google o del
+ *   magic link). `login_method` es `google` o `email`, el provider con el que
+ *   se creó la cuenta. También queda en la persona (`$set_once`), así un login
+ *   posterior no lo pisa.
  * - `onboarding_completed` — el wizard de bienvenida terminó (salteado o no).
  * - `time_entry_created` — se registró tiempo (activación). NO se emite desde
  *   la app: lo manda la base, un evento por fila insertada en `time_entries`
@@ -76,8 +79,13 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   al vuelo desde el tracker / registro rápido, o por MCP (`source: "mcp"`,
  *   sale del servidor como el de horas).
  * - `invoice_viewed` — alguien abrió el enlace público de un invoice.
+ * - `login_page_viewed` — se abrió /login. `from` es la pantalla anterior (o
+ *   el `next` si no hay una). `cta` es `lifetime` si el destino es el pago,
+ *   `mcp` si es la autorización de una app, el path del `next`, o `direct`.
  * - `login_google_clicked` — clic en "Continuar con Google", justo antes de
  *   `signInWithOAuth`. `from` es la pantalla anterior o, si no hay, el `next`.
+ * - `login_email_submitted` — Supabase aceptó el pedido de magic link.
+ *   `resend` es true cuando es un reenvío. Nunca el mail.
  * - `lifetime_cta_clicked` — clic en el botón de Lifetime de /precios.
  *   `logged_in` dice si ya había sesión.
  * - `purchase_completed` — el webhook de Lemon Squeezy registró un pago de
@@ -108,7 +116,9 @@ export type AnalyticsEvent =
   | "hours_calculator_day_filled"
   | "client_created"
   | "invoice_viewed"
+  | "login_page_viewed"
   | "login_google_clicked"
+  | "login_email_submitted"
   | "lifetime_cta_clicked"
   | "purchase_completed"
   | "usage_meter_viewed"
@@ -219,21 +229,36 @@ export function capturePageview(url: string): void {
   withPostHog((ph) => ph.capture("$pageview", { $current_url: url }));
 }
 
+/** El provider de Supabase, solo si es uno de los dos métodos de alta. */
+export function signupLoginMethod(
+  provider: string | null | undefined
+): "google" | "email" | undefined {
+  if (provider === "google" || provider === "email") return provider;
+  return undefined;
+}
+
 /**
  * Asocia los eventos a un usuario. El id es el `user_id` de Supabase, así que
  * lo que se ve en PostHog se puede cruzar con la base sin ambigüedad.
+ * `login_method` se escribe una sola vez: es el método del alta, no del último ingreso.
  */
+
 export function identifyUser(user: {
   id: string;
   email?: string | null;
   created_at?: string | null;
+  provider?: string | null;
 }): void {
+  const loginMethod = signupLoginMethod(user.provider);
   withPostHog((ph) =>
     ph.identify(
       user.id,
       { email: user.email ?? undefined },
-      // Fecha de alta: se escribe una sola vez y no la pisa un login posterior.
-      { signup_date: user.created_at ?? undefined }
+      {
+        // Fecha de alta y método: se escriben una sola vez y no los pisa un login posterior.
+        signup_date: user.created_at ?? undefined,
+        ...(loginMethod ? { login_method: loginMethod } : {}),
+      }
     )
   );
 }
@@ -330,8 +355,9 @@ function markSignupTracked(userId: string): void {
 
 /**
  * Emite `signed_up` si quien vuelve del login es una cuenta recién creada.
- * Se llama al entrar a la app después del OAuth: alguien que vuelve tiene
- * `created_at` viejo y no dispara nada.
+ * Se llama al entrar a la app después de Google o del magic link: alguien que
+ * vuelve tiene `created_at` viejo y no dispara nada. `login_method` sale del
+ * provider con el que Supabase creó la cuenta.
  *
  * La ventana de 5 minutos sola no alcanza: hay dos puntos de entrada (la
  * pantalla de callback y la landing, según dónde caiga el token) y recargar
@@ -339,12 +365,17 @@ function markSignupTracked(userId: string): void {
  * 21 registros en tres meses, un duplicado no es ruido, es un 5% de error. Así
  * que además se deja marcado qué cuenta ya se contó.
  */
-export function captureSignupIfNew(user: { id: string; created_at?: string | null }): void {
+export function captureSignupIfNew(user: {
+  id: string;
+  created_at?: string | null;
+  app_metadata?: { provider?: string | null } | null;
+}): void {
   if (typeof window === "undefined" || !user.id || !user.created_at) return;
   const created = new Date(user.created_at).getTime();
   if (!Number.isFinite(created)) return;
   if (Date.now() - created > SIGNUP_WINDOW_MS) return;
   if (signupAlreadyTracked(user.id)) return;
   markSignupTracked(user.id);
-  capture("signed_up");
+  const loginMethod = signupLoginMethod(user.app_metadata?.provider);
+  capture("signed_up", loginMethod ? { login_method: loginMethod } : undefined);
 }

@@ -1,11 +1,10 @@
 // Destino al que volver después de iniciar sesión.
 //
-// El login es un redirect a Google y de vuelta a /auth/callback, que siempre
-// entraba a /tracker. Para flujos que arrancan afuera de la app —la pantalla
-// de autorización OAuth del MCP, que abre Claude— hay que retomar donde el
-// usuario estaba. Se guarda en localStorage (sobrevive al viaje a Google y
-// funciona en los in-app browsers de mobile) con vencimiento corto, y se
-// consume una sola vez.
+// El login vuelve a /auth/callback (Google o el magic link). Para flujos que
+// arrancan afuera de la app —el pago del Lifetime, la autorización OAuth del
+// MCP que abre Claude— hay que retomar donde el usuario estaba. Se guarda en
+// localStorage (sobrevive al viaje a Google y al mail, si el link se abre en
+// el mismo navegador) con vencimiento corto, y se consume una sola vez.
 
 const KEY = "registruti:post-login-next";
 const MAX_AGE_MS = 15 * 60 * 1000;
@@ -130,4 +129,19 @@ export function loginClickFrom(search: string): string {
     if (path) return path;
   }
   return pathnameOnly(peekPostLoginNext() ?? "");
+}
+
+/**
+ * Origen y CTA de `login_page_viewed`. `from` es la pantalla anterior.
+ * `cta` nombra el destino del `next` sin mandar la query cruda: el pago del
+ * Lifetime, la autorización de una app, el path, o `direct` si no hay destino.
+ */
+export function loginPageViewProps(search: string): { from: string; cta: string } {
+  const from = loginClickFrom(search);
+  const next = new URLSearchParams(search).get("next");
+  if (!isSafeNextPath(next)) return { from, cta: "direct" };
+  const pathname = pathnameOnly(next);
+  if (pathname === "/settings" && next.includes("upgrade=1")) return { from, cta: "lifetime" };
+  if (pathname.startsWith("/oauth")) return { from, cta: "mcp" };
+  return { from, cta: pathname || "direct" };
 }
