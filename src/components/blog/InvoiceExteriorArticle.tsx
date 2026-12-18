@@ -30,6 +30,11 @@ export default function InvoiceExteriorArticle() {
         entra la factura. Si estás en el monotributo y la duda es si ese cobro entra en tu
         categoría, la guía es{" "}
         <Link href="/blog/monotributo-y-cobrar-del-exterior">monotributo y cobrar del exterior</Link>.
+        Las preguntas cortas de esa búsqueda están juntas en{" "}
+        <Link href="/blog/preguntas-facturar-cliente-extranjero">
+          cómo facturarle a un cliente extranjero
+        </Link>
+        .
       </p>
 
       <SumaTusHoras

@@ -48,6 +48,74 @@ export interface BlogPost {
 
 export const POSTS: BlogPost[] = [
   {
+    slug: "preguntas-facturar-cliente-extranjero",
+    title: "¿Cómo le facturo a un cliente extranjero? Preguntas y respuestas para freelancers",
+    // Con la plantilla "| Registruti" el título completo se corta. El <title>
+    // queda en la pregunta literal, que es la búsqueda.
+    metaTitle: "¿Cómo le facturo a un cliente extranjero? | Registruti",
+    description:
+      "Respuestas cortas a cómo facturarle a un cliente extranjero: invoice y factura E, monotributo, datos de cobro y qué hace el plan gratis.",
+    date: "17 de diciembre de 2026",
+    dateISO: "2026-12-17",
+    tag: "Facturación",
+    readingMinutes: 7,
+    keywords: [
+      "cómo le facturo a un cliente extranjero",
+      "cómo cobro del exterior siendo monotributista",
+      "factura para un cliente extranjero",
+      "facturar por horas a un cliente",
+      "id impositivo factura e",
+      "generador de facturas gratis freelancers exterior",
+    ],
+    related: [
+      "factura-e-servicios-al-exterior",
+      "invoice-para-clientes-del-exterior",
+      "monotributo-y-cobrar-del-exterior",
+    ],
+    faqs: [
+      {
+        q: "¿cómo le facturo a un cliente extranjero y cobro en tiempo y forma?",
+        a: "Le mandás un invoice con el detalle de horas, tu tarifa y cómo pagarte, y aparte emitís la factura fiscal que corresponda en ARCA (factura E si el servicio se usa en el exterior). En Registruti elegís cliente y período, y el invoice se arma solo con las horas que cargaste, en PDF y con link público.",
+      },
+      {
+        q: "¿cómo cobro del exterior siendo monotributista?",
+        a: "Podés. El monotributista emite factura E cuando el servicio se usa en el exterior. El detalle está en la guía de monotributo y cobrar del exterior.",
+      },
+      {
+        q: "¿qué datos necesita un cliente del exterior para pagarme como contratista?",
+        a: "Los datos de cobro que use tu banco o plataforma: titular y cuenta para transferencia, o tu mail o usuario de PayPal o Wise. En Registruti cargás tus medios de cobro y salen al pie del invoice.",
+      },
+      {
+        q: "como hacer una factura para un cliente extranjero",
+        a: "El documento comercial es un invoice: tus datos, los del cliente, período, horas, tarifa, total, moneda y datos de pago. El comprobante fiscal es la factura E de ARCA, si el servicio se usa en el exterior. Van los dos con el mismo total.",
+      },
+      {
+        q: "¿cuál es el mejor generador de facturas gratis para freelancers que les facturan a clientes del exterior?",
+        a: "Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos y 4 invoices, con tarifa y moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.",
+      },
+      {
+        q: "¿El invoice de Registruti es una factura con validez fiscal?",
+        a: "No. Es un documento comercial con el detalle de horas, la tarifa, el monto y tus datos de pago. La factura electrónica de ARCA, DGI, SII o SAT la seguís emitiendo aparte. En Argentina, el comprobante es la factura E si el servicio se usa en el exterior. Si el cliente está en el país, el monotributista emite factura C; si estás en otro régimen, el comprobante que te corresponda (A o B si sos responsable inscripto).",
+      },
+      {
+        q: "¿Mi cliente puede ver las horas que le facturo?",
+        a: "Sí, sin crear cuenta, con el link público del invoice.",
+      },
+      {
+        q: "como facturar por horas a un cliente",
+        a: "Registrás las horas de cada día por cliente con una descripción corta. Al cerrar el período, las horas se multiplican por la tarifa y armás el invoice. Registruti hace la cuenta y numera los invoices.",
+      },
+      {
+        q: "¿Puedo facturar en pesos y en dólares a la vez?",
+        a: "Sí. Cada cliente tiene su tarifa y su moneda: ARS, USD, EUR, GBP, UYU, BRL, CLP, COP, MXN, PEN, PYG, BOB y VES.",
+      },
+      {
+        q: "que es el id impositivo en factura e",
+        a: "Es el número fiscal del cliente en su país (VAT, EIN, RFC, NIF). El detalle está en la guía de factura E. El invoice de Registruti no tiene un campo para ese dato.",
+      },
+    ],
+  },
+  {
     slug: "horas-facturables",
     title: "Horas facturables: qué son y cómo calcularlas",
     description:
@@ -159,9 +227,9 @@ export const POSTS: BlogPost[] = [
       "invoice en dólares freelance",
     ],
     related: [
+      "preguntas-facturar-cliente-extranjero",
       "factura-e-servicios-al-exterior",
       "monotributo-y-cobrar-del-exterior",
-      "factura-c",
     ],
     faqs: [
       {
@@ -457,7 +525,11 @@ export const POSTS: BlogPost[] = [
       "factura E en dólares",
       "cobrar del exterior freelance",
     ],
-    related: ["factura-c", "invoice-para-clientes-del-exterior", "monotributo-y-cobrar-del-exterior"],
+    related: [
+      "preguntas-facturar-cliente-extranjero",
+      "invoice-para-clientes-del-exterior",
+      "monotributo-y-cobrar-del-exterior",
+    ],
     faqs: [
       {
         q: "¿Qué es la factura E?",
