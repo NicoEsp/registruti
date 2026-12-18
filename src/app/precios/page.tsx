@@ -97,22 +97,10 @@ export default function PreciosPage() {
           </div>
         </div>
 
-        <div className="mt-10 space-y-6 text-center text-sm text-slate-600">
-          <p>
-            El lifetime access se desbloquea desde la app cuando lo necesites. Comparado con Toggl
-            Track Starter (USD 108 por año, todos los años), se paga solo.
-          </p>
-          <p className="text-base font-medium text-slate-900">
-            <span className="text-brand-600">Pago único, sin suscripción:</span> pagás una vez y es
-            tuyo para siempre
-          </p>
-          <p>
-            A diferencia de Toggl Track y otros time trackers que cobran por mes o por año, Registruti
-            ofrece un pago único. No hay renovaciones, no hay aumentos anuales, no hay tarjetas
-            vencidas. Comprás el acceso y lo usás de por vida, con todas las actualizaciones
-            incluidas.
-          </p>
-        </div>
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-slate-600">
+          <span className="font-medium text-brand-600">Pago único, sin suscripción.</span> Toggl
+          Track Starter cuesta USD 108 por año, todos los años.
+        </p>
       </section>
 
       <section className="border-t border-slate-100 bg-slate-50">
@@ -122,6 +110,10 @@ export default function PreciosPage() {
           </h2>
           <div className="mt-8 space-y-6">
             {[
+              {
+                q: "¿Por qué pago único?",
+                a: "A diferencia de Toggl Track y otros time trackers, que cobran por mes o por año, Registruti es un pago único. No hay renovaciones, no hay aumentos anuales y no hay tarjetas vencidas. Comprás el acceso y lo usás de por vida, con todas las actualizaciones incluidas. Lo desbloqueás desde la app cuando lo necesites.",
+              },
               {
                 q: "¿El plan gratis vence alguna vez?",
                 a: "No. El plan gratis no tiene fecha de vencimiento y no requiere tarjeta de crédito. Podés usarlo todo el tiempo que quieras con hasta 3 clientes activos y 4 invoices.",
