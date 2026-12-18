@@ -37,6 +37,10 @@ export default function PostHogProvider() {
           id: session.user.id,
           email: session.user.email,
           created_at: session.user.created_at,
+          provider:
+            typeof session.user.app_metadata?.provider === "string"
+              ? session.user.app_metadata.provider
+              : null,
         });
       } else if (event === "SIGNED_OUT") {
         resetAnalytics();
