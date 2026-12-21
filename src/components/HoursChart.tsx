@@ -84,6 +84,10 @@ export default function HoursChart({
               const segments = series
                 .map((s) => ({ s, minutes: s.minutesByDay.get(day) ?? 0 }))
                 .filter((x) => x.minutes > 0);
+              // Alto de la barra: proporcional, pero con lugar para el mínimo de
+              // cada tramo. El total se ubica con este mismo valor.
+              const minBarPx = Math.max(4, segments.length * 4);
+              const barHeight = `max(${(total / top) * 100}%, ${minBarPx}px)`;
               return (
                 <button
                   key={day}
@@ -100,11 +104,7 @@ export default function HoursChart({
                   {total > 0 && (
                     <div
                       className="flex w-[64%] max-w-7 flex-col-reverse overflow-hidden rounded-t"
-                      style={{
-                        height: `${(total / top) * 100}%`,
-                        // Que entren los mínimos de todos los tramos.
-                        minHeight: Math.max(4, segments.length * 4),
-                      }}
+                      style={{ height: barHeight }}
                     >
                       {segments.map(({ s, minutes }, j) => (
                         <div
@@ -129,7 +129,7 @@ export default function HoursChart({
                   {showTotals && total > 0 && (
                     <span
                       className="pointer-events-none absolute inset-x-0 text-center text-[11px] font-medium tabular-nums text-slate-600"
-                      style={{ bottom: `calc(${(total / top) * 100}% + 4px)` }}
+                      style={{ bottom: `calc(${barHeight} + 4px)` }}
                     >
                       {formatDuration(total)}
                     </span>
