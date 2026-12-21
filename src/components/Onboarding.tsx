@@ -53,6 +53,12 @@ export default function Onboarding() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (localStorage.getItem(ONBOARDED_KEY)) return;
+    // Quien llega a pagar el Lifetime no tiene que atravesar el wizard:
+    // /settings?upgrade=1 dispara el checkout apenas confirma el plan.
+    const upgrade =
+      window.location.pathname === "/settings" &&
+      new URLSearchParams(window.location.search).get("upgrade") === "1";
+    if (upgrade) return;
     // Solo mostramos el wizard si el usuario no tiene clientes aún.
     supabase
       .from("clients")

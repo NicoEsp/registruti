@@ -14,7 +14,7 @@ import Onboarding from "@/components/Onboarding";
 import CommandPalette from "@/components/CommandPalette";
 import QuickAddEntry from "@/components/QuickAddEntry";
 import { isAdminEmail } from "@/lib/admin";
-import { isSafeNextPath, peekPostLoginNext, setPostLoginNext } from "@/lib/postLogin";
+import { isSafeNextPath, loginHref, peekPostLoginNext, setPostLoginNext } from "@/lib/postLogin";
 
 const NAV_ITEMS = [
   { href: "/tracker", label: "Tracker", icon: "clock" },
@@ -108,8 +108,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     // un destino que ya se eligió (el CTA de Lifetime o la autorización del MCP).
     const goToLogin = () => {
       const here = `${window.location.pathname}${window.location.search}`;
-      if (isSafeNextPath(here) && !peekPostLoginNext()) setPostLoginNext(here);
-      router.replace("/login");
+      const stored = peekPostLoginNext();
+      const dest = stored ?? (isSafeNextPath(here) ? here : null);
+      if (!stored && dest) setPostLoginNext(dest);
+      // El `next` va también en la URL: /login lee de ahí el copy y lo vuelve
+      // a guardar antes de Google o del magic link.
+      router.replace(loginHref(dest));
     };
 
     supabase.auth.getSession().then(({ data }) => {

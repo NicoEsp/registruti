@@ -20,6 +20,26 @@ export function isSafeNextPath(path: unknown): path is string {
   );
 }
 
+/**
+ * El `next` del login apunta al checkout del Lifetime (`/settings?upgrade=1`).
+ * Se lee igual que el resto de destinos: solo paths seguros del sitio, y
+ * `upgrade=1` como query de `/settings`, no un substring suelto.
+ */
+export function isLifetimeCheckoutNext(path: unknown): boolean {
+  if (!isSafeNextPath(path)) return false;
+  const qIndex = path.indexOf("?");
+  const pathname = qIndex === -1 ? path : path.slice(0, qIndex);
+  if (pathname !== "/settings") return false;
+  const query = qIndex === -1 ? "" : path.slice(qIndex + 1);
+  return new URLSearchParams(query).get("upgrade") === "1";
+}
+
+/** `/login` o `/login?next=…` si el destino es un path seguro del sitio. */
+export function loginHref(next: string | null | undefined): string {
+  if (!isSafeNextPath(next)) return "/login";
+  return `/login?next=${encodeURIComponent(next)}`;
+}
+
 export function setPostLoginNext(path: string): void {
   if (!isSafeNextPath(path)) return;
   try {
@@ -140,8 +160,8 @@ export function loginPageViewProps(search: string): { from: string; cta: string 
   const from = loginClickFrom(search);
   const next = new URLSearchParams(search).get("next");
   if (!isSafeNextPath(next)) return { from, cta: "direct" };
+  if (isLifetimeCheckoutNext(next)) return { from, cta: "lifetime" };
   const pathname = pathnameOnly(next);
-  if (pathname === "/settings" && next.includes("upgrade=1")) return { from, cta: "lifetime" };
   if (pathname.startsWith("/oauth")) return { from, cta: "mcp" };
   return { from, cta: pathname || "direct" };
 }
