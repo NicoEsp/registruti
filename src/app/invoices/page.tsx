@@ -98,7 +98,9 @@ function Invoices() {
     // Un descarte en otra pestaña también saca la sugerencia de esta.
     function onStorage(e: StorageEvent) {
       if (e.key === DISMISSED_SUGGESTIONS_KEY || e.key === null) {
-        setDismissedSuggestions(readDismissedSuggestions());
+        // Se suman, no se pisan: un descarte que no se pudo guardar vale igual
+        // para esta visita.
+        setDismissedSuggestions((prev) => new Set([...readDismissedSuggestions(), ...prev]));
       }
     }
     window.addEventListener("storage", onStorage);
