@@ -92,9 +92,7 @@ export default function HoursChart({
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                   onClick={() => setActive(i)}
-                  aria-label={`${formatDayLabel(day)}: ${formatDuration(total)} h${segments
-                    .map((x) => `, ${x.s.name} ${formatDuration(x.minutes)}`)
-                    .join("")}`}
+                  aria-label={dayLabel(day, total, segments, billableByDay)}
                   className={`relative flex h-full min-w-0 flex-1 cursor-default items-end justify-center rounded-t-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-300 ${
                     isActive ? "bg-slate-100" : ""
                   }`}
@@ -102,14 +100,21 @@ export default function HoursChart({
                   {total > 0 && (
                     <div
                       className="flex w-[64%] max-w-7 flex-col-reverse overflow-hidden rounded-t"
-                      style={{ height: `${(total / top) * 100}%`, minHeight: 4 }}
+                      style={{
+                        height: `${(total / top) * 100}%`,
+                        // Que entren los mínimos de todos los tramos.
+                        minHeight: Math.max(4, segments.length * 4),
+                      }}
                     >
                       {segments.map(({ s, minutes }, j) => (
                         <div
                           key={s.id}
-                          className="w-full shrink-0"
+                          className="w-full"
                           style={{
-                            height: `${(minutes / total) * 100}%`,
+                            // flex-grow reparte la altura por minutos después de
+                            // reservar el mínimo de cada tramo, así ninguno queda
+                            // afuera de la barra (y recortado) por chico que sea.
+                            flex: `${minutes} 1 0px`,
                             minHeight: j > 0 ? 4 : 2,
                             backgroundColor: s.color,
                             // Separación de 2px entre tramos: el padding queda
@@ -174,7 +179,7 @@ export default function HoursChart({
           day={activeDay}
           total={activeTotal}
           series={series}
-          billable={billableByDay?.get(activeDay)}
+          billable={billableByDay ? (billableByDay.get(activeDay) ?? 0) : undefined}
           // Del lado contrario a la barra, para no taparla.
           side={active < days.length / 2 ? "right" : "left"}
           anchorPct={((active + 0.5) / days.length) * 100}
@@ -182,6 +187,26 @@ export default function HoursChart({
       )}
     </div>
   );
+}
+
+// El tooltip es aria-hidden: el nombre accesible de cada día lleva lo mismo.
+function dayLabel(
+  day: string,
+  total: number,
+  segments: { s: HoursSeries; minutes: number }[],
+  billableByDay?: Map<string, number>
+): string {
+  const head = `${formatDayLabel(day)}: ${formatDuration(total)} h`;
+  if (total === 0) return `${head}, sin horas`;
+  const pct = (m: number) => `${Math.round((m / total) * 100)}%`;
+  const parts = [...segments]
+    .sort((a, b) => b.minutes - a.minutes)
+    .map((x) => `${x.s.name} ${formatDuration(x.minutes)} (${pct(x.minutes)})`);
+  if (billableByDay) {
+    const billable = billableByDay.get(day) ?? 0;
+    parts.push(`facturable ${formatDuration(billable)} (${pct(billable)})`);
+  }
+  return `${head}. ${parts.join(", ")}`;
 }
 
 function Tooltip({
