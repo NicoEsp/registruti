@@ -16,10 +16,13 @@ import {
 import type { Client } from "@/lib/types";
 import {
   DAY_ABBREV,
+  addDays,
   clampDuration,
   formatDuration,
   formatMoney,
   parseDuration,
+  parseISODate,
+  startOfWeek,
   toISODate,
 } from "@/lib/format";
 
@@ -32,25 +35,41 @@ function toMinutes(text: string): number | null {
   return parsed != null && parsed > 0 ? clampDuration(parsed) : null;
 }
 
+const MONTH_ABBREV = [
+  "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic",
+];
+
+/** "14 – 20 dic", "29 dic – 4 ene 2027": el año solo si no es el actual. */
+function weekLabel(start: Date): string {
+  const end = addDays(start, 6);
+  const year = new Date().getFullYear();
+  const yearOf = (d: Date) => (d.getFullYear() !== year ? ` ${d.getFullYear()}` : "");
+  const endText = `${end.getDate()} ${MONTH_ABBREV[end.getMonth()]}${yearOf(end)}`;
+  if (start.getMonth() === end.getMonth()) return `${start.getDate()} – ${endText}`;
+  const startYear = start.getFullYear() !== end.getFullYear() ? yearOf(start) : "";
+  return `${start.getDate()} ${MONTH_ABBREV[start.getMonth()]}${startYear} – ${endText}`;
+}
+
 /**
- * Carga de varios días de un mes en un solo paso, para un cliente.
+ * Carga de los días de una semana en un solo paso, para un cliente.
  *
- * El uso real no es trackear día a día: la gente llega con las horas del mes
- * sabidas, las carga todas juntas y arma el invoice en la misma sesión. Acá
- * eso es una grilla (un campo por día) en vez de N pasadas por el formulario
- * del tracker, y al guardar ofrece el invoice del período ya filtrado.
+ * La gente llega con las horas sabidas y las carga juntas: acá eso es una
+ * grilla (un campo por día) en vez de N pasadas por el formulario del
+ * tracker. Va por semana y no por mes: siete filas se ven enteras sin
+ * scrollear y un error de carga queda acotado a una semana. Arranca en la
+ * semana que el tracker tiene elegida.
  */
-export default function MonthBulkEntry({
+export default function WeekBulkEntry({
   clients: activeClients,
   initialClientId,
-  initialMonth,
+  initialWeekStart,
   onClose,
   onSaved,
 }: {
   clients: Client[];
   initialClientId?: string;
-  /** YYYY-MM. Por defecto, el mes en curso. */
-  initialMonth?: string;
+  /** YYYY-MM-DD de cualquier día de la semana. Por defecto, la semana en curso. */
+  initialWeekStart?: string;
   onClose: () => void;
   /** Se guardaron entradas: quien lo abre refresca su lista. */
   onSaved: () => void;
@@ -67,15 +86,12 @@ export default function MonthBulkEntry({
     ],
     [activeClients, createdClients]
   );
-  const today = toISODate(new Date());
   const [clientId, setClientId] = useState(
     initialClientId ?? (clients.length === 1 ? clients[0].id : "")
   );
   const [newClientName, setNewClientName] = useState("");
-  // Nunca un mes futuro: el tracker puede estar parado en una semana que viene.
-  const currentMonth = today.slice(0, 7);
-  const [month, setMonth] = useState(
-    initialMonth && initialMonth <= currentMonth ? initialMonth : currentMonth
+  const [weekStart, setWeekStart] = useState(() =>
+    startOfWeek(initialWeekStart ? parseISODate(initialWeekStart) : new Date())
   );
   const [description, setDescription] = useState("");
   const [values, setValues] = useState<Record<string, string>>({});
@@ -90,20 +106,24 @@ export default function MonthBulkEntry({
     clientName: string;
     days: number;
     minutes: number;
-    // El período guardado, no el del selector: el mes se puede cambiar
+    // Período del invoice que se ofrece: del 1 del mes al último día cargado.
+    // Sale de lo guardado, no del selector: la semana se puede cambiar
     // mientras el insert está en vuelo.
     from: string;
     to: string;
   } | null>(null);
 
-  const days = useMemo(() => {
-    const [y, m] = month.split("-").map(Number);
-    if (!y || !m) return [];
-    const count = new Date(y, m, 0).getDate();
-    return Array.from({ length: count }, (_, i) => new Date(y, m - 1, i + 1));
-  }, [month]);
-  const from = days.length ? toISODate(days[0]) : "";
-  const to = days.length ? toISODate(days[days.length - 1]) : "";
+  const days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)),
+    [weekStart]
+  );
+  const from = toISODate(days[0]);
+  const to = toISODate(days[6]);
+
+  function shiftWeek(delta: number) {
+    setWeekStart((cur) => addDays(cur, delta * 7));
+    setValues({});
+  }
 
   // Sin esto, un fallo de la consulta se ve igual que "no hay nada cargado".
   const [existingFailed, setExistingFailed] = useState(false);
@@ -153,8 +173,8 @@ export default function MonthBulkEntry({
     !hasInvalid &&
     (creatingClient ? newClientName.trim().length > 0 : clientId !== "");
 
-  // Lunes a viernes sin valor, hasta hoy: los días que todavía no pasaron no
-  // tienen horas que cargar.
+  // Lunes a viernes sin valor, también los que todavía no pasaron: la idea
+  // es poder cargar la semana que uno ya sabe que va a trabajar.
   function fillWeekdays() {
     if (fillMinutes == null) return;
     const text = formatDuration(fillMinutes);
@@ -163,7 +183,7 @@ export default function MonthBulkEntry({
       for (const d of days) {
         const iso = toISODate(d);
         const weekday = d.getDay() !== 0 && d.getDay() !== 6;
-        if (weekday && iso <= today && !(next[iso] ?? "").trim()) next[iso] = text;
+        if (weekday && !(next[iso] ?? "").trim()) next[iso] = text;
       }
       return next;
     });
@@ -199,7 +219,7 @@ export default function MonthBulkEntry({
         duration_minutes: r.minutes,
         description: description.trim(),
         billable: true,
-        source: "bulk_month",
+        source: "bulk_week",
       }))
     );
     setSaving(false);
@@ -215,8 +235,8 @@ export default function MonthBulkEntry({
       clientName: target.name,
       days: filled.length,
       minutes: totalMinutes,
-      from,
-      to,
+      from: `${filled[0].iso.slice(0, 7)}-01`,
+      to: filled[filled.length - 1].iso,
     });
   }
 
@@ -233,6 +253,16 @@ export default function MonthBulkEntry({
           ✓ {formatDuration(done.minutes)} h en {done.days} {done.days === 1 ? "día" : "días"} para{" "}
           <strong className="font-semibold text-slate-900">{done.clientName}</strong>.
         </p>
+        <p className="mt-2 text-sm text-slate-600">
+          ¿Ya terminaste el mes?{" "}
+          <button
+            type="button"
+            onClick={() => router.push(`/invoices?${params.toString()}`)}
+            className="font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800"
+          >
+            Armá el invoice
+          </button>
+        </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={onClose}
@@ -241,10 +271,13 @@ export default function MonthBulkEntry({
             Listo
           </button>
           <button
-            onClick={() => router.push(`/invoices?${params.toString()}`)}
+            onClick={() => {
+              shiftWeek(1);
+              setDone(null);
+            }}
             className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
           >
-            Armar el invoice
+            Semana siguiente →
           </button>
         </div>
       </Modal>
@@ -253,12 +286,12 @@ export default function MonthBulkEntry({
 
   return (
     <>
-      <Modal title="Cargar varios días" onClose={onClose}>
+      <Modal title="Cargar la semana" onClose={onClose}>
         <form onSubmit={handleSave}>
           {/* Deshabilitado mientras guarda: lo que se edite con el insert en
               vuelo no se guardaría y se perdería al confirmar. */}
           <fieldset disabled={saving} className="min-w-0 space-y-3">
-          <div className="flex items-start gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="min-w-0 flex-1">
               <label className="mb-1 block text-xs font-medium text-slate-500">Cliente</label>
               <ClientSelect
@@ -270,18 +303,31 @@ export default function MonthBulkEntry({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-500">Mes</label>
-              <input
-                type="month"
-                required
-                value={month}
-                max={currentMonth}
-                onChange={(e) => {
-                  setMonth(e.target.value);
-                  setValues({});
-                }}
-                className={INPUT_CLASS}
-              />
+              <span className="mb-1 block text-xs font-medium text-slate-500">Semana</span>
+              <div className="flex items-center rounded-lg border border-slate-300">
+                <button
+                  type="button"
+                  onClick={() => shiftWeek(-1)}
+                  aria-label="Semana anterior"
+                  className="rounded-l-lg px-2.5 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                >
+                  ‹
+                </button>
+                <span
+                  aria-live="polite"
+                  className="whitespace-nowrap px-1 text-sm tabular-nums text-slate-900"
+                >
+                  {weekLabel(weekStart)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => shiftWeek(1)}
+                  aria-label="Semana siguiente"
+                  className="rounded-r-lg px-2.5 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                >
+                  ›
+                </button>
+              </div>
             </div>
           </div>
           <div>
@@ -296,7 +342,8 @@ export default function MonthBulkEntry({
             />
           </div>
 
-          <div className="flex items-end gap-2 rounded-lg bg-slate-50 p-3">
+          <div className="rounded-lg bg-slate-50 p-3">
+          <div className="flex items-end gap-2">
             <div className="w-24">
               <label className="mb-1 block text-xs font-medium text-slate-500">Lun a vie</label>
               <input
@@ -321,6 +368,11 @@ export default function MonthBulkEntry({
             >
               Limpiar
             </button>
+          </div>
+          {/* Arriba de la grilla: es la regla para llenarla. */}
+          <p className="mt-2 text-xs text-slate-500">
+            Escribí 8, 1:30, 1.5 o 90m. Máximo 8:00 por día; los días vacíos no se cargan.
+          </p>
           </div>
 
           <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
@@ -368,13 +420,10 @@ export default function MonthBulkEntry({
           </ul>
           {existingFailed && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              No se pudo consultar lo que ya tenías cargado este mes para este cliente. Revisá el
-              tracker antes de guardar para no duplicar horas.
+              No se pudo consultar lo que ya tenías cargado esta semana para este cliente. Revisá
+              el tracker antes de guardar para no duplicar horas.
             </p>
           )}
-          <p className="text-xs text-slate-400">
-            Escribí 8, 1:30, 1.5 o 90m. Máximo 8:00 por día; los días vacíos no se cargan.
-          </p>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
 

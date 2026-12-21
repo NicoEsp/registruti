@@ -57,7 +57,8 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   (trigger `emit_analytics_event`, migración 20261202000013), así cuenta
  *   igual la web, el MCP y cualquier canal futuro. `source` sale de la columna
  *   `time_entries.source`, que cada insert completa: tracker, quick_add,
- *   repeat, onboarding, bulk_month o mcp.
+ *   repeat, onboarding, bulk_week (bulk_month en las anteriores a la carga
+ *   por semana) o mcp.
  * - `invoice_created` — se generó un invoice (el momento de valor real).
  *   También lo emite la base, al insertar en `invoices`.
  * - `invoice_blocked` — se abrió "Nuevo invoice" y no había nada para facturar

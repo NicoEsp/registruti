@@ -7,7 +7,7 @@ import BillableCheckbox from "@/components/BillableCheckbox";
 import ClientSelect, { NEW_CLIENT_VALUE } from "@/components/ClientSelect";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import DurationInput from "@/components/DurationInput";
-import MonthBulkEntry from "@/components/MonthBulkEntry";
+import WeekBulkEntry from "@/components/WeekBulkEntry";
 import UpgradeModal from "@/components/UpgradeModal";
 import { UsageMeter, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
@@ -397,16 +397,18 @@ function Tracker() {
         </div>
       </form>
 
-      {/* La mayoría llega con las horas del mes ya sabidas y las carga todas
-          juntas para facturar: eso tiene su propia entrada, no N pasadas por
-          el formulario de arriba. */}
+      {/* Mucha gente llega con las horas ya sabidas y las carga juntas: eso
+          tiene su propia entrada, no N pasadas por el formulario de arriba.
+          Abre la semana que está elegida arriba. */}
       <button
         type="button"
         onClick={() => setShowBulk(true)}
         disabled={!clientsLoaded}
         className="mb-8 w-full rounded-xl border border-dashed border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50"
       >
-        ¿Ya sabés las horas del mes? Cargá varios días de una vez →
+        {weekDays.includes(today)
+          ? "¿Ya sabés las horas que vas a trabajar esta semana? Cargá varios días a la vez →"
+          : "Cargá varios días de esta semana a la vez →"}
       </button>
 
       {loading ? (
@@ -505,10 +507,10 @@ function Tracker() {
       )}
 
       {showBulk && (
-        <MonthBulkEntry
+        <WeekBulkEntry
           clients={activeClients}
           initialClientId={activeClients.some((c) => c.id === clientId) ? clientId : undefined}
-          initialMonth={date.slice(0, 7)}
+          initialWeekStart={weekDays[0]}
           onClose={() => setShowBulk(false)}
           onSaved={loadData}
         />

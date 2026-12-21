@@ -474,7 +474,7 @@ export default function HoursCalculator() {
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="min-h-11 rounded-lg border border-white/30 bg-white/10 px-2 py-2 text-base text-white focus:border-white focus:outline-none md:min-h-0 md:text-sm [&>option]:text-slate-900"
+                  className="select-light min-h-11 rounded-lg border border-white/30 bg-white/10 px-2 py-2 text-base text-white focus:border-white focus:outline-none md:min-h-0 md:text-sm [&>option]:text-slate-900"
                 >
                   {CALCULATOR_CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
