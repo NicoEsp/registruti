@@ -65,7 +65,9 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  *   (`reason`: sin clientes, o sin horas facturables en el período). Es la
  *   gente que llega al invoice antes que a las horas.
  * - `paywall_shown` — se topó un límite del plan gratis y se abrió el modal.
- * - `checkout_clicked` — clic en "Desbloquear lifetime access" (salida a LemonSqueezy).
+ * - `checkout_clicked` — salida a LemonSqueezy. En el modal es el clic en
+ *   "Desbloquear lifetime access"; en `/settings?upgrade=1` es el redirect
+ *   automático al checkout (`location: "settings_upgrade"`).
  * - `calculator_cta_clicked` — clic en el CTA de la calculadora de tarifa (salida a /login).
  * - `hours_calculator_cta_clicked` — clic en el CTA de la calculadora de horas
  *   trabajadas (salida a /login). El de la tarjeta no manda propiedades. El

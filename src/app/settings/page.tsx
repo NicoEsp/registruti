@@ -6,13 +6,15 @@ import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import UpgradeModal from "@/components/UpgradeModal";
-import { setUserProperties, unsetUserProperties } from "@/lib/analytics";
+import { capture, setUserProperties, unsetUserProperties } from "@/lib/analytics";
 import { supabase } from "@/lib/supabase";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { showToast } from "@/lib/appEvents";
 import {
+  CHECKOUT_URL,
   FREE_CLIENT_LIMIT,
   FREE_INVOICE_LIMIT,
+  buildCheckoutUrl,
   fetchPlanStatus,
   type PlanStatus,
 } from "@/lib/plan";
@@ -251,20 +253,61 @@ function PlanSection() {
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<PlanStatus | null>(null);
   const [showUpgrade, setShowUpgrade] = useState(false);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
   const upgrade = searchParams.get("upgrade") === "1";
 
   useEffect(() => {
     fetchPlanStatus().then(setStatus);
   }, []);
 
-  // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google.
+  // /precios manda acá con ?upgrade=1, con o sin el rodeo por Google o el mail.
   // Solo si el plan gratis está confirmado. Un error de is_pro_self no es eso,
   // y quien ya tiene Lifetime no ve la oferta.
   const confirmedFree = status !== null && status.entitlementKnown && !status.pro;
 
   useEffect(() => {
-    if (upgrade && confirmedFree) setShowUpgrade(true);
+    if (!upgrade || !confirmedFree) return;
+    // Sin checkout configurado el modal sigue siendo el camino (cae a mailto).
+    if (!CHECKOUT_URL) {
+      setShowUpgrade(true);
+      return;
+    }
+    setCheckoutBusy(true);
+    let cancelled = false;
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (cancelled) return;
+      // getUser no rechaza la promesa ante un error de auth: llega como
+      // { error }. Sin usuario no hay a quién vincular el pago.
+      if (error || !data.user) {
+        setCheckoutBusy(false);
+        setShowUpgrade(true);
+        return;
+      }
+      const href = buildCheckoutUrl(data.user.id, data.user.email ?? null);
+      capture("checkout_clicked", { reason: "general", location: "settings_upgrade" });
+      // Sacamos upgrade=1 antes de salir: Atrás desde Lemon Squeezy no tiene
+      // que disparar el pago de nuevo.
+      window.history.replaceState(null, "", "/settings");
+      window.location.assign(href);
+    }).catch(() => {
+      if (cancelled) return;
+      setCheckoutBusy(false);
+      setShowUpgrade(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [upgrade, confirmedFree]);
+
+  // Volver con Atrás puede restaurar la página desde bfcache con el aviso de
+  // "te estamos llevando" todavía puesto. El botón de compra tiene que volver.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) setCheckoutBusy(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   return (
     <section className="mt-8">
@@ -284,6 +327,10 @@ function PlanSection() {
         ) : !status.entitlementKnown ? (
           <p className="text-sm text-slate-500">
             No pudimos confirmar tu plan. Recargá la página antes de comprar.
+          </p>
+        ) : checkoutBusy ? (
+          <p className="text-sm text-slate-500">
+            Te estamos llevando al pago en Lemon Squeezy…
           </p>
         ) : (
           <div className="space-y-4">
