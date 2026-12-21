@@ -96,7 +96,8 @@ function Invoices() {
   useEffect(() => setDismissedSuggestions(readDismissedSuggestions()), []);
 
   function dismissSuggestion(clientId: string) {
-    const next = new Set(dismissedSuggestions).add(clientId);
+    // Se relee lo guardado: otra pestaña pudo descartar otros clientes.
+    const next = new Set([...readDismissedSuggestions(), ...dismissedSuggestions]).add(clientId);
     setDismissedSuggestions(next);
     try {
       localStorage.setItem(DISMISSED_SUGGESTIONS_KEY, JSON.stringify([...next]));
