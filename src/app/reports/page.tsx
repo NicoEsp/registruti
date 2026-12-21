@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import HoursChart, { type HoursSeries } from "@/components/HoursChart";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import type { Client, TimeEntry } from "@/lib/types";
@@ -17,6 +18,11 @@ import {
 } from "@/lib/format";
 
 type Preset = "week" | "month" | "lastMonth" | "custom";
+type GroupBy = "client" | "billable";
+
+// brand-600 y brand-200 (globals.css): mismo tono, oscuro lo que se cobra.
+const BILLABLE_COLOR = "#4447aa";
+const NON_BILLABLE_COLOR = "#cbd2f7";
 
 function presetRange(preset: Preset): { from: string; to: string } {
   const now = new Date();
@@ -49,6 +55,7 @@ function Reports() {
   const [preset, setPreset] = useState<Preset>("month");
   const [range, setRange] = useState(() => presetRange("month"));
   const [clientFilter, setClientFilter] = useState("all");
+  const [groupBy, setGroupBy] = useState<GroupBy>("client");
   const [clients, setClients] = useState<Client[]>([]);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -157,7 +164,36 @@ function Reports() {
   }, [entries]);
 
   const totalMinutes = entries.reduce((s, e) => s + e.duration_minutes, 0);
-  const maxDay = Math.max(1, ...days.map((d) => dayTotals.get(d) ?? 0));
+
+  const billableByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of entries) {
+      if (e.billable) map.set(e.entry_date, (map.get(e.entry_date) ?? 0) + e.duration_minutes);
+    }
+    return map;
+  }, [entries]);
+
+  // Series del gráfico: un tramo por cliente (el de más horas abajo), o
+  // facturable / no facturable en dos tonos de la marca, como Toggl.
+  const chartSeries = useMemo<HoursSeries[]>(() => {
+    if (groupBy === "billable") {
+      const nonBillable = new Map<string, number>();
+      for (const [day, minutes] of dayTotals) {
+        const rest = minutes - (billableByDay.get(day) ?? 0);
+        if (rest > 0) nonBillable.set(day, rest);
+      }
+      return [
+        { id: "billable", name: "Facturable", color: BILLABLE_COLOR, minutesByDay: billableByDay },
+        { id: "nonbillable", name: "No facturable", color: NON_BILLABLE_COLOR, minutesByDay: nonBillable },
+      ].filter((s) => s.minutesByDay.size > 0);
+    }
+    return byClient.map(({ clientId, client }) => ({
+      id: clientId,
+      name: client?.name ?? "Cliente eliminado",
+      color: client?.color ?? "#94a3b8",
+      minutesByDay: byClientDay.get(clientId) ?? new Map(),
+    }));
+  }, [groupBy, byClient, byClientDay, dayTotals, billableByDay]);
 
   const clientWeekTotal = (clientId: string, weekDays: string[]) =>
     weekDays.reduce((s, d) => s + (byClientDay.get(clientId)?.get(d) ?? 0), 0);
@@ -297,54 +333,54 @@ function Reports() {
 
           {days.length <= 62 && totalMinutes > 0 && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-500">
-                Horas por día
-              </p>
-              <div className="flex h-32 items-end gap-px">
-                {days.map((day) => {
-                  const dayMinutes = dayTotals.get(day) ?? 0;
-                  return (
-                    <div
-                      key={day}
-                      className="flex h-full flex-1 flex-col-reverse"
-                      title={`${formatShortDate(day)}: ${formatDuration(dayMinutes)}`}
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Horas por día
+                </p>
+                <div
+                  className="flex gap-1 rounded-lg bg-slate-100 p-0.5 text-xs"
+                  role="group"
+                  aria-label="Agrupar barras por"
+                >
+                  {(
+                    [
+                      ["client", "Por cliente"],
+                      ["billable", "Facturable"],
+                    ] as [GroupBy, string][]
+                  ).map(([g, label]) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGroupBy(g)}
+                      aria-pressed={groupBy === g}
+                      className={`rounded-md px-2.5 py-1 font-medium transition ${
+                        groupBy === g ? "bg-white shadow-sm" : "text-slate-500 hover:text-slate-800"
+                      }`}
                     >
-                      {byClient.map(({ clientId, client }) => {
-                        const minutes = byClientDay.get(clientId)?.get(day) ?? 0;
-                        if (minutes === 0) return null;
-                        return (
-                          <div
-                            key={clientId}
-                            className="w-full transition hover:opacity-80"
-                            style={{
-                              height: `${(minutes / maxDay) * 100}%`,
-                              minHeight: 3,
-                              backgroundColor: client?.color ?? "#94a3b8",
-                            }}
-                            title={`${client?.name ?? "Cliente eliminado"} · ${formatShortDate(
-                              day
-                            )}: ${formatDuration(minutes)}`}
-                          />
-                        );
-                      })}
-                    </div>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <HoursChart
+                days={days}
+                series={chartSeries}
+                billableByDay={groupBy === "client" ? billableByDay : undefined}
+              />
+              <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5">
+                {chartSeries.map((s) => {
+                  const minutes = [...s.minutesByDay.values()].reduce((a, b) => a + b, 0);
+                  return (
+                    <span key={s.id} className="flex items-center gap-1.5 text-xs text-slate-600">
+                      <span
+                        className="h-2.5 w-2.5 rounded-sm"
+                        style={{ backgroundColor: s.color }}
+                      />
+                      {s.name}
+                      <span className="tabular-nums text-slate-400">{formatDuration(minutes)}</span>
+                    </span>
                   );
                 })}
-              </div>
-              <div className="mt-1 flex justify-between text-[11px] text-slate-400">
-                <span>{formatShortDate(range.from)}</span>
-                <span>{formatShortDate(range.to)}</span>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-                {byClient.map(({ clientId, client }) => (
-                  <span key={clientId} className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: client?.color ?? "#94a3b8" }}
-                    />
-                    {client?.name ?? "Cliente eliminado"}
-                  </span>
-                ))}
               </div>
             </div>
           )}
