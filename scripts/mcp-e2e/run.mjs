@@ -1072,6 +1072,7 @@ async function runTests(mock) {
     const old = await rpc(token, "initialize", { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "x", version: "1" } });
     eq(old.body.result.protocolVersion, "2025-03-26");
     eq(old.body.result.serverInfo.name, "registruti");
+    eq(future.body.result.serverInfo.icons[0].src, `${BASE}/brand/mcp-icon.png`, "serverInfo anuncia el logo");
   });
 }
 

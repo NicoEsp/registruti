@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { resolveAccess, type McpAccess } from "@/lib/mcp/auth";
 import { callTool, toolsFor, userContext } from "@/lib/mcp/tools";
-import { ALL_SCOPES, MCP_ENDPOINT, OAUTH } from "@/lib/mcp/config";
+import { ALL_SCOPES, MCP_BASE_URL, MCP_ENDPOINT, OAUTH } from "@/lib/mcp/config";
 import { json, preflight, CORS_HEADERS } from "@/lib/mcp/http";
 
 // Servidor MCP de Registruti, implementado a mano sobre el transporte
@@ -18,7 +18,17 @@ import { json, preflight, CORS_HEADERS } from "@/lib/mcp/http";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SERVER_INFO = { name: "registruti", title: "Registruti", version: "2.2.0" };
+// `icons` (spec 2025-11-25) es lo que usan Claude y demás clientes para poner
+// el logo al lado de cada llamada a una tool. Va sobre fondo de marca y no
+// transparente: el isotipo azul sobre transparente no se ve en modo oscuro.
+// Las versiones viejas del protocolo ignoran el campo.
+const SERVER_INFO = {
+  name: "registruti",
+  title: "Registruti",
+  version: "2.3.0",
+  websiteUrl: MCP_BASE_URL,
+  icons: [{ src: `${MCP_BASE_URL}/brand/mcp-icon.png`, mimeType: "image/png", sizes: ["256x256"] }],
+};
 // De más nueva a más vieja. Si el cliente pide una que no conocemos (por
 // ejemplo, una futura), respondemos con la más nueva nuestra y él decide.
 const SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
