@@ -43,7 +43,7 @@ export default function PreciosPage() {
             <ul className="mt-6 flex-1 space-y-3 text-sm text-slate-600">
               {[
                 `Hasta ${FREE_CLIENT_LIMIT} clientes activos y ${FREE_INVOICE_LIMIT} invoices`,
-                "Carga del mes completo o tracker semanal",
+                "Carga de la semana en un paso o día a día",
                 "Tarifa y moneda por cliente (9 monedas)",
                 "Reportes de horas y montos + export CSV",
                 "Invoices en PDF con link público",

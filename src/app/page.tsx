@@ -25,7 +25,7 @@ import {
 // Capturas reales de la app (cuenta de prueba con los mismos datos del invoice
 // de ejemplo: Mariana y Estudio Galley, septiembre de 2026).
 import capturaInvoices from "../../public/capturas/invoices.png";
-import capturaCargarDias from "../../public/capturas/cargar-varios-dias.png";
+import capturaCargarSemana from "../../public/capturas/cargar-semana.png";
 import capturaNuevoInvoice from "../../public/capturas/nuevo-invoice.png";
 
 export const metadata: Metadata = {
@@ -67,9 +67,9 @@ const FEATURES = [
       "Clientes, tarifas, tus datos como emisor y cómo cobrás (Wise, PayPal, alias o CBU) quedan guardados. El mes que viene solo cargás las horas.",
   },
   {
-    title: "Cargá el mes entero de una vez",
+    title: "Cargá la semana de una vez",
     description:
-      "¿Ya sabés cuántas horas hiciste? Completá los días del mes en una sola pantalla, o rellená de lunes a viernes con un clic. Si preferís el día a día, también está el tracker semanal.",
+      "¿Ya sabés cuántas horas hiciste, o las que vas a trabajar? Completá los días de la semana en una sola pantalla, o rellená de lunes a viernes con un clic. Si preferís el día a día, también está el tracker.",
   },
   {
     title: "Cada cliente, su tarifa y su moneda",
@@ -351,20 +351,20 @@ export default function LandingPage() {
 
           <div className="mt-16 grid items-start gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5 lg:pt-16">
-              <p className="text-sm font-semibold text-brand-700">30 de septiembre</p>
+              <p className="text-sm font-semibold text-brand-700">Cada viernes de septiembre</p>
               <h3 className="mt-2 text-2xl font-semibold leading-snug">
-                Carga las horas del mes en una sola pantalla
+                Carga la semana en una sola pantalla
               </h3>
               <p className="mt-3 leading-relaxed text-slate-600">
-                Elige el cliente y el mes, y completa los seis días que trabajó para el estudio.
+                Elige el cliente y completa los días que trabajó para el estudio esa semana.
                 Escribe 3, 3.5, 2:30 o 225m, como le salga; los días vacíos no se cargan. Si alguno
                 ya tenía horas, Registruti lo marca antes de duplicarlas.
               </p>
             </div>
             <figure className="lg:col-span-6 lg:col-start-7">
               <Image
-                src={capturaCargarDias}
-                alt="Ventana Cargar varios días: cliente Estudio Galley, mes septiembre de 2026, descripción Rediseño del sitio y horas cargadas el 2, 4, 9 y 11 de septiembre."
+                src={capturaCargarSemana}
+                alt="Ventana Cargar la semana: cliente Estudio Galley, semana del 7 al 13 de septiembre, descripción Diseño visual, 2:30 horas el miércoles 9 y 3:30 el viernes 11, total 6:00 horas, USD 240."
                 sizes="(min-width: 1024px) 420px, 90vw"
                 className={`h-auto w-full max-w-[420px] rounded-paper border border-slate-200 ${PAPER_SHADOW}`}
               />
@@ -536,7 +536,7 @@ export default function LandingPage() {
               <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
                 {[
                   "Hasta 3 clientes activos y 4 invoices",
-                  "Carga del mes completo o tracker semanal",
+                  "Carga de la semana en un paso o día a día",
                   "Tarifa y moneda por cliente (9 monedas)",
                   "Reportes de horas y montos + export CSV",
                   "Invoices en PDF con link público",

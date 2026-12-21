@@ -41,6 +41,19 @@ import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
 const INPUT_CLASS =
   "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
 
+/** Clientes a los que el usuario no quiere que le sugiramos facturar. */
+const DISMISSED_SUGGESTIONS_KEY = "registruti:invoice-suggestion-dismissed";
+
+function readDismissedSuggestions(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DISMISSED_SUGGESTIONS_KEY);
+    const ids: unknown = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
 export default function InvoicesPage() {
   return (
     <AppShell>
@@ -77,6 +90,33 @@ function Invoices() {
   const [unbilled, setUnbilled] = useState<Map<string, { minutes: number; earliest: string }>>(
     new Map()
   );
+  // Un proyecto que no se factura (interno, pro bono) tiene horas "sin
+  // facturar" para siempre: el banner se descarta por cliente y no vuelve.
+  const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    setDismissedSuggestions(readDismissedSuggestions());
+    // Un descarte en otra pestaña también saca la sugerencia de esta.
+    function onStorage(e: StorageEvent) {
+      if (e.key === DISMISSED_SUGGESTIONS_KEY || e.key === null) {
+        // Se suman, no se pisan: un descarte que no se pudo guardar vale igual
+        // para esta visita.
+        setDismissedSuggestions((prev) => new Set([...readDismissedSuggestions(), ...prev]));
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  function dismissSuggestion(clientId: string) {
+    // Se relee lo guardado: otra pestaña pudo descartar otros clientes.
+    const next = new Set([...readDismissedSuggestions(), ...dismissedSuggestions]).add(clientId);
+    setDismissedSuggestions(next);
+    try {
+      localStorage.setItem(DISMISSED_SUGGESTIONS_KEY, JSON.stringify([...next]));
+    } catch {
+      // Sin localStorage (modo privado) vale para esta visita.
+    }
+  }
 
   const loadData = useCallback(async () => {
     const seq = ++loadSeq.current;
@@ -213,11 +253,11 @@ function Invoices() {
     let best: { clientId: string; minutes: number; earliest: string } | null = null;
     for (const [clientId, agg] of unbilled) {
       const client = clientById.get(clientId);
-      if (!client || client.archived) continue;
+      if (!client || client.archived || dismissedSuggestions.has(clientId)) continue;
       if (!best || agg.minutes > best.minutes) best = { clientId, ...agg };
     }
     return best;
-  }, [unbilled, clientById]);
+  }, [unbilled, clientById, dismissedSuggestions]);
 
   async function handleDownloadPdf(inv: Invoice) {
     const client = clientById.get(inv.client_id);
@@ -291,16 +331,39 @@ function Invoices() {
             </strong>
             . ¿Armamos el PDF?
           </p>
-          <button
-            onClick={() => {
-              // El período arranca en la entrada sin facturar más vieja, para
-              // que el modal muestre exactamente las horas que promete el banner.
-              openInvoice({ clientId: topUnbilled.clientId, from: topUnbilled.earliest });
-            }}
-            className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            Armar invoice
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => {
+                // El período arranca en la entrada sin facturar más vieja, para
+                // que el modal muestre exactamente las horas que promete el banner.
+                openInvoice({ clientId: topUnbilled.clientId, from: topUnbilled.earliest });
+              }}
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Armar invoice
+            </button>
+            <button
+              type="button"
+              onClick={() => dismissSuggestion(topUnbilled.clientId)}
+              aria-label={`No sugerir invoices para ${
+                clientById.get(topUnbilled.clientId)?.name ?? "este cliente"
+              }`}
+              title="No sugerir para este cliente"
+              className="rounded-lg p-1.5 text-brand-700 hover:bg-brand-100"
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M5 5l10 10M15 5 5 15" />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
 
