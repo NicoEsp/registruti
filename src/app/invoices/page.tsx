@@ -93,7 +93,17 @@ function Invoices() {
   // Un proyecto que no se factura (interno, pro bono) tiene horas "sin
   // facturar" para siempre: el banner se descarta por cliente y no vuelve.
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
-  useEffect(() => setDismissedSuggestions(readDismissedSuggestions()), []);
+  useEffect(() => {
+    setDismissedSuggestions(readDismissedSuggestions());
+    // Un descarte en otra pestaña también saca la sugerencia de esta.
+    function onStorage(e: StorageEvent) {
+      if (e.key === DISMISSED_SUGGESTIONS_KEY || e.key === null) {
+        setDismissedSuggestions(readDismissedSuggestions());
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   function dismissSuggestion(clientId: string) {
     // Se relee lo guardado: otra pestaña pudo descartar otros clientes.
