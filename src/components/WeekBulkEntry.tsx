@@ -309,7 +309,7 @@ export default function WeekBulkEntry({
                   type="button"
                   onClick={() => shiftWeek(-1)}
                   aria-label="Semana anterior"
-                  className="rounded-l-lg px-2.5 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                  className="rounded-l-lg px-2.5 py-2 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                 >
                   ‹
                 </button>
@@ -323,7 +323,7 @@ export default function WeekBulkEntry({
                   type="button"
                   onClick={() => shiftWeek(1)}
                   aria-label="Semana siguiente"
-                  className="rounded-r-lg px-2.5 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                  className="rounded-r-lg px-2.5 py-2 text-sm text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                 >
                   ›
                 </button>
