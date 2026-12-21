@@ -274,9 +274,16 @@ function PlanSection() {
     }
     setCheckoutBusy(true);
     let cancelled = false;
-    supabase.auth.getUser().then(({ data }) => {
+    supabase.auth.getUser().then(({ data, error }) => {
       if (cancelled) return;
-      const href = buildCheckoutUrl(data.user?.id ?? null, data.user?.email ?? null);
+      // getUser no rechaza la promesa ante un error de auth: llega como
+      // { error }. Sin usuario no hay a quién vincular el pago.
+      if (error || !data.user) {
+        setCheckoutBusy(false);
+        setShowUpgrade(true);
+        return;
+      }
+      const href = buildCheckoutUrl(data.user.id, data.user.email ?? null);
       capture("checkout_clicked", { reason: "general", location: "settings_upgrade" });
       // Sacamos upgrade=1 antes de salir: Atrás desde Lemon Squeezy no tiene
       // que disparar el pago de nuevo.
@@ -291,6 +298,16 @@ function PlanSection() {
       cancelled = true;
     };
   }, [upgrade, confirmedFree]);
+
+  // Volver con Atrás puede restaurar la página desde bfcache con el aviso de
+  // "te estamos llevando" todavía puesto. El botón de compra tiene que volver.
+  useEffect(() => {
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) setCheckoutBusy(false);
+    }
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   return (
     <section className="mt-8">

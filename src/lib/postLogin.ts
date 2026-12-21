@@ -27,11 +27,16 @@ export function isSafeNextPath(path: unknown): path is string {
  */
 export function isLifetimeCheckoutNext(path: unknown): boolean {
   if (!isSafeNextPath(path)) return false;
-  const qIndex = path.indexOf("?");
-  const pathname = qIndex === -1 ? path : path.slice(0, qIndex);
-  if (pathname !== "/settings") return false;
-  const query = qIndex === -1 ? "" : path.slice(qIndex + 1);
-  return new URLSearchParams(query).get("upgrade") === "1";
+  // URL separa query y fragmento: `/settings?upgrade=1#plan` sigue siendo
+  // upgrade=1. Cortar en `?` metía el hash dentro del valor.
+  let url: URL;
+  try {
+    url = new URL(path, "https://registruti.app");
+  } catch {
+    return false;
+  }
+  if (url.origin !== "https://registruti.app" || url.pathname !== "/settings") return false;
+  return url.searchParams.get("upgrade") === "1";
 }
 
 /** `/login` o `/login?next=…` si el destino es un path seguro del sitio. */
