@@ -295,15 +295,10 @@ export default function LandingPage() {
                   Ver un invoice de ejemplo
                 </Link>
               </div>
-              <p className="mt-6 text-sm leading-relaxed text-slate-500">
-                Entrás con tu cuenta de Google, sin tarjeta, y funciona en el navegador. El invoice es el
-                documento comercial con tus horas; la factura electrónica de ARCA, DGI, SII o SAT la
-                seguís emitiendo vos.
-              </p>
             </div>
           </div>
 
-          <figure className="mt-14 lg:ml-24 xl:-mr-16">
+          <figure className="mt-14">
             {/* En mobile la captura de escritorio achicada no se lee: va a
                 900px, arranca en el título de la pantalla (el menú lateral
                 queda afuera) y se desliza de costado. */}
@@ -312,7 +307,7 @@ export default function LandingPage() {
                 src={capturaInvoices}
                 alt="Pantalla de Invoices de Registruti: el invoice INV-0007 de Estudio Galley por 18:45 horas y USD 750 figura como enviado, los anteriores como pagados, y un aviso ofrece armar el invoice de las horas de Northwind Labs que faltan facturar."
                 priority
-                sizes="(min-width: 1280px) 1088px, (min-width: 640px) 100vw, 900px"
+                sizes="(min-width: 1152px) 1120px, (min-width: 640px) 100vw, 900px"
                 className={`-ml-[220px] h-auto w-[900px] max-w-none rounded-paper border border-slate-200 sm:ml-0 sm:w-full sm:max-w-full ${PAPER_SHADOW}`}
               />
             </div>
@@ -349,8 +344,8 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-16 grid items-start gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-5 lg:pt-16">
+          <div className="mt-16 grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
               <p className="text-sm font-semibold text-brand-700">Cada viernes de septiembre</p>
               <h3 className="mt-2 text-2xl font-semibold leading-snug">
                 Carga la semana en una sola pantalla
@@ -362,12 +357,23 @@ export default function LandingPage() {
               </p>
             </div>
             <figure className="lg:col-span-6 lg:col-start-7">
-              <Image
-                src={capturaCargarSemana}
-                alt="Ventana Cargar la semana: cliente Estudio Galley, semana del 7 al 13 de septiembre, descripción Diseño visual, 2:30 horas el miércoles 9 y 3:30 el viernes 11, total 6:00 horas, USD 240."
-                sizes="(min-width: 1024px) 420px, 90vw"
-                className={`h-auto w-full max-w-[420px] rounded-paper border border-slate-200 ${PAPER_SHADOW}`}
-              />
+              {/* Recortada a la misma altura que la captura de Nuevo invoice
+                  (448 x 544), con fade abajo. Va un poco más angosta para que
+                  entren los dos días cargados antes del fade. */}
+              <div
+                className={`relative aspect-[400/544] w-full max-w-[400px] overflow-hidden rounded-paper border border-slate-200 ${PAPER_SHADOW}`}
+              >
+                <Image
+                  src={capturaCargarSemana}
+                  alt="Ventana Cargar la semana: cliente Estudio Galley, semana del 7 al 13 de septiembre, descripción Diseño visual, 2:30 horas el miércoles 9 y 3:30 el viernes 11."
+                  sizes="(min-width: 448px) 400px, 90vw"
+                  className="h-auto w-full"
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent"
+                  aria-hidden
+                />
+              </div>
             </figure>
           </div>
 
@@ -387,13 +393,13 @@ export default function LandingPage() {
               <Image
                 src={capturaNuevoInvoice}
                 alt="Ventana Nuevo invoice: Estudio Galley, del 1 al 30 de septiembre de 2026, vencimiento 15 de octubre, 6 entradas a facturar, 18:45 horas a USD 40 la hora, total USD 750."
-                sizes="(min-width: 1024px) 480px, 90vw"
-                className={`ml-auto h-auto w-full max-w-[480px] rounded-paper border border-slate-200 ${PAPER_SHADOW}`}
+                sizes="(min-width: 512px) 448px, 90vw"
+                className={`h-auto w-full max-w-[448px] lg:ml-auto rounded-paper border border-slate-200 ${PAPER_SHADOW}`}
               />
             </figure>
           </div>
 
-          <div className="mt-20 grid gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="mt-20 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             <div className="lg:col-span-4">
               <p className="text-sm font-semibold text-brand-700">El mismo día</p>
               <h3 className="mt-2 text-2xl font-semibold leading-snug">
@@ -408,7 +414,9 @@ export default function LandingPage() {
                 .
               </p>
             </div>
-            <div className="lg:col-span-8">
+            {/* En desktop, misma altura que las dos capturas de arriba, con fade:
+                el documento entero está en /invoice-de-ejemplo. */}
+            <div className="relative lg:col-span-8 lg:h-[544px] lg:overflow-hidden lg:rounded-paper lg:border-b lg:border-slate-200">
               <InvoiceDocument
                 invoice={SAMPLE_INVOICE}
                 clientName={SAMPLE_CLIENT.name}
@@ -416,6 +424,10 @@ export default function LandingPage() {
                 clientEmail={SAMPLE_CLIENT.email}
                 entries={SAMPLE_ENTRIES}
                 issuer={SAMPLE_ISSUER}
+              />
+              <div
+                className="pointer-events-none absolute inset-x-px bottom-0 hidden h-28 bg-gradient-to-t from-white to-transparent lg:block"
+                aria-hidden
               />
             </div>
           </div>
@@ -694,7 +706,8 @@ export default function LandingPage() {
             </h2>
             <p className="mt-3 leading-relaxed text-slate-600">
               El cliente se crea en el mismo paso y queda guardado, con su tarifa y su moneda, para
-              el mes que viene.
+              el mes que viene. Entrás con tu cuenta de Google, sin tarjeta, y funciona en el
+              navegador.
             </p>
           </div>
           <Link href="/login" className={`shrink-0 ${PRIMARY_CTA}`}>
