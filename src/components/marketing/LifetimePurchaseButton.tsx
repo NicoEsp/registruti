@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { capture } from "@/lib/analytics";
 import { usePriceCurrency } from "@/components/LifetimePrice";
 import { lifetimeAmount } from "@/lib/plan";
-import { loginHref, setPostLoginNext } from "@/lib/postLogin";
+import { LIFETIME_CHECKOUT_PATH, loginHref, setPostLoginNext } from "@/lib/postLogin";
 import { supabase } from "@/lib/supabase";
-
-const UPGRADE_PATH = "/settings?upgrade=1";
 
 /**
  * CTA de Lifetime en /precios. Con sesión, abre el pago en Ajustes. Sin
@@ -39,8 +37,8 @@ export default function LifetimePurchaseButton() {
   }, []);
 
   function goToLogin() {
-    setPostLoginNext(UPGRADE_PATH);
-    router.push(loginHref(UPGRADE_PATH));
+    setPostLoginNext(LIFETIME_CHECKOUT_PATH);
+    router.push(loginHref(LIFETIME_CHECKOUT_PATH));
   }
 
   async function handleClick() {
@@ -59,7 +57,7 @@ export default function LifetimePurchaseButton() {
     }
     capture("lifetime_cta_clicked", { logged_in: loggedIn });
     if (loggedIn) {
-      router.push(UPGRADE_PATH);
+      router.push(LIFETIME_CHECKOUT_PATH);
       return;
     }
     goToLogin();

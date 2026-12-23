@@ -39,6 +39,24 @@ export function isLifetimeCheckoutNext(path: unknown): boolean {
   return url.searchParams.get("upgrade") === "1";
 }
 
+/** Destino que abre solo el checkout del Lifetime. */
+export const LIFETIME_CHECKOUT_PATH = "/settings?upgrade=1";
+
+/**
+ * Adónde vuelve el magic link. Si la persona viene a pagar el Lifetime, el
+ * destino va en la URL: el mail se puede abrir en otro navegador (lo pidió desde
+ * Instagram y lo abre en Safari), donde el localStorage de acá no existe.
+ *
+ * Solo el checkout, con path fijo: ningún otro `next` viaja por mail. Supabase
+ * acepta el query porque el origen es el del Site URL; si no lo aceptara, el
+ * link vuelve a la landing y vale lo guardado con `setPostLoginNext`.
+ */
+export function magicLinkRedirectTo(origin: string, search: string): string {
+  const callback = `${origin}/auth/callback`;
+  if (!isLifetimeCheckoutNext(new URLSearchParams(search).get("next"))) return callback;
+  return `${callback}?next=${encodeURIComponent(LIFETIME_CHECKOUT_PATH)}`;
+}
+
 /** `/login` o `/login?next=…` si el destino es un path seguro del sitio. */
 export function loginHref(next: string | null | undefined): string {
   if (!isSafeNextPath(next)) return "/login";
