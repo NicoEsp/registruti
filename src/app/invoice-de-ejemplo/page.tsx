@@ -48,6 +48,15 @@ export default function SampleInvoicePage() {
           >
             Empezá gratis hoy
           </Link>
+          <p className="mt-4 text-sm text-slate-500">
+            ¿Facturás seguido?{" "}
+            <Link
+              href="/precios"
+              className="font-medium text-brand-600 underline-offset-2 hover:underline"
+            >
+              Mirá el acceso Lifetime, con pago único
+            </Link>
+          </p>
         </div>
       </main>
       <SiteFooter />

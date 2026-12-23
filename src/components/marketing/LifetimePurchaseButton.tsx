@@ -77,8 +77,8 @@ export default function LifetimePurchaseButton() {
       </button>
       <p className="mt-2 text-center text-xs text-slate-500">
         {loggedIn
-          ? "Pasás directo al pago en Lemon Squeezy. Pago único, sin suscripción."
-          : "Entrás en segundos y pasás directo al pago en Lemon Squeezy. Pago único, sin suscripción."}
+          ? "Pasás directo al pago en Lemon Squeezy."
+          : "Entrás en segundos y pasás directo al pago en Lemon Squeezy."}
       </p>
     </div>
   );
