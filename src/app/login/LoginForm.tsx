@@ -234,8 +234,7 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
                 {lifetimePrice}, pago único.
               </p>
               <p className="mt-2 mb-5 text-sm text-slate-500">
-                Entrá con Google o tu mail para vincular el acceso a tu cuenta.
-                Enseguida pasás directo al pago en Lemon Squeezy.
+                Entrá y seguís al pago.
               </p>
             </>
           ) : (
@@ -266,9 +265,8 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
           )}
 
           {inAppBrowser && (
-            <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Desde Instagram o Facebook te conviene entrar por mail: Google suele bloquear el
-              ingreso en este navegador.
+            <p className="mb-4 text-xs text-slate-600">
+              Desde acá, entrá con tu mail: Google suele fallar.
             </p>
           )}
 
