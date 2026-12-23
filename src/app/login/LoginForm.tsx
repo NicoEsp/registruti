@@ -10,6 +10,7 @@ import {
   setPostLoginNext,
 } from "@/lib/postLogin";
 import { capture } from "@/lib/analytics";
+import { useMetaInAppBrowser } from "@/lib/inAppBrowser";
 import { LIFETIME_PRICE_ARS } from "@/lib/plan";
 import Logo from "@/components/Logo";
 import Wordmark from "@/components/Wordmark";
@@ -50,6 +51,7 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
   // El copy sigue el `next` de la URL, no un destino viejo en localStorage:
   // /login sin query tiene que seguir siendo el alta normal.
   const buyingLifetime = initialBuyingLifetime;
+  const inAppBrowser = useMetaInAppBrowser();
 
   useEffect(() => {
     // El query tiene que quedar guardado antes del redirect: la callback de
@@ -112,6 +114,105 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
 
   const lifetimePrice = `ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}`;
 
+  const googleBlock = (
+    <button
+      key="google"
+      type="button"
+      onClick={handleGoogle}
+      disabled={googleBusy || emailBusy}
+      className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+        <path
+          fill="#4285F4"
+          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.15-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.85 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.67-2.84Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.67 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
+        />
+      </svg>
+      {googleBusy ? "Redirigiendo…" : "Continuar con Google"}
+    </button>
+  );
+
+  const dividerBlock = (
+    <div key="divider" className="my-4 flex items-center gap-3 text-xs text-slate-400">
+      <span className="h-px flex-1 bg-slate-200" />
+      o
+      <span className="h-px flex-1 bg-slate-200" />
+    </div>
+  );
+
+  const mailBlock = sentTo ? (
+    <div key="mail">
+      <p className="text-base font-medium text-slate-900">Revisá tu mail</p>
+      <p className="mt-1 text-sm text-slate-600">
+        Te mandamos un link a <span className="font-medium text-slate-800">{sentTo}</span>.
+        {buyingLifetime
+          ? " Abrilo en este mismo navegador para seguir al pago en Lemon Squeezy."
+          : " Abrilo en este mismo navegador para seguir donde estabas."}
+      </p>
+      <p className="mt-2 text-xs text-slate-400">Si no llega, revisá el spam.</p>
+      <button
+        type="button"
+        onClick={() => sendMagicLink(true)}
+        disabled={emailBusy || cooldown > 0}
+        className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+      >
+        {emailBusy ? "Enviando…" : cooldown > 0 ? `Reenviar en ${cooldown} s` : "Reenviar"}
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSentTo(null);
+          setError(null);
+        }}
+        className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-700 hover:underline"
+      >
+        Usar otro mail
+      </button>
+    </div>
+  ) : (
+    <form
+      key="mail"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void sendMagicLink(false);
+      }}
+    >
+      <label htmlFor="login-email" className="text-sm font-medium text-slate-700">
+        Mail
+      </label>
+      <input
+        id="login-email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+        placeholder="tu@email.com"
+        className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+      />
+      <button
+        type="submit"
+        disabled={emailBusy || googleBusy}
+        className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+      >
+        {emailBusy ? "Enviando…" : "Mandame el link"}
+      </button>
+    </form>
+  );
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
       <div className="w-full max-w-sm">
@@ -163,98 +264,15 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={handleGoogle}
-            disabled={googleBusy || emailBusy}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
-              <path
-                fill="#4285F4"
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.15-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.85 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.67-2.84Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.67 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
-              />
-            </svg>
-            {googleBusy ? "Redirigiendo…" : "Continuar con Google"}
-          </button>
-
-          <div className="my-4 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" />
-            o
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
-
-          {sentTo ? (
-            <div>
-              <p className="text-base font-medium text-slate-900">Revisá tu mail</p>
-              <p className="mt-1 text-sm text-slate-600">
-                Te mandamos un link a <span className="font-medium text-slate-800">{sentTo}</span>.
-                {buyingLifetime
-                  ? " Abrilo en este mismo navegador para seguir al pago en Lemon Squeezy."
-                  : " Abrilo en este mismo navegador para seguir donde estabas."}
-              </p>
-              <p className="mt-2 text-xs text-slate-400">Si no llega, revisá el spam.</p>
-              <button
-                type="button"
-                onClick={() => sendMagicLink(true)}
-                disabled={emailBusy || cooldown > 0}
-                className="mt-4 flex min-h-11 w-full items-center justify-center rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-              >
-                {emailBusy ? "Enviando…" : cooldown > 0 ? `Reenviar en ${cooldown} s` : "Reenviar"}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSentTo(null);
-                  setError(null);
-                }}
-                className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-700 hover:underline"
-              >
-                Usar otro mail
-              </button>
-            </div>
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void sendMagicLink(false);
-              }}
-            >
-              <label htmlFor="login-email" className="text-sm font-medium text-slate-700">
-                Mail
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="tu@email.com"
-                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-              />
-              <button
-                type="submit"
-                disabled={emailBusy || googleBusy}
-                className="mt-3 flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
-              >
-                {emailBusy ? "Enviando…" : "Mandame el link"}
-              </button>
-            </form>
+          {inAppBrowser && (
+            <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              Desde Instagram o Facebook te conviene entrar por mail: Google suele bloquear el
+              ingreso en este navegador.
+            </p>
           )}
+
+          {/* Con key, React mueve los bloques sin remontar el input del mail. */}
+          {inAppBrowser ? [mailBlock, dividerBlock, googleBlock] : [googleBlock, dividerBlock, mailBlock]}
 
           {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
