@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import {
   isSafeNextPath,
   loginPageViewProps,
+  magicLinkRedirectTo,
   peekPostLoginNext,
   setPostLoginNext,
 } from "@/lib/postLogin";
@@ -55,8 +56,8 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
 
   useEffect(() => {
     // El query tiene que quedar guardado antes del redirect: la callback de
-    // Supabase no puede llevarlo en la URL (allowlist exacta). Vale igual para
-    // Google y para el magic link, si se abre en este navegador.
+    // Google no lo lleva en la URL. El magic link sí, pero solo para el pago del
+    // Lifetime (`magicLinkRedirectTo`); el resto sigue si se abre en este navegador.
     rememberNext();
     const stored = peekPostLoginNext() ?? "";
     setConnectingApp(stored.startsWith("/oauth/"));
@@ -97,7 +98,7 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
     const { error: err } = await supabase.auth.signInWithOtp({
       email: address,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: magicLinkRedirectTo(window.location.origin, window.location.search),
         shouldCreateUser: true,
       },
     });
@@ -158,7 +159,7 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
       <p className="mt-1 text-sm text-slate-600">
         Te mandamos un link a <span className="font-medium text-slate-800">{sentTo}</span>.
         {buyingLifetime
-          ? " Abrilo en este mismo navegador para seguir al pago en Lemon Squeezy."
+          ? " Abrilo y seguís directo al pago en Lemon Squeezy."
           : " Abrilo en este mismo navegador para seguir donde estabas."}
       </p>
       <p className="mt-2 text-xs text-slate-400">Si no llega, revisá el spam.</p>
@@ -233,8 +234,7 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
                 {lifetimePrice}, pago único.
               </p>
               <p className="mt-2 mb-5 text-sm text-slate-500">
-                Entrá con Google o tu mail para vincular el acceso a tu cuenta.
-                Enseguida pasás directo al pago en Lemon Squeezy.
+                Entrá y seguís al pago.
               </p>
             </>
           ) : (
@@ -265,9 +265,8 @@ export default function LoginForm({ initialBuyingLifetime }: { initialBuyingLife
           )}
 
           {inAppBrowser && (
-            <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              Desde Instagram o Facebook te conviene entrar por mail: Google suele bloquear el
-              ingreso en este navegador.
+            <p className="mb-4 text-xs text-slate-600">
+              Desde acá, entrá con tu mail: Google suele fallar.
             </p>
           )}
 
