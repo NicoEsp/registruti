@@ -410,6 +410,32 @@ async function runTests(mock) {
     eq(acmeEntries.entries.filter((e) => e.invoiced).length, 1);
   });
 
+  await test("report_summary conserva la tarifa y la moneda del invoice en lo ya facturado", async () => {
+    const report = async () => JSON.parse(toolText(await client.callTool({ name: "report_summary", arguments: { client: "Acme" } })));
+    const row = mock.db().clients.find((c) => c.name === "Acme");
+    const original = { hourly_rate: row.hourly_rate, currency: row.currency };
+    try {
+      // 60 min facturados a USD 50 y 210 sin facturar, que van con la tarifa nueva.
+      row.hourly_rate = 80;
+      const raised = await report();
+      eq(raised.by_client[0].uninvoiced_amount, 280);
+      eq(raised.by_client[0].billable_amount, 330);
+      assert(!("billable_amount_by_currency" in raised.by_client[0]), "desglose con una sola moneda");
+      eq(raised.totals.billable_amount_by_currency.USD, 330);
+
+      Object.assign(row, { hourly_rate: 1000, currency: "ARS" });
+      const moved = await report();
+      eq(moved.by_client[0].currency, "ARS");
+      eq(moved.by_client[0].billable_amount, 3500);
+      eq(moved.by_client[0].billable_amount_by_currency.USD, 50);
+      eq(moved.totals.billable_amount_by_currency.USD, 50);
+      eq(moved.totals.billable_amount_by_currency.ARS, 3500);
+      eq(moved.totals.uninvoiced_amount_by_currency.ARS, 3500);
+    } finally {
+      Object.assign(row, original);
+    }
+  });
+
   await test("list_time_entries y list_invoices paginan con limit y offset", async () => {
     const call = async (name, args) => JSON.parse(toolText(await client.callTool({ name, arguments: args })));
     const all = await call("list_time_entries", { client: "Acme" });
@@ -462,7 +488,8 @@ async function runTests(mock) {
         entry_date: new Date(Date.UTC(2025, 0, 1 + (i % 365))).toISOString().slice(0, 10),
         duration_minutes: 15 * (1 + (i % 4)),
         billable: i % 5 !== 0,
-        invoice_id: i % 7 === 0 ? invoiceId : null,
+        // El invoice sembrado es de Acme: una entrada de Globex no puede estar ahí.
+        invoice_id: i % 7 === 0 && i % 3 !== 0 ? invoiceId : null,
         description: `bulk ${i}`,
       });
     }
