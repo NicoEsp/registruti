@@ -324,7 +324,7 @@ function Reports() {
         </select>
         <button
           onClick={exportCsv}
-          disabled={loading || entries.length === 0}
+          disabled={loading || !!error || entries.length === 0}
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-40 sm:w-auto"
           title="Descargar las entradas del período como CSV"
         >
@@ -338,7 +338,8 @@ function Reports() {
 
       {loading ? (
         <p className="text-sm text-slate-400">Cargando…</p>
-      ) : (
+      ) : error ? null : (
+        // Con error, `entries` puede ser del período anterior: no se muestra.
         <>
           <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard
