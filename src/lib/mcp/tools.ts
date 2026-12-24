@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { addMoney, summarizeByClient, type InvoiceRate, type Money } from "@/lib/billing";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { captureServer } from "@/lib/analyticsServer";
 import { clampDuration, formatDuration, parseDuration } from "@/lib/format";
@@ -147,7 +148,7 @@ export const TOOLS = [
     name: "report_summary",
     title: "Resumen de horas y montos",
     description:
-      "Resumen de horas y montos facturables por cliente en un rango de fechas (como la pantalla de Reportes). Por defecto el mes actual. Separa además lo facturable que todavía no entró en ninguna factura (uninvoiced). Sirve para responder 'cómo voy', 'cuántas horas llevo', 'cuánto tengo para facturar', etc.",
+      "Resumen de horas y montos facturables por cliente en un rango de fechas (como la pantalla de Reportes). Por defecto el mes actual. Separa además lo facturable que todavía no entró en ninguna factura (uninvoiced). Lo ya facturado se calcula con la tarifa y la moneda de su factura; el resto, con las actuales del cliente. Sirve para responder 'cómo voy', 'cuántas horas llevo', 'cuánto tengo para facturar', etc.",
     inputSchema: {
       type: "object",
       properties: {
@@ -373,10 +374,6 @@ function resolveClient(clients: Client[], ref: string): Client {
   }
   const names = clients.map((c) => c.name).join(", ") || "(no tenés clientes cargados)";
   throw new Error(`No encontré el cliente "${ref}". Clientes disponibles: ${names}.`);
-}
-
-function amount(minutes: number, rate: number): number {
-  return Math.round((minutes / 60) * rate * 100) / 100;
 }
 
 /** Texto con el que se confirma una entrada (la cargada o la editada). */
@@ -707,36 +704,46 @@ async function reportSummary(userId: string, args: Record<string, unknown>): Pro
   });
   if (error) throw new Error(`No pude leer las entradas: ${error.message}`);
 
-  // "Sin facturar" = facturable y todavía fuera de cualquier invoice: es lo
-  // que se puede facturar hoy, que es la pregunta previa a crear una factura.
-  const agg = new Map<string, { minutes: number; billableMinutes: number; uninvoicedMinutes: number }>();
-  for (const e of entries) {
-    const a = agg.get(e.client_id) ?? { minutes: 0, billableMinutes: 0, uninvoicedMinutes: 0 };
-    a.minutes += e.duration_minutes;
-    if (e.billable) {
-      a.billableMinutes += e.duration_minutes;
-      if (e.invoice_id == null) a.uninvoicedMinutes += e.duration_minutes;
-    }
-    agg.set(e.client_id, a);
+  // Las horas ya facturadas valen lo que dice su invoice, no la tarifa de hoy.
+  let invoiceRates = new Map<string, InvoiceRate>();
+  if (entries.some((e) => e.invoice_id != null)) {
+    const { data: invoices, error: invoicesError } = await fetchAllRows<InvoiceRate>((first, last) => {
+      let query = admin
+        .from("invoices")
+        .select("id, hourly_rate, currency", { count: "exact" })
+        .eq("user_id", userId);
+      if (clientId) query = query.eq("client_id", clientId);
+      return query.order("id").range(first, last);
+    });
+    if (invoicesError) throw new Error(`No pude leer las facturas: ${invoicesError.message}`);
+    invoiceRates = new Map(invoices.map((i) => [i.id, i]));
   }
 
-  const perClient = [...agg.entries()]
-    .map(([clientId, a]) => {
-      const client = clientById.get(clientId);
-      return {
-        client: client?.name ?? "Cliente eliminado",
-        currency: client?.currency ?? null,
-        hours: formatDuration(a.minutes),
-        minutes: a.minutes,
-        billable_hours: formatDuration(a.billableMinutes),
-        billable_minutes: a.billableMinutes,
-        billable_amount: client ? amount(a.billableMinutes, client.hourly_rate) : null,
-        uninvoiced_hours: formatDuration(a.uninvoicedMinutes),
-        uninvoiced_minutes: a.uninvoicedMinutes,
-        uninvoiced_amount: client ? amount(a.uninvoicedMinutes, client.hourly_rate) : null,
-      };
-    })
-    .sort((x, y) => y.minutes - x.minutes);
+  // "Sin facturar" = facturable y todavía fuera de cualquier invoice: es lo
+  // que se puede facturar hoy, que es la pregunta previa a crear una factura.
+  const billing = [...summarizeByClient(entries, clientById, invoiceRates).entries()].sort(
+    ([, x], [, y]) => y.minutes - x.minutes
+  );
+
+  const perClient = billing.map(([clientId, b]) => {
+    const client = clientById.get(clientId);
+    // Si el cliente cambió de moneda, lo facturado antes quedó en la anterior:
+    // billable_amount va en la actual y el desglose completo, aparte.
+    const mixed = !!client && Object.keys(b.billable).some((c) => c !== client.currency);
+    return {
+      client: client?.name ?? "Cliente eliminado",
+      currency: client?.currency ?? null,
+      hours: formatDuration(b.minutes),
+      minutes: b.minutes,
+      billable_hours: formatDuration(b.billableMinutes),
+      billable_minutes: b.billableMinutes,
+      billable_amount: client ? (b.billable[client.currency] ?? 0) : null,
+      ...(mixed ? { billable_amount_by_currency: b.billable } : {}),
+      uninvoiced_hours: formatDuration(b.uninvoicedMinutes),
+      uninvoiced_minutes: b.uninvoicedMinutes,
+      uninvoiced_amount: client ? (b.uninvoiced[client.currency] ?? 0) : null,
+    };
+  });
 
   const totalMinutes = entries.reduce((s, e) => s + e.duration_minutes, 0);
   const totalBillableMinutes = entries.reduce((s, e) => s + (e.billable ? e.duration_minutes : 0), 0);
@@ -745,16 +752,19 @@ async function reportSummary(userId: string, args: Record<string, unknown>): Pro
     0
   );
 
-  const sumByCurrency = (pick: (row: (typeof perClient)[number]) => number | null) => {
-    const out: Record<string, number> = {};
-    for (const row of perClient) {
-      const value = pick(row);
-      if (row.currency && value != null) {
-        out[row.currency] = Math.round(((out[row.currency] ?? 0) + value) * 100) / 100;
-      }
+  const billableTotal: Money = {};
+  const uninvoicedTotal: Money = {};
+  for (const [clientId, b] of billing) {
+    // La moneda del cliente aparece siempre, aunque no tenga nada facturable.
+    const currency = clientById.get(clientId)?.currency;
+    for (const [total, money] of [
+      [billableTotal, b.billable],
+      [uninvoicedTotal, b.uninvoiced],
+    ]) {
+      if (currency) addMoney(total, currency, 0);
+      for (const [code, value] of Object.entries(money)) addMoney(total, code, value);
     }
-    return out;
-  };
+  }
 
   return JSON.stringify(
     {
@@ -765,10 +775,10 @@ async function reportSummary(userId: string, args: Record<string, unknown>): Pro
         minutes: totalMinutes,
         billable_hours: formatDuration(totalBillableMinutes),
         billable_minutes: totalBillableMinutes,
-        billable_amount_by_currency: sumByCurrency((r) => r.billable_amount),
+        billable_amount_by_currency: billableTotal,
         uninvoiced_hours: formatDuration(totalUninvoicedMinutes),
         uninvoiced_minutes: totalUninvoicedMinutes,
-        uninvoiced_amount_by_currency: sumByCurrency((r) => r.uninvoiced_amount),
+        uninvoiced_amount_by_currency: uninvoicedTotal,
       },
     });
 }

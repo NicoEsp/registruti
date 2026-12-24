@@ -1,8 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import HoursChart, { type HoursSeries } from "@/components/HoursChart";
+import {
+  addMoney,
+  amountFor,
+  rateFor,
+  summarizeByClient,
+  type ClientBilling,
+  type InvoiceRate,
+  type Money,
+} from "@/lib/billing";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import type { Client, TimeEntry } from "@/lib/types";
@@ -58,6 +68,7 @@ function Reports() {
   const [groupBy, setGroupBy] = useState<GroupBy>("client");
   const [clients, setClients] = useState<Client[]>([]);
   const [entries, setEntries] = useState<TimeEntry[]>([]);
+  const [invoiceRates, setInvoiceRates] = useState<Map<string, InvoiceRate>>(new Map());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +85,7 @@ function Reports() {
     (async () => {
       // El rango personalizado no tiene tope y PostgREST corta cada respuesta en
       // "Max rows": se pagina para que totales y CSV incluyan todas las entradas.
-      const [clientsRes, entriesRes] = await Promise.all([
+      const [clientsRes, entriesRes, invoicesRes] = await Promise.all([
         supabase.from("clients").select("*").order("name"),
         fetchAllRows<TimeEntry>((first, last) => {
           let query = supabase
@@ -85,11 +96,21 @@ function Reports() {
           if (clientFilter !== "all") query = query.eq("client_id", clientFilter);
           return query.order("id").range(first, last);
         }),
+        // Las horas facturadas valen lo que dice su invoice, no la tarifa de hoy.
+        fetchAllRows<InvoiceRate>((first, last) =>
+          supabase
+            .from("invoices")
+            .select("id, hourly_rate, currency", { count: "exact" })
+            .order("id")
+            .range(first, last)
+        ),
       ]);
       if (cancelled) return;
-      if (clientsRes.error || entriesRes.error) {
-        setError(clientsRes.error?.message ?? entriesRes.error?.message ?? null);
+      const failed = clientsRes.error ?? entriesRes.error ?? invoicesRes.error;
+      if (failed || !clientsRes.data || !entriesRes.data || !invoicesRes.data) {
+        setError(failed?.message ?? null);
       } else {
+        setInvoiceRates(new Map(invoicesRes.data.map((i) => [i.id, i])));
         setClients(clientsRes.data);
         setEntries(entriesRes.data);
         setError(null);
@@ -103,18 +124,28 @@ function Reports() {
 
   const clientById = useMemo(() => new Map(clients.map((c) => [c.id, c])), [clients]);
 
-  const byClient = useMemo(() => {
-    const map = new Map<string, { minutes: number; billableMinutes: number }>();
-    for (const e of entries) {
-      const agg = map.get(e.client_id) ?? { minutes: 0, billableMinutes: 0 };
-      agg.minutes += e.duration_minutes;
-      if (e.billable) agg.billableMinutes += e.duration_minutes;
-      map.set(e.client_id, agg);
+  const byClient = useMemo(
+    () =>
+      [...summarizeByClient(entries, clientById, invoiceRates).entries()]
+        .map(([clientId, billing]) => ({ clientId, client: clientById.get(clientId), ...billing }))
+        .sort((a, b) => b.minutes - a.minutes),
+    [entries, clientById, invoiceRates]
+  );
+
+  const totals = useMemo(() => {
+    const sum = { billableMinutes: 0, uninvoicedMinutes: 0, billable: {} as Money, uninvoiced: {} as Money };
+    for (const c of byClient) {
+      sum.billableMinutes += c.billableMinutes;
+      sum.uninvoicedMinutes += c.uninvoicedMinutes;
+      for (const [currency, amount] of Object.entries(c.billable)) addMoney(sum.billable, currency, amount);
+      for (const [currency, amount] of Object.entries(c.uninvoiced)) addMoney(sum.uninvoiced, currency, amount);
     }
-    return [...map.entries()]
-      .map(([clientId, agg]) => ({ clientId, client: clientById.get(clientId), ...agg }))
-      .sort((a, b) => b.minutes - a.minutes);
-  }, [entries, clientById]);
+    return sum;
+  }, [byClient]);
+
+  // Un cliente creado al vuelo arranca con tarifa 0: sus horas no suman plata y
+  // sin aviso el total parece mal calculado.
+  const withoutRate = byClient.filter(isMissingRate);
 
   // clientId -> day -> minutes
   const byClientDay = useMemo(() => {
@@ -210,7 +241,8 @@ function Reports() {
     );
     for (const e of sorted) {
       const client = clientById.get(e.client_id);
-      const amount = e.billable && client ? (e.duration_minutes / 60) * client.hourly_rate : 0;
+      const rate = rateFor(e, client, invoiceRates);
+      const amount = e.billable && rate ? amountFor(e.duration_minutes, rate.hourly_rate) : 0;
       rows.push([
         e.entry_date,
         client?.name ?? "Cliente eliminado",
@@ -218,9 +250,9 @@ function Reports() {
         formatDuration(e.duration_minutes),
         decimal(e.duration_minutes / 60),
         e.billable ? "Sí" : "No",
-        client ? decimal(client.hourly_rate) : "",
-        client?.currency ?? "",
-        decimal(Math.round(amount * 100) / 100),
+        rate ? decimal(rate.hourly_rate) : "",
+        rate?.currency ?? "",
+        decimal(amount),
       ]);
     }
     const csv = rows
@@ -292,7 +324,7 @@ function Reports() {
         </select>
         <button
           onClick={exportCsv}
-          disabled={loading || entries.length === 0}
+          disabled={loading || !!error || entries.length === 0}
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-40 sm:w-auto"
           title="Descargar las entradas del período como CSV"
         >
@@ -306,21 +338,34 @@ function Reports() {
 
       {loading ? (
         <p className="text-sm text-slate-400">Cargando…</p>
-      ) : (
+      ) : error ? null : (
+        // Con error, `entries` puede ser del período anterior: no se muestra.
         <>
-          <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Horas totales
-              </p>
-              <p className="mt-1 text-2xl font-semibold">{formatDuration(totalMinutes)}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                Entradas
-              </p>
-              <p className="mt-1 text-2xl font-semibold">{entries.length}</p>
-            </div>
+          <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+            <StatCard
+              label="Total facturable"
+              className="col-span-2 sm:col-span-1"
+              detail={`${formatDuration(totals.billableMinutes)} h facturables`}
+            >
+              <MoneyLines money={totals.billable} />
+            </StatCard>
+            <StatCard
+              label="Pendiente de facturar"
+              className="col-span-2 sm:col-span-1"
+              detail={
+                totals.billableMinutes > 0 && totals.uninvoicedMinutes === 0
+                  ? "Todo facturado"
+                  : `${formatDuration(totals.uninvoicedMinutes)} h sin invoice`
+              }
+            >
+              <MoneyLines money={totals.uninvoiced} />
+            </StatCard>
+            <StatCard
+              label="Horas totales"
+              detail={`${entries.length} ${entries.length === 1 ? "entrada" : "entradas"}`}
+            >
+              {formatDuration(totalMinutes)}
+            </StatCard>
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                 Período
@@ -330,6 +375,17 @@ function Reports() {
               </p>
             </div>
           </div>
+
+          {withoutRate.length > 0 && (
+            <p className="mb-6 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800">
+              {withoutRate.length === 1
+                ? `${withoutRate[0].client?.name} no tiene tarifa y sus horas no suman en los montos. `
+                : `${withoutRate.length} clientes no tienen tarifa y sus horas no suman en los montos. `}
+              <Link href="/clients" className="font-medium underline">
+                Cargar tarifa
+              </Link>
+            </p>
+          )}
 
           {days.length <= 62 && totalMinutes > 0 && (
             <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -473,34 +529,38 @@ function Reports() {
                 No hay horas registradas en este período.
               </p>
             ) : (
-              byClient.map(({ clientId, client, minutes, billableMinutes }) => (
+              byClient.map((row) => (
                 <div
-                  key={clientId}
+                  key={row.clientId}
                   className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex min-w-0 items-center gap-2 font-medium">
                       <span
                         className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: client?.color ?? "#94a3b8" }}
+                        style={{ backgroundColor: row.client?.color ?? "#94a3b8" }}
                       />
-                      <span className="truncate">{client?.name ?? "Cliente eliminado"}</span>
+                      <span className="truncate">{row.client?.name ?? "Cliente eliminado"}</span>
                     </span>
-                    <span className="shrink-0 font-semibold">
-                      {client
-                        ? formatMoney((billableMinutes / 60) * client.hourly_rate, client.currency)
-                        : "—"}
+                    <span className="shrink-0 text-right font-semibold">
+                      <ClientMoney row={row} field="billable" />
                     </span>
                   </div>
                   <div className="mt-2 flex gap-4 text-xs text-slate-500">
                     <span>
-                      Horas <span className="font-mono text-slate-700">{formatDuration(minutes)}</span>
+                      Horas <span className="font-mono text-slate-700">{formatDuration(row.minutes)}</span>
                     </span>
                     <span>
                       Facturables{" "}
                       <span className="font-mono text-slate-700">
-                        {formatDuration(billableMinutes)}
+                        {formatDuration(row.billableMinutes)}
                       </span>
+                    </span>
+                  </div>
+                  <div className="mt-2 flex justify-between gap-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
+                    <span>Pendiente de facturar</span>
+                    <span className="text-right font-medium text-slate-700">
+                      <ClientMoney row={row} field="uninvoiced" />
                     </span>
                   </div>
                 </div>
@@ -510,39 +570,41 @@ function Reports() {
 
           {/* Desktop: tabla */}
           <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm md:block">
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[680px] text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <tr>
                   <th className="px-4 py-3">Cliente</th>
                   <th className="px-4 py-3">Horas</th>
                   <th className="px-4 py-3">Horas facturables</th>
                   <th className="px-4 py-3 text-right">Monto facturable</th>
+                  <th className="px-4 py-3 text-right">Pendiente de facturar</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {byClient.map(({ clientId, client, minutes, billableMinutes }) => (
-                  <tr key={clientId}>
+                {byClient.map((row) => (
+                  <tr key={row.clientId}>
                     <td className="px-4 py-3">
                       <span className="flex items-center gap-2 font-medium">
                         <span
                           className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: client?.color ?? "#94a3b8" }}
+                          style={{ backgroundColor: row.client?.color ?? "#94a3b8" }}
                         />
-                        {client?.name ?? "Cliente eliminado"}
+                        {row.client?.name ?? "Cliente eliminado"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono">{formatDuration(minutes)}</td>
-                    <td className="px-4 py-3 font-mono">{formatDuration(billableMinutes)}</td>
+                    <td className="px-4 py-3 font-mono">{formatDuration(row.minutes)}</td>
+                    <td className="px-4 py-3 font-mono">{formatDuration(row.billableMinutes)}</td>
                     <td className="px-4 py-3 text-right font-medium">
-                      {client
-                        ? formatMoney((billableMinutes / 60) * client.hourly_rate, client.currency)
-                        : "—"}
+                      <ClientMoney row={row} field="billable" />
+                    </td>
+                    <td className="px-4 py-3 text-right font-medium">
+                      <ClientMoney row={row} field="uninvoiced" />
                     </td>
                   </tr>
                 ))}
                 {byClient.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-10 text-center text-slate-400">
+                    <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
                       No hay horas registradas en este período.
                     </td>
                   </tr>
@@ -554,6 +616,58 @@ function Reports() {
       )}
     </div>
   );
+}
+
+type ClientRow = ClientBilling & { client: Client | undefined };
+
+/** Tiene horas por facturar y ninguna tarifa con la que valorizarlas. */
+function isMissingRate({ client, uninvoicedMinutes }: ClientRow): boolean {
+  return !!client && client.hourly_rate <= 0 && uninvoicedMinutes > 0;
+}
+
+function StatCard({
+  label,
+  detail,
+  className = "",
+  children,
+}: {
+  label: string;
+  detail: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+      <div className="mt-1 text-2xl font-semibold">{children}</div>
+      <p className="mt-1 text-xs text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+/** Un renglón por moneda: nunca se suman entre sí. Los ceros no se muestran. */
+function MoneyLines({ money }: { money: Money }) {
+  const lines = Object.entries(money).filter(([, amount]) => amount !== 0);
+  if (lines.length === 0) return <>—</>;
+  return (
+    <>
+      {lines
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([currency, amount]) => (
+          <span key={currency} className="block whitespace-nowrap tabular-nums">
+            {formatMoney(amount, currency)}
+          </span>
+        ))}
+    </>
+  );
+}
+
+function ClientMoney({ row, field }: { row: ClientRow; field: "billable" | "uninvoiced" }) {
+  const hasMoney = Object.values(row[field]).some((amount) => amount !== 0);
+  if (!hasMoney && isMissingRate(row)) {
+    return <span className="font-normal text-amber-700">Sin tarifa</span>;
+  }
+  return <MoneyLines money={row[field]} />;
 }
 
 function WeekDayHeaders({ days }: { days: string[] }) {

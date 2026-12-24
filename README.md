@@ -10,7 +10,7 @@ Aplicación de seguimiento de horas de consultoría y facturación por cliente, 
 - **Carga de varios días**: desde el tracker, "Cargá varios días a la vez" abre una grilla con los siete días de la semana elegida en el tracker, para un cliente (un campo por día, relleno de lunes a viernes con un clic, también días que todavía no pasaron, aviso de lo que ya estaba cargado). Se navega semana por semana. Al guardar ofrece seguir con la semana siguiente o armar el invoice de ese cliente desde el 1 del mes hasta el último día cargado (`/invoices?nueva=1&cliente=<id>&desde=…&hasta=…`).
 - **Onboarding**: el wizard de bienvenida pide una sola cosa, la primera entrada de tiempo (crea el cliente de paso, con tarifa opcional). Los datos del emisor se piden recién al armar el primer invoice.
 - **Clientes**: alta, edición, archivado y eliminación de clientes, cada uno con tarifa por hora, moneda y color propio.
-- **Reportes**: horas y montos facturables por cliente y por día, con filtros por período (semana, mes, mes pasado o rango personalizado) y exportación a CSV.
+- **Reportes**: horas, total facturable y pendiente de facturar, por cliente y por día (lo ya facturado conserva la tarifa y la moneda de su invoice), con filtros por período (semana, mes, mes pasado o rango personalizado) y exportación a CSV.
 - **Invoices**: generación de invoices por cliente y período a partir de las horas no facturadas, con estados (borrador → enviado → pagado), vencimiento opcional con marca de vencido, creación atómica en la base (un cliente sin tarifa por hora no se puede facturar: la tarifa se pide en el mismo modal y nunca se emite un invoice en $0), descarga de PDF con el detalle del trabajo, los datos de pago del emisor (alias/CBU, PayPal, Wise…) y numeración automática. En el producto el documento se llama **invoice**, no factura: es un documento comercial, no un comprobante fiscal (ARCA/DGI/SII), y lo dice en el pie. "Facturar", "facturable" y "facturación" siguen siendo los verbos; la landing conserva "facturación" en títulos y FAQ por SEO. Hay un invoice de ejemplo en `/invoice-de-ejemplo` y en la vista vacía de Invoices.
 - **Link público por invoice**: cada invoice tiene un link compartible (`/i/<token>`, con token de 128 bits regenerable si se filtra) para que el cliente vea el detalle de horas sin necesidad de cuenta — trazabilidad externa.
 - **Por país**: el perfil guarda el país del emisor (Argentina, Uruguay, Chile, México, ... ) y con eso se adaptan el tipo de ID fiscal (CUIT, RUT, RFC, ...), la moneda sugerida y el formato de los montos.
@@ -69,7 +69,7 @@ token personal de Ajustes.
 | `log_time` | `write` | Registra una entrada de tiempo (cliente, fecha, duración libre, descripción, facturable) |
 | `update_time_entry` | `write` | Edita una entrada por su id (cliente, duración, fecha, descripción, facturable). Las ya facturadas no se tocan |
 | `list_time_entries` | `read` | Consulta entradas por rango de fechas y cliente, con su id y si ya fueron facturadas |
-| `report_summary` | `read` | Resumen de horas y montos facturables por cliente y período, con lo que falta facturar |
+| `report_summary` | `read` | Resumen de horas y montos facturables por cliente y período, con lo que falta facturar. Lo ya facturado va con la tarifa de su invoice |
 | `list_invoices` | `read` | Lista las facturas con número, cliente, período, estado (incluido vencido), total y link público |
 
 Cada token resuelve un `user_id` y un conjunto de scopes; todas las tools quedan scopeadas a
