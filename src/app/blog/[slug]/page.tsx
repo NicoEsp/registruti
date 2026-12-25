@@ -47,11 +47,17 @@ export async function generateMetadata({
   const post = getPost(slug);
   if (!post) return {};
   const url = `${SITE_URL}/blog/${post.slug}`;
+  const seoDescription = post.metaDescription ?? post.description;
+  // Open Graph y Twitter siguen el título visible, salvo que el post declare
+  // copy SEO propio. Ahí se usa `metaTitle` sin duplicar "| Registruti".
+  const seoSocialTitle = post.metaDescription
+    ? (post.metaTitle?.replace(/ \| Registruti$/, "") ?? post.title)
+    : post.title;
   return {
     // `metaTitle` es el <title> exacto para los posts cuyo título con la
     // plantilla "| Registruti" pasa los 60 caracteres y Google lo corta.
     title: post.metaTitle ? { absolute: post.metaTitle } : post.title,
-    description: post.description,
+    description: seoDescription,
     keywords: post.keywords,
     alternates: {
       canonical: `/blog/${post.slug}`,
@@ -61,8 +67,8 @@ export async function generateMetadata({
       images: [SITE_OG_IMAGE],
       type: "article",
       url,
-      title: post.title,
-      description: post.description,
+      title: seoSocialTitle,
+      description: seoDescription,
       publishedTime: post.dateISO,
       modifiedTime: post.updatedISO ?? post.dateISO,
       section: post.tag,
@@ -72,8 +78,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
-      description: post.description,
+      title: seoSocialTitle,
+      description: seoDescription,
     },
   };
 }

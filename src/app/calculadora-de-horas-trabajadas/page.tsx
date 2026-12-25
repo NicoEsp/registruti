@@ -18,12 +18,13 @@ const UPDATED_ISO = "2026-12-14";
 // guías sino herramientas: la que gana en Argentina es Jibble, y segunda está
 // Cucutime con DR 10. Hay lugar para una herramienta que funcione y que, a
 // diferencia de las de nómina, le hable al freelancer que se controla solo.
-// El title nombra la herramienta y la acción (entrada y salida). Con la
-// plantilla "| Registruti" queda en 62 caracteres, así que va absolute.
+// El title nombra la herramienta, el uso semanal y el total decimal. Sin
+// "| Registruti": lo agrega title.template del layout raíz. Queda en 63
+// caracteres con la marca.
 export const metadata: Metadata = {
-  title: { absolute: "Calculadora de horas trabajadas: entrada y salida" },
+  title: "Calculadora de horas trabajadas: semanal y decimal",
   description:
-    "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
+    "Calculá gratis tus horas trabajadas por día y semana con descansos, total en horas y minutos y en decimal listo para facturar. Sin registro.",
   keywords: [
     "calculadora de horas trabajadas",
     "calculadora de horas",
@@ -43,15 +44,15 @@ export const metadata: Metadata = {
     url: PAGE_URL,
     siteName: SITE_NAME,
     locale: "es_AR",
-    title: "Calculadora de horas trabajadas: entrada y salida",
+    title: "Calculadora de horas trabajadas: semanal y decimal",
     description:
-      "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
+      "Calculá gratis tus horas trabajadas por día y semana con descansos, total en horas y minutos y en decimal listo para facturar. Sin registro.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Calculadora de horas trabajadas: entrada y salida",
+    title: "Calculadora de horas trabajadas: semanal y decimal",
     description:
-      "Sumá las horas de entrada y salida de cada día, con descansos, y mirá el total de la semana en horas y minutos y en decimal. Gratis y sin registro.",
+      "Calculá gratis tus horas trabajadas por día y semana con descansos, total en horas y minutos y en decimal listo para facturar. Sin registro.",
   },
 };
 

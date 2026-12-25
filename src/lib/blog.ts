@@ -18,6 +18,11 @@ export interface BlogPost {
    * 580 px y el final del título (que acá es la marca, o el año) desaparece.
    */
   metaTitle?: string;
+  /**
+   * Meta description, Open Graph y Twitter. Si falta, se usa `description`.
+   * El H1, el lead del post, el índice del blog y el RSS siguen en `description`.
+   */
+  metaDescription?: string;
   description: string;
   /** Fecha legible para mostrar (es-AR). */
   date: string;
@@ -118,8 +123,12 @@ export const POSTS: BlogPost[] = [
   {
     slug: "horas-facturables",
     title: "Horas facturables: qué son y cómo calcularlas",
+    // Title exacto: `metaTitle` es absolute y no pasa por la plantilla.
+    metaTitle: "Horas facturables: fórmula, ejemplos y cómo calcular | Registruti",
     description:
       "Qué es una hora facturable, cómo calcular las horas facturables y la tarifa efectiva, y cómo armar el reporte de horas para un cliente.",
+    metaDescription:
+      "Aprendé qué es una hora facturable, cómo calcular tu tarifa efectiva con ejemplos reales y cómo armar el reporte de horas para tu cliente.",
     date: "11 de diciembre de 2026",
     dateISO: "2026-12-11",
     tag: "Guías",
@@ -163,8 +172,12 @@ export const POSTS: BlogPost[] = [
   {
     slug: "toggl-2-en-espanol",
     title: "Toggl 2.0 en español: qué cambió y cuánto sale",
+    // Title exacto: `metaTitle` es absolute y no pasa por la plantilla.
+    metaTitle: "Toggl 2.0 en español: precios, cambios y alternativa | Registruti",
     description:
       "Qué es Toggl 2.0, qué pasó con Toggl Track, si la interfaz está en español y cuánto salen los planes según el sitio oficial de Toggl.",
+    metaDescription:
+      "Qué cambió en Toggl 2.0, si tiene interfaz en español, cuánto salen los planes hoy y qué alternativa en español existe para freelancers.",
     date: "11 de diciembre de 2026",
     dateISO: "2026-12-11",
     tag: "Comparativas",
@@ -355,8 +368,12 @@ export const POSTS: BlogPost[] = [
   {
     slug: "mejores-time-trackers-freelancers",
     title: "Los mejores time trackers para freelancers en 2026",
+    // Title exacto: `metaTitle` es absolute y no pasa por la plantilla.
+    metaTitle: "Mejores time trackers para freelancers en español | Registruti",
     description:
       "¿Qué time tracker te conviene si sos freelancer? Los comparamos según lo que necesitás: facturar tus horas, cronómetro automático, precio real y español.",
+    metaDescription:
+      "Comparativa de time trackers para freelancers: cuáles están en español, cuánto salen hoy y cuáles sirven para registrar horas y facturar.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
     updatedISO: "2026-12-11",
