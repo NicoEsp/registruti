@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/calculadora-de-horas-trabajadas`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y HOURS_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-10-24";
-const UPDATED_ISO = "2026-12-14";
+const UPDATED_ISO = "2026-12-26";
 
 // "Calculadora de horas trabajadas" tiene 450 búsquedas por mes en Argentina
 // y 400 en México, con dificultad casi nula, y sumando "calculadora",
@@ -508,6 +508,14 @@ export default function CalculadoraHorasTrabajadasPage() {
                 className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 Los mejores time trackers para freelancers en 2026
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/para/developers-contractors"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
+              >
+                Horas e invoice para developers y contractors
               </Link>
             </li>
           </ul>

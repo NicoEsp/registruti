@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/cuanto-cobrar-por-hora`;
 // datePublished no se toca al editar la página; solo se mueve UPDATED_ISO
 // (y RATE_CALC_UPDATED en sitemap.ts, que tiene que coincidir).
 const PUBLISHED_ISO = "2026-07-31";
-const UPDATED_ISO = "2026-12-14";
+const UPDATED_ISO = "2026-12-26";
 
 // Es la página que más impresiones trae desde Google (481 en tres meses, en
 // posición 7) y la que menos clics convierte: 4. La query principal es
@@ -541,6 +541,30 @@ export default function CuantoCobrarPorHoraPage() {
                 className="font-medium text-brand-600 underline-offset-2 hover:underline"
               >
                 La alternativa a Toggl Track gratis y en español
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/para/consultores"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
+              >
+                Control de horas e invoices para consultores
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/para/disenadores-freelance"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
+              >
+                Horas e invoice para diseñadores freelance
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/para/developers-contractors"
+                className="font-medium text-brand-600 underline-offset-2 hover:underline"
+              >
+                Horas e invoice para developers y contractors
               </Link>
             </li>
           </ul>

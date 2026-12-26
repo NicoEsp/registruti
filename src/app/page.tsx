@@ -697,6 +697,34 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Casos de uso: landings de alta intención. El header no las lleva
+          para no recargar la barra; acá y en el footer alcanzan. */}
+      <section className="border-t border-slate-200">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-20 lg:grid-cols-12 lg:gap-10">
+          <h2 className="text-2xl font-semibold leading-snug lg:col-span-5">
+            Si facturás por hora, hay una página para tu caso
+          </h2>
+          <div className="lg:col-span-7">
+            <p className="leading-relaxed text-slate-600">
+              El cierre de mes no es el mismo si sos contractor remoto, consultor con varios
+              clientes o diseñador con retainers. Cada página cuenta ese flujo, con las mismas
+              funciones de Registruti.
+            </p>
+            <p className="mt-5 flex flex-col gap-2">
+              <Link href="/para/developers-contractors" className={TEXT_LINK}>
+                Developers y contractors remotos →
+              </Link>
+              <Link href="/para/consultores" className={TEXT_LINK}>
+                Consultores independientes →
+              </Link>
+              <Link href="/para/disenadores-freelance" className={TEXT_LINK}>
+                Diseñadores freelance →
+              </Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Cierre */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="flex flex-col gap-8 border-t-4 border-brand-600 pt-10 lg:flex-row lg:items-end lg:justify-between">

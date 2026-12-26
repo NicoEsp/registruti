@@ -16,14 +16,16 @@ import { POSTS } from "@/lib/blog";
 // 10/12: enlace desde los rangos en dólares a las guías de monotributo e invoice.
 // 11/12: enlace a las guías de horas facturables y de Toggl 2.0.
 // 14/12: titles de las dos calculadoras, tabla de horas por semana y CTA de Lifetime.
-const HOME_UPDATED = "2026-12-09";
+// 26/12: landings /para/* y enlaces internos desde la home y las calculadoras.
+const HOME_UPDATED = "2026-12-26";
 const PRECIOS_UPDATED = "2026-12-14";
 const TOGGL_UPDATED = "2026-12-11";
 const CLOCKIFY_UPDATED = "2026-10-24";
 const HARVEST_UPDATED = "2026-10-24";
-const RATE_CALC_UPDATED = "2026-12-14";
-const HOURS_CALC_UPDATED = "2026-12-14";
+const RATE_CALC_UPDATED = "2026-12-26";
+const HOURS_CALC_UPDATED = "2026-12-26";
 const TIME_TRACKER_UPDATED = "2026-10-24";
+const USE_CASES_UPDATED = "2026-12-26";
 // Coincide con el "Última actualización" que muestran las páginas legales.
 const LEGAL_UPDATED = "2026-07-02";
 
@@ -98,6 +100,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(HARVEST_UPDATED),
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/para/developers-contractors`,
+      lastModified: new Date(USE_CASES_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/para/consultores`,
+      lastModified: new Date(USE_CASES_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.85,
+    },
+    {
+      url: `${SITE_URL}/para/disenadores-freelance`,
+      lastModified: new Date(USE_CASES_UPDATED),
+      changeFrequency: "monthly",
+      priority: 0.85,
     },
     {
       url: `${SITE_URL}/blog`,
