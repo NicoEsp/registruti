@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Tailwind escanea todo el repo: sin esto, el texto de las skills genera clases. */
+@source not "../../.claude";
 
 /* Paleta propia. El acento es un índigo de tinta, el de las copias en papel
    carbónico de los talonarios de facturas: mismo tono que el índigo de

@@ -13,3 +13,12 @@
 
 - CodeRabbit no revisa PRs en draft. Para que revise, pasarlos a ready.
 - Merge con squash, con el número del PR en el título: `Título (#55)`.
+
+## Animaciones
+
+- Antes de sumar o cambiar una animación, usar la skill `animate`. Para revisar
+  las que ya están, `/review-animations`.
+- Si nombran skills que no están en el repo (`choreograph`, `pick-ui-library`),
+  seguir sin ellas.
+- Son copias sin cambios de github.com/emilkowalski/skills (MIT). No editarlas:
+  las reglas propias van acá.
