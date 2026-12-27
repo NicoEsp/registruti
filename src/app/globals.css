@@ -24,6 +24,11 @@
      controles apenas redondeados. Las cajas de contenido no llevan radio. */
   --radius-paper: 3px;
   --radius-control: 6px;
+
+  /* Curvas de la skill `animate`. Las dos primeras pisan las de Tailwind. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Tipografías. Las variables las define next/font en <html> (layout.tsx):

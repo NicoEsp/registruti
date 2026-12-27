@@ -22,3 +22,5 @@
   seguir sin ellas.
 - Son copias sin cambios de github.com/emilkowalski/skills (MIT). No editarlas:
   las reglas propias van acá.
+- La receta "Hold to confirm" solo anima. La acción se ejecuta cuando se
+  completa la espera, nunca en el `onClick`: si no, un clic corto la dispara igual.
