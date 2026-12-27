@@ -10,6 +10,8 @@ import { FREE_CLIENT_LIMIT, LIFETIME_PRICE_ARS } from "@/lib/plan";
  * y el nombre cambiado son páginas puente.
  */
 
+// La de publicación no se toca al editar; solo se mueve la de actualización.
+export const USE_CASES_PUBLISHED = "2026-12-26";
 export const USE_CASES_UPDATED = "2026-12-27";
 
 export const CURRENCY_LIST = CURRENCIES.join(", ");

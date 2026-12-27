@@ -13,7 +13,7 @@ const PAGE_URL = `${SITE_URL}/alternativa-toggl-track`;
 // idioma) y en octubre cambió el title, la description y el H2 del veredicto
 // (auditoría SEO: 117 impresiones en posición 7 y un solo clic).
 const PUBLISHED_ISO = "2026-07-22";
-const UPDATED_ISO = "2026-12-11";
+const UPDATED_ISO = "2026-12-27";
 
 // Con la plantilla "| Registruti" el title queda en 58 caracteres: entero en
 // Google. La description promete lo concreto (medir, tarifas, PDF, sin pagar

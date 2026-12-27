@@ -61,8 +61,8 @@ export default function TimeTrackersArticle() {
         horas sin crear cuenta.
       </p>
       <p>
-        Es <strong>100% en español</strong> y <strong>gratis</strong> hasta 3 clientes activos y 4
-        facturas; el desbloqueo completo es un pago único de por vida, no otra suscripción. Lo que
+        Es <strong>100% en español</strong> y <strong>gratis</strong> hasta 3 clientes activos, con
+        facturas ilimitadas; sumar más clientes es un pago único de por vida, no otra suscripción. Lo que
         no tiene: cronómetro en tiempo real ni apps nativas — si necesitás eso, seguí leyendo.
       </p>
 

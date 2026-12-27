@@ -219,9 +219,12 @@ export function buildInvoicePdf({
   // Si el bloque de totales/notas/datos de pago no entra en lo que queda de
   // página (facturas con muchas entradas), lo pasamos a una hoja nueva para
   // que no se dibuje fuera del área imprimible.
-  const noteLines = invoice.notes ? doc.splitTextToSize(invoice.notes, rightX - marginX) : [];
+  // El corte de línea se mide con la fuente activa: la misma con que se dibuja.
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  const noteLines: string[] = invoice.notes ? doc.splitTextToSize(invoice.notes, rightX - marginX) : [];
   const paymentDetails = issuer?.paymentDetails?.trim() ?? "";
-  const paymentLines = paymentDetails ? doc.splitTextToSize(paymentDetails, rightX - marginX) : [];
+  const paymentLines: string[] = paymentDetails ? doc.splitTextToSize(paymentDetails, rightX - marginX) : [];
   const totalsBlockHeight =
     25 +
     (invoice.notes ? 14 + noteLines.length * 4 : 0) +
@@ -231,6 +234,22 @@ export function buildInvoicePdf({
     doc.addPage();
     ty = 24;
   }
+
+  // Notas y datos de pago son texto libre: con muchos renglones pueden ocupar
+  // más de una hoja. Se cortan antes del pie.
+  const textBottom = pageHeight - 24;
+  const ensureRoom = (height: number) => {
+    if (ty + height <= textBottom) return;
+    doc.addPage();
+    ty = 24;
+  };
+  const writeLines = (lines: string[]) => {
+    for (const line of lines) {
+      ensureRoom(0);
+      doc.text(line, marginX, ty);
+      ty += 4;
+    }
+  };
 
   // SUBTOTAL
   doc.setFont("helvetica", "normal");
@@ -256,14 +275,15 @@ export function buildInvoicePdf({
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(...MUTED);
-    doc.text(noteLines, marginX, ty);
-    ty += noteLines.length * 4;
+    writeLines(noteLines);
   }
 
   // Datos de pago (alias/CBU, PayPal, Wise...): lo que el cliente necesita
   // para pagar sin pedirlo aparte.
   if (paymentLines.length) {
     ty += 14;
+    // El título no queda solo al pie de una hoja.
+    ensureRoom(5);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(...NAVY);
@@ -271,7 +291,7 @@ export function buildInvoicePdf({
     ty += 5;
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...INK);
-    doc.text(paymentLines, marginX, ty);
+    writeLines(paymentLines);
   }
 
   // Pie. El documento se llama Invoice justamente porque "factura", en

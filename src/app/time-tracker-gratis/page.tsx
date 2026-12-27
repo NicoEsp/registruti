@@ -9,7 +9,7 @@ import { buildComparisonJsonLd } from "@/lib/comparisonJsonLd";
 
 const PAGE_URL = `${SITE_URL}/time-tracker-gratis`;
 const PUBLISHED_ISO = "2026-10-24";
-const UPDATED_ISO = "2026-10-24";
+const UPDATED_ISO = "2026-12-27";
 
 // "Time tracker" tiene 1.500 búsquedas por mes en México (dificultad 12) y
 // 100 en Argentina. Es la búsqueda genérica de quien todavía no eligió

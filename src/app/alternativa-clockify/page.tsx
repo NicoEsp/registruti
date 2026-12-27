@@ -7,7 +7,7 @@ const PAGE_URL = `${SITE_URL}/alternativa-clockify`;
 const PUBLISHED_ISO = "2026-07-31";
 // Octubre: title y H2 del veredicto propios (antes compartidos con las otras
 // dos landings), según la auditoría SEO.
-const UPDATED_ISO = "2026-10-24";
+const UPDATED_ISO = "2026-12-27";
 
 // Con la plantilla "| Registruti" el title queda en 51 caracteres: entero en
 // Google. El anterior (71 con marca) se cortaba.

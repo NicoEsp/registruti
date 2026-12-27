@@ -634,7 +634,7 @@ export default function LandingPage() {
                     <td className="px-5 py-4 font-medium">{row.criterio}</td>
                     <td className={`px-5 py-4 ${row.wins ? "font-medium text-emerald-700" : "text-slate-500"}`}>
                       {row.criterio === "Precio para facturar con tarifas" ? (
-                        <LifetimePrice variant="compact" lead="Gratis, o un pago único de" />
+                        <LifetimePrice variant="compact" lead={`Gratis hasta ${FREE_CLIENT_LIMIT} clientes; ilimitado con un pago único de`} />
                       ) : (
                         row.diamble
                       )}

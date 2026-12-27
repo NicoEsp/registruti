@@ -211,7 +211,7 @@ function InvoiceDetail() {
           invoice={invoice}
           onClose={() => setEditingNotes(false)}
           onSaved={(notes) => {
-            setInvoice({ ...invoice, notes });
+            setInvoice((prev) => (prev ? { ...prev, notes } : prev));
             setEditingNotes(false);
             showToast("✓ Notas guardadas");
           }}
@@ -269,8 +269,14 @@ function NotesModal({
     else onSaved(value);
   }
 
+  // Mientras guarda no se cierra: si se reabriera el editor, la respuesta del
+  // guardado anterior lo cerraría con lo nuevo sin guardar.
+  function close() {
+    if (!busy) onClose();
+  }
+
   return (
-    <Modal title="Notas del invoice" onClose={onClose}>
+    <Modal title="Notas del invoice" onClose={close}>
       <div className="space-y-3">
         <textarea
           value={notes}
@@ -287,8 +293,9 @@ function NotesModal({
         {error && <p className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-2">
           <button
-            onClick={onClose}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+            onClick={close}
+            disabled={busy}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
           >
             Cancelar
           </button>
