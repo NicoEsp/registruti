@@ -583,7 +583,7 @@ export default function LandingPage() {
                   "Todo lo del plan gratis",
                   "Clientes activos ilimitados",
                   "Invoices ilimitados",
-                  "Todas las funcionalidades futuras",
+                  "Mejoras de las funciones incluidas",
                   "Se paga una vez y no se renueva",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">

@@ -33,7 +33,7 @@ const BENEFITS = [
   "Clientes ilimitados",
   "Invoices ilimitados",
   "Un único pago, acceso para siempre — sin suscripción",
-  "Todas las funciones futuras incluidas",
+  "Mejoras de las funciones incluidas",
 ];
 
 /**
@@ -82,7 +82,7 @@ export default function UpgradeModal({
             <LifetimePrice align="center" />
           </div>
           <p className="mt-1 text-center text-xs text-slate-600">
-            Acceso de por vida, todas las actualizaciones
+            Acceso de por vida, con mejoras de las funciones incluidas
           </p>
         </div>
 
