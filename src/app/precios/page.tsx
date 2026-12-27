@@ -81,7 +81,7 @@ export default function PreciosPage() {
                 "Todo lo del plan gratis",
                 "Clientes activos ilimitados",
                 "Invoices ilimitados",
-                "Todas las funcionalidades futuras",
+                "Mejoras de las funciones incluidas",
                 "Sin mensualidad, sin renovaciones",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
@@ -112,7 +112,7 @@ export default function PreciosPage() {
             {[
               {
                 q: "¿Por qué pago único?",
-                a: "A diferencia de Toggl Track y otros time trackers, que cobran por mes o por año, Registruti es un pago único. No hay renovaciones, no hay aumentos anuales y no hay tarjetas vencidas. Comprás el acceso y lo usás de por vida, con todas las actualizaciones incluidas. Lo desbloqueás desde la app cuando lo necesites.",
+                a: "A diferencia de Toggl Track y otros time trackers, que cobran por mes o por año, Registruti es un pago único. No hay renovaciones, no hay aumentos anuales y no hay tarjetas vencidas. Comprás el acceso y lo usás de por vida, con las mejoras de las funciones incluidas. Lo desbloqueás desde la app cuando lo necesites.",
               },
               {
                 q: "¿El plan gratis vence alguna vez?",

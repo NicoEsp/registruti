@@ -17,8 +17,9 @@ import { POSTS } from "@/lib/blog";
 // 11/12: enlace a las guías de horas facturables y de Toggl 2.0.
 // 14/12: titles de las dos calculadoras, tabla de horas por semana y CTA de Lifetime.
 // 26/12: landings /para/* y enlaces internos desde la home y las calculadoras.
-const HOME_UPDATED = "2026-12-26";
-const PRECIOS_UPDATED = "2026-12-14";
+// 27/12: qué incluye el Lifetime, en la home y en /precios.
+const HOME_UPDATED = "2026-12-27";
+const PRECIOS_UPDATED = "2026-12-27";
 const TOGGL_UPDATED = "2026-12-11";
 const CLOCKIFY_UPDATED = "2026-10-24";
 const HARVEST_UPDATED = "2026-10-24";
