@@ -17,8 +17,12 @@ export function setMoneyLocale(locale: string): void {
   moneyLocale = locale;
 }
 
-export function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat(moneyLocale, {
+/**
+ * `locale` va explícito en el servidor: ahí `moneyLocale` lo comparten todos
+ * los requests y no puede depender de un usuario.
+ */
+export function formatMoney(amount: number, currency: string, locale = moneyLocale): string {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     minimumFractionDigits: 2,
@@ -64,6 +68,15 @@ export function formatShortDate(iso: string): string {
   return `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth() + 1)
     .toString()
     .padStart(2, "0")}/${d.getFullYear()}`;
+}
+
+/** "21 al 27 de diciembre", o "28 de diciembre al 3 de enero" si cambia el mes. */
+export function formatDateRange(startIso: string, endIso: string): string {
+  const start = parseISODate(startIso);
+  const end = parseISODate(endIso);
+  const startMonth =
+    start.getMonth() === end.getMonth() ? "" : ` de ${MONTH_NAMES[start.getMonth()]}`;
+  return `${start.getDate()}${startMonth} al ${end.getDate()} de ${MONTH_NAMES[end.getMonth()]}`;
 }
 
 /** Monday of the week containing the given date. */

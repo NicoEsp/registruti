@@ -1,7 +1,8 @@
 import type { Client, Invoice, TimeEntry } from "@/lib/types";
 
-// Cuánto valen las horas. Lo usan la pantalla de Reportes, su CSV y el
-// report_summary del MCP, para que los tres den el mismo número.
+// Cuánto valen las horas. Lo usan la pantalla de Reportes, su CSV, el
+// report_summary del MCP y el resumen semanal por mail, para que todos den el
+// mismo número.
 
 export type InvoiceRate = Pick<Invoice, "id" | "hourly_rate" | "currency">;
 type BillableEntry = Pick<
@@ -51,7 +52,7 @@ export function rateFor(
  */
 export function summarizeByClient(
   entries: BillableEntry[],
-  clientById: Map<string, Client>,
+  clientById: Map<string, Pick<Client, "hourly_rate" | "currency">>,
   invoiceRates: Map<string, InvoiceRate>
 ): Map<string, ClientBilling> {
   const summary = new Map<string, ClientBilling>();

@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "crons": [
+    { "path": "/api/cron/weekly-email", "schedule": "0 20 * * 5" },
+    { "path": "/api/cron/weekly-email", "schedule": "0 13 * * 6" }
+  ],
   "headers": [
     {
       "source": "/sw.js",
@@ -8,6 +12,10 @@
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
         { "key": "Service-Worker-Allowed", "value": "/" }
       ]
+    },
+    {
+      "source": "/brand/(.*).woff2",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
     },
     {
       "source": "/(tracker|clients|reports|invoices|settings|admin)",

@@ -242,6 +242,8 @@ function Settings() {
         <PlanSection />
       </Suspense>
 
+      <WeeklyEmailSection />
+
       <McpSection />
 
       <AccountSection />
@@ -681,6 +683,75 @@ function McpSection() {
           onCancel={() => setDeleting(null)}
         />
       )}
+    </section>
+  );
+}
+
+/**
+ * Resumen semanal por mail (/api/cron/weekly-email). Viene activo; apagarlo acá
+ * también corta el aviso de primera hora. Se guarda al tocar el check, sin botón.
+ */
+function WeeklyEmailSection() {
+  const [email, setEmail] = useState<string | null>(null);
+  const [enabled, setEnabled] = useState<boolean | null>(null); // null = cargando
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    supabase
+      .from("email_settings")
+      .select("enabled")
+      .maybeSingle()
+      .then(({ data, error: err }) => {
+        if (err) setError("No pudimos cargar esta opción. Recargá la página para probar de nuevo.");
+        // Sin fila todavía: nunca lo tocó, y viene activo.
+        else setEnabled(data?.enabled ?? true);
+      });
+  }, []);
+
+  async function handleChange(next: boolean) {
+    setBusy(true);
+    setError(null);
+    const { error: err } = await supabase.rpc("set_weekly_email", { p_enabled: next });
+    setBusy(false);
+    if (err) {
+      setError("No se guardó el cambio. Probá de nuevo.");
+      return;
+    }
+    setEnabled(next);
+    showToast(next ? "Resumen semanal activado" : "Resumen semanal desactivado");
+  }
+
+  return (
+    <section id="resumen-semanal" className="mt-8 scroll-mt-20">
+      <h2 className="mb-3 text-sm font-semibold text-slate-700">Resumen semanal</h2>
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        {error && (
+          <p role="alert" className="mb-3 rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-700">
+            {error}
+          </p>
+        )}
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={enabled ?? false}
+            disabled={enabled === null || busy}
+            onChange={(e) => handleChange(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded accent-brand-600"
+          />
+          <span className="min-w-0 text-sm">
+            <span className="block font-medium text-slate-700">
+              Recibir un mail los viernes con mis horas
+            </span>
+            <span className="mt-1 block break-words text-slate-500">
+              Cuántas horas cargaste en la semana y cuánto tenés pendiente de facturar. Solo
+              totales, sin nombres de clientes.{email && ` Llega a ${email}.`} Si lo apagás,
+              tampoco te mandamos recordatorios.
+            </span>
+          </span>
+        </label>
+      </div>
     </section>
   );
 }
