@@ -285,7 +285,7 @@ function BackOffice() {
       {revokeTarget && (
         <ConfirmDialog
           title="¿Quitar el lifetime access?"
-          message={`${revokeTarget.email} vuelve al plan gratis (3 clientes activos y 4 invoices). No borra nada de lo que ya cargó.${
+          message={`${revokeTarget.email} vuelve al plan gratis (3 clientes activos). No borra nada de lo que ya cargó.${
             revokeTarget.grant_source === "lemonsqueezy"
               ? " Pagó por LemonSqueezy: si corresponde, el reembolso se hace allá."
               : ""

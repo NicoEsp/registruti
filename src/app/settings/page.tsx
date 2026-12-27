@@ -13,7 +13,6 @@ import { showToast } from "@/lib/appEvents";
 import {
   CHECKOUT_URL,
   FREE_CLIENT_LIMIT,
-  FREE_INVOICE_LIMIT,
   buildCheckoutUrl,
   fetchPlanStatus,
   type PlanStatus,
@@ -323,7 +322,7 @@ function PlanSection() {
               ★ Lifetime access
             </span>
             <p className="text-sm text-slate-500">
-              Tenés clientes e invoices ilimitados. Gracias por bancar el proyecto.
+              Tenés clientes ilimitados. Gracias por bancar el proyecto.
             </p>
           </div>
         ) : !status.entitlementKnown ? (
@@ -345,11 +344,7 @@ function PlanSection() {
                     ? "—"
                     : `${status.activeClients}/${FREE_CLIENT_LIMIT}`}
                 </span>{" "}
-                clientes y{" "}
-                <span className="font-medium text-slate-700">
-                  {status.invoices === null ? "—" : `${status.invoices}/${FREE_INVOICE_LIMIT}`}
-                </span>{" "}
-                invoices.
+                clientes activos. Los invoices no tienen tope.
               </p>
             </div>
             <button

@@ -62,6 +62,7 @@ export const POSTS: BlogPost[] = [
       "Respuestas cortas a cómo facturarle a un cliente extranjero: invoice y factura E, monotributo, datos de cobro y qué hace el plan gratis.",
     date: "17 de diciembre de 2026",
     dateISO: "2026-12-17",
+    updatedISO: "2026-12-27",
     tag: "Facturación",
     readingMinutes: 7,
     keywords: [
@@ -96,7 +97,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿cuál es el mejor generador de facturas gratis para freelancers que les facturan a clientes del exterior?",
-        a: "Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos y 4 invoices, con tarifa y moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.",
+        a: "Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos e invoices ilimitados, con tarifa y moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.",
       },
       {
         q: "¿El invoice de Registruti es una factura con validez fiscal?",
@@ -348,7 +349,7 @@ export const POSTS: BlogPost[] = [
       "Comparamos 6 alternativas a Toggl Track con precios reales, idioma y facturación incluida, en una tabla para elegir rápido.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Comparativas",
     readingMinutes: 9,
     // Intención de listicle/comparativa (plural). El término comercial en
@@ -376,7 +377,7 @@ export const POSTS: BlogPost[] = [
       "Comparativa de time trackers para freelancers: cuáles están en español, cuánto salen hoy y cuáles sirven para registrar horas y facturar.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Comparativas",
     readingMinutes: 8,
     keywords: [
@@ -397,7 +398,7 @@ export const POSTS: BlogPost[] = [
       "Cómo llevar el registro de horas trabajadas por cliente sin que se escape nada, con una planilla gratis para descargar y cuándo conviene pasar a una app.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Guías",
     readingMinutes: 11,
     // Para "control de horas trabajadas" Google no muestra guías: muestra

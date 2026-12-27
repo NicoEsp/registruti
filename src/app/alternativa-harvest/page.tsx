@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 const COMPARISON = [
   {
     criterio: "Plan gratis útil para un freelance",
-    registruti: "Sí: 3 clientes activos, 4 facturas, tarifas y reportes incluidos",
+    registruti: "Sí: 3 clientes activos, facturas ilimitadas, tarifas y reportes incluidos",
     competitor: "1 usuario y 2 proyectos: alcanza para probar, no para trabajar",
     wins: true,
   },
@@ -115,7 +115,7 @@ const FAQS = [
   },
   {
     q: "¿El plan gratis de Harvest alcanza para un freelance?",
-    a: "En la práctica, no. Dos proyectos activos es suficiente para probar la herramienta, pero cualquier freelancer con tres o cuatro clientes se queda corto en la primera semana. El plan gratis de Registruti permite 3 clientes activos y 4 facturas, con tarifas por cliente y reportes de montos facturables incluidos.",
+    a: "En la práctica, no. Dos proyectos activos es suficiente para probar la herramienta, pero cualquier freelancer con tres o cuatro clientes se queda corto en la primera semana. El plan gratis de Registruti permite 3 clientes activos y facturas ilimitadas, con tarifas por cliente y reportes de montos facturables incluidos.",
   },
   {
     q: "¿Qué pierdo si dejo Harvest por Registruti?",

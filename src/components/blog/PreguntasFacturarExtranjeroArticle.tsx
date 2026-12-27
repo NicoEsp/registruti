@@ -19,7 +19,7 @@ export default function PreguntasFacturarExtranjeroArticle() {
         invoice están en las guías enlazadas: acá no se repiten.
       </p>
 
-      <SumaTusHoras intro="El primer invoice sale de las horas que ya cargaste: elegís el cliente y el período, y el PDF y el link público se arman solos. Gratis, sin tarjeta, hasta 3 clientes activos y 4 invoices." />
+      <SumaTusHoras intro="El primer invoice sale de las horas que ya cargaste: elegís el cliente y el período, y el PDF y el link público se arman solos. Gratis, sin tarjeta, hasta 3 clientes activos e invoices ilimitados." />
 
       <h2 id="facturo-y-cobro">
         ¿cómo le facturo a un cliente extranjero y cobro en tiempo y forma?
@@ -68,7 +68,7 @@ export default function PreguntasFacturarExtranjeroArticle() {
       </h2>
       <p>
         Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace
-        gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos y 4 invoices, con tarifa y
+        gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos e invoices ilimitados, con tarifa y
         moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.{" "}
         <Link href="/invoice-de-ejemplo">Mirá un invoice de ejemplo</Link>.
       </p>

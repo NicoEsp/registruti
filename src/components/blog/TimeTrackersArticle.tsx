@@ -148,7 +148,7 @@ export default function TimeTrackersArticle() {
               <td>
                 <strong>Registruti</strong>
               </td>
-              <td>Sí (3 clientes, 4 facturas)</td>
+              <td>Sí (3 clientes, facturas ilimitadas)</td>
               <td>Sí, con moneda propia</td>
               <td>Sí, PDF + link público</td>
               <td>Sí</td>

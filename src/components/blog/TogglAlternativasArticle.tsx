@@ -151,7 +151,7 @@ export default function TogglAlternativasArticle() {
           <strong>100% en español</strong> (y con voseo, sin traducciones a medias).
         </li>
         <li>
-          <strong>Precio:</strong> gratis hasta 3 clientes activos y 4 facturas; el desbloqueo total
+          <strong>Precio:</strong> gratis hasta 3 clientes activos, con facturas ilimitadas; sumar más clientes
           es un <strong>pago único</strong> de por vida, no una suscripción mensual.
         </li>
       </ul>

@@ -285,7 +285,7 @@ export function buildInvoicePdf({
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.text(
-    `Detalle de horas y monto a cobrar, sin validez fiscal. Generado con ${SITE_NAME} · registruti.app`,
+    `Detalle de horas y monto a cobrar, sin validez fiscal. Hecho con ${SITE_NAME} · registruti.app`,
     marginX,
     footerY
   );

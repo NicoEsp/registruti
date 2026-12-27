@@ -79,7 +79,7 @@ const FREE_PLAN = [
   { feature: "Clientes activos", value: "Hasta 3 (ilimitados con el lifetime access)" },
   { feature: "Tarifa y moneda por cliente", value: "Incluido, 9 monedas" },
   { feature: "Reportes de horas y montos", value: "Incluidos, con exportación a CSV" },
-  { feature: "Invoices en PDF con link público", value: "Hasta 4 (ilimitados con el lifetime access)" },
+  { feature: "Invoices en PDF con link público", value: "Ilimitados" },
   { feature: "Conexión con Claude y otros asistentes (MCP)", value: "Incluida" },
   { feature: "Idioma", value: "Español, de punta a punta" },
   { feature: "Tarjeta de crédito", value: "No hace falta" },
@@ -88,7 +88,7 @@ const FREE_PLAN = [
 const FREE_VS = [
   {
     tool: "Registruti",
-    free: "Horas ilimitadas, tarifas por cliente, reportes con montos y facturas en PDF; hasta 3 clientes y 4 invoices",
+    free: "Horas ilimitadas, tarifas por cliente, reportes con montos y facturas en PDF; invoices ilimitados y hasta 3 clientes activos",
     language: "Español",
     upgrade: "Pago único de por vida",
   },
@@ -130,7 +130,7 @@ const STEPS = [
 const FAQS = [
   {
     q: "¿Registruti es realmente un time tracker gratis?",
-    a: "Sí. El plan gratis no vence y no pide tarjeta: registro de horas ilimitado, tarifa y moneda por cliente, reportes de horas y montos, exportación a CSV y facturas en PDF con link público, con un tope de 3 clientes activos y 4 invoices. Si necesitás más, el lifetime access desbloquea todo con un pago único, sin suscripción.",
+    a: "Sí. El plan gratis no vence y no pide tarjeta: registro de horas ilimitado, tarifa y moneda por cliente, reportes de horas y montos, exportación a CSV y facturas en PDF con link público, sin tope de invoices y hasta 3 clientes activos. Si necesitás más, el lifetime access desbloquea clientes ilimitados con un pago único, sin suscripción.",
   },
   {
     q: "¿Tiene cronómetro?",
@@ -249,8 +249,8 @@ export default function TimeTrackerGratisPage() {
             Qué incluye el plan gratis de Registruti
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
-            Todo lo que hace falta para trackear y cobrar. Los topes están en la cantidad de
-            clientes e invoices, no en las funciones.
+            Todo lo que hace falta para trackear y cobrar. El único tope está en la cantidad de
+            clientes activos, no en las funciones.
           </p>
           <div className="mx-auto mt-8 max-w-3xl overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
             <table className="w-full text-sm">
@@ -265,7 +265,7 @@ export default function TimeTrackerGratisPage() {
             </table>
           </div>
           <p className="mx-auto mt-4 max-w-3xl text-sm text-slate-500">
-            Cuando el plan gratis queda chico, el lifetime access desbloquea clientes e invoices
+            Cuando el plan gratis queda chico, el lifetime access desbloquea clientes
             ilimitados con un único pago, para siempre. No hay suscripción mensual ni anual.
           </p>
         </section>

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import Modal from "@/components/Modal";
 import InvoiceDocument from "@/components/InvoiceDocument";
 import InvoiceActions from "@/components/InvoiceActions";
 import { supabase } from "@/lib/supabase";
@@ -12,7 +13,13 @@ import { showToast } from "@/lib/appEvents";
 import { fetchIssuer } from "@/lib/profile";
 import { fetchInvoiceEntries } from "@/lib/invoiceEntries";
 import type { InvoiceIssuer } from "@/lib/invoicePdf";
-import type { Client, Invoice, InvoiceStatus, TimeEntry } from "@/lib/types";
+import {
+  MAX_INVOICE_NOTES,
+  type Client,
+  type Invoice,
+  type InvoiceStatus,
+  type TimeEntry,
+} from "@/lib/types";
 import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
 
 export default function InvoiceDetailPage() {
@@ -36,6 +43,7 @@ function InvoiceDetail() {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingRegen, setConfirmingRegen] = useState(false);
   const [regenBusy, setRegenBusy] = useState(false);
+  const [editingNotes, setEditingNotes] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -166,6 +174,12 @@ function InvoiceDetail() {
           >
             Regenerar link
           </button>
+          <button
+            onClick={() => setEditingNotes(true)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+          >
+            {invoice.notes ? "Editar notas" : "Agregar notas"}
+          </button>
           <InvoiceActions
             invoice={invoice}
             clientName={client.name}
@@ -192,6 +206,18 @@ function InvoiceDetail() {
         issuer={issuer}
       />
 
+      {editingNotes && (
+        <NotesModal
+          invoice={invoice}
+          onClose={() => setEditingNotes(false)}
+          onSaved={(notes) => {
+            setInvoice({ ...invoice, notes });
+            setEditingNotes(false);
+            showToast("✓ Notas guardadas");
+          }}
+        />
+      )}
+
       {confirmingDelete && (
         <ConfirmDialog
           title="Eliminar invoice"
@@ -214,5 +240,67 @@ function InvoiceDetail() {
         />
       )}
     </div>
+  );
+}
+
+function NotesModal({
+  invoice,
+  onClose,
+  onSaved,
+}: {
+  invoice: Invoice;
+  onClose: () => void;
+  onSaved: (notes: string | null) => void;
+}) {
+  const [notes, setNotes] = useState(invoice.notes ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    const value = notes.trim() || null;
+    const { error: err } = await supabase
+      .from("invoices")
+      .update({ notes: value })
+      .eq("id", invoice.id);
+    setBusy(false);
+    if (err) setError(`No se pudieron guardar las notas: ${err.message}`);
+    else onSaved(value);
+  }
+
+  return (
+    <Modal title="Notas del invoice" onClose={onClose}>
+      <div className="space-y-3">
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          maxLength={MAX_INVOICE_NOTES}
+          rows={5}
+          aria-label="Notas del invoice"
+          placeholder="Ej: número de orden de compra o condiciones de pago"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+        />
+        <p className="text-xs text-slate-400">
+          Tu cliente las ve en el PDF y en el link público, aunque ya se lo hayas mandado.
+        </p>
+        {error && <p className="text-sm text-red-600">{error}</p>}
+        <div className="flex justify-end gap-2 pt-2">
+          <button
+            onClick={onClose}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+          >
+            Cancelar
+          </button>
+          <button
+            onClick={save}
+            disabled={busy}
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+          >
+            {busy ? "Guardando…" : "Guardar"}
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }

@@ -12,11 +12,11 @@ Aplicación de seguimiento de horas de consultoría y facturación por cliente, 
 - **Clientes**: alta, edición, archivado y eliminación de clientes, cada uno con tarifa por hora, moneda y color propio.
 - **Reportes**: horas, total facturable y pendiente de facturar, por cliente y por día (lo ya facturado conserva la tarifa y la moneda de su invoice), con filtros por período (semana, mes, mes pasado o rango personalizado) y exportación a CSV.
 - **Mails**: resumen los viernes con las horas de la semana y el pendiente de facturar, y un aviso único a quien creó un cliente y a las 3 horas no cargó tiempo. Activos por defecto; se apagan en Ajustes o desde el mismo mail.
-- **Invoices**: generación de invoices por cliente y período a partir de las horas no facturadas, con estados (borrador → enviado → pagado), vencimiento opcional con marca de vencido, creación atómica en la base (un cliente sin tarifa por hora no se puede facturar: la tarifa se pide en el mismo modal y nunca se emite un invoice en $0), descarga de PDF con el detalle del trabajo, los datos de pago del emisor (alias/CBU, PayPal, Wise…) y numeración automática. En el producto el documento se llama **invoice**, no factura: es un documento comercial, no un comprobante fiscal (ARCA/DGI/SII), y lo dice en el pie. "Facturar", "facturable" y "facturación" siguen siendo los verbos; la landing conserva "facturación" en títulos y FAQ por SEO. Hay un invoice de ejemplo en `/invoice-de-ejemplo` y en la vista vacía de Invoices.
+- **Invoices**: generación de invoices por cliente y período a partir de las horas no facturadas, con estados (borrador → enviado → pagado), vencimiento opcional con marca de vencido, notas para el cliente (al crearlo o después), creación atómica en la base (un cliente sin tarifa por hora no se puede facturar: la tarifa se pide en el mismo modal y nunca se emite un invoice en $0), descarga de PDF con el detalle del trabajo, los datos de pago del emisor (alias/CBU, PayPal, Wise…) y numeración automática. En el producto el documento se llama **invoice**, no factura: es un documento comercial, no un comprobante fiscal (ARCA/DGI/SII), y lo dice en el pie. "Facturar", "facturable" y "facturación" siguen siendo los verbos; la landing conserva "facturación" en títulos y FAQ por SEO. Hay un invoice de ejemplo en `/invoice-de-ejemplo` y en la vista vacía de Invoices.
 - **Link público por invoice**: cada invoice tiene un link compartible (`/i/<token>`, con token de 128 bits regenerable si se filtra) para que el cliente vea el detalle de horas sin necesidad de cuenta — trazabilidad externa.
 - **Por país**: el perfil guarda el país del emisor (Argentina, Uruguay, Chile, México, ... ) y con eso se adaptan el tipo de ID fiscal (CUIT, RUT, RFC, ...), la moneda sugerida y el formato de los montos.
 - **Conexión MCP**: cada usuario puede generar un token en Ajustes y conectar Registruti a Claude Desktop (o cualquier cliente MCP con header de autorización) para cargar horas y consultar cómo va por lenguaje natural. Ver [Servidor MCP](#servidor-mcp) más abajo.
-- **Planes (freemium + lifetime access)**: el plan gratis incluye hasta 3 clientes activos y 4 facturas; el *lifetime access* (un único pago vía LemonSqueezy) desbloquea todo de por vida. Los límites se aplican en la base con triggers (no solo en el frontend), así que no son salteables desde la consola. Ver [Planes y límites](#planes-y-límites) más abajo.
+- **Planes (freemium + lifetime access)**: el plan gratis incluye hasta 3 clientes activos, con invoices ilimitados; el *lifetime access* (un único pago vía LemonSqueezy) desbloquea clientes ilimitados de por vida. El límite se aplica en la base con un trigger (no solo en el frontend), así que no es salteable desde la consola. Ver [Planes y límites](#planes-y-límites) más abajo.
 
 ## Stack
 
@@ -306,7 +306,7 @@ no está en esa unión, no compila.
 | `time_entry_created` | tracker, registro rápido, repetir entrada, wizard y servidor MCP | `source` (`tracker` / `quick_add` / `repeat` / `onboarding` / `mcp`), `duration_minutes`, `billable` |
 | `invoice_created` | alta de invoice | `currency`, `total_minutes`, `entries` |
 | `invoice_blocked` | se abrió "Nuevo invoice" sin nada que facturar (una vez por apertura) | `reason` (`no_clients` / `no_billable_hours`) |
-| `paywall_shown` | se abre `UpgradeModal` | `reason` (`clients` / `invoices` / `general`) |
+| `paywall_shown` | se abre `UpgradeModal` | `reason` (`clients` / `general`) |
 | `checkout_clicked` | clic en "Desbloquear lifetime access" | `reason` |
 | `calculator_cta_clicked` | CTA de `/cuanto-cobrar-por-hora` (salida a `/login`) | — (a propósito: la página promete que lo calculado no sale del navegador) |
 | `hours_calculator_cta_clicked` | CTA de `/calculadora-de-horas-trabajadas` (salida a `/login`) | — (misma razón) |
@@ -336,6 +336,7 @@ prerender):
 | Posts y stories | `…?utm_source=instagram&utm_medium=social&utm_campaign=<nombre-del-post>` |
 | X / Twitter | `…?utm_source=x&utm_medium=social` |
 | nicoproducto.work | `…?utm_source=nicoproducto&utm_medium=referral` |
+| Pie del invoice público (lo pone la app) | `…?utm_source=invoice&utm_medium=referral&utm_campaign=link_publico` |
 
 ### Decisiones que conviene no deshacer sin pensarlo
 
@@ -377,13 +378,12 @@ Registruti es **freemium con lifetime access** (pago único, sin suscripción):
 | | Plan gratis | Lifetime access |
 | --- | --- | --- |
 | Clientes activos | hasta **3** | ilimitados |
-| Facturas | hasta **4** | ilimitadas |
+| Invoices | ilimitados | ilimitados |
 | Pago | — | único, para siempre |
 
-Al topar cualquiera de los dos límites (lo que llegue primero) la UI abre un
-paywall con el checkout. Los topes se aplican con **triggers en Postgres**
-(`clients`, `invoices`), no solo en el frontend, así que no se pueden saltear
-desde la consola del browser. El entitlement vive en `profiles.pro` y está
+Al topar el límite de clientes la UI abre un paywall con el checkout. El tope se
+aplica con un **trigger en Postgres** (`clients`), no solo en el frontend, así
+que no se puede saltear desde la consola del browser. El entitlement vive en `profiles.pro` y está
 **blindado**: el usuario no puede escribirlo; solo la service role o el SQL
 Editor lo activan.
 

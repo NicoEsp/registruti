@@ -130,7 +130,7 @@ const FAQS = [
   },
   {
     q: "¿Qué alternativa a Toggl Track es gratis e incluye facturación?",
-    a: "Registruti: el plan gratis incluye tarifas por cliente en 9 monedas, reportes con montos facturables y generación de facturas en PDF con link público (hasta 3 clientes activos y 4 facturas). El desbloqueo total es un pago único de por vida, no una suscripción.",
+    a: "Registruti: el plan gratis incluye tarifas por cliente en 9 monedas, reportes con montos facturables y generación de facturas en PDF con link público (hasta 3 clientes activos, facturas ilimitadas). Sumar más clientes es un pago único de por vida, no una suscripción.",
   },
   {
     q: "¿Qué pierdo si dejo Toggl Track por Registruti?",
@@ -350,8 +350,8 @@ export default function AlternativaTogglPage() {
           </div>
           <p className="mt-4 text-sm text-slate-500">
             Precios publicados por Toggl a julio de 2026 (facturación anual vs. mensual). El plan
-            gratis de Registruti incluye hasta 3 clientes activos y 4 facturas; el lifetime access
-            desbloquea todo con un único pago, sin suscripción.
+            gratis de Registruti incluye hasta 3 clientes activos y facturas ilimitadas; el lifetime access
+            desbloquea clientes ilimitados con un único pago, sin suscripción.
           </p>
         </section>
 

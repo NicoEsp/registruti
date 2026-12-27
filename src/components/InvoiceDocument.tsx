@@ -1,5 +1,6 @@
 import type { Invoice, TimeEntry } from "@/lib/types";
 import { hasIssuerData, type InvoiceIssuer } from "@/lib/invoiceIssuer";
+import { SITE_NAME } from "@/lib/site";
 import {
   formatDuration,
   formatMoney,
@@ -15,6 +16,7 @@ export default function InvoiceDocument({
   clientEmail,
   entries,
   issuer,
+  brandHref,
 }: {
   invoice: Omit<Invoice, "user_id"> | Invoice;
   clientName: string;
@@ -22,6 +24,8 @@ export default function InvoiceDocument({
   clientEmail?: string | null;
   entries: EntryRow[];
   issuer?: InvoiceIssuer | null;
+  /** Destino del pie "Hecho con Registruti". Sin esto va como texto, sin link. */
+  brandHref?: string;
 }) {
   const showIssuer = hasIssuerData(issuer);
   const paymentDetails = issuer?.paymentDetails?.trim();
@@ -117,7 +121,7 @@ export default function InvoiceDocument({
       </div>
 
       {invoice.notes && (
-        <p className="mt-8 border-t border-slate-100 pt-4 text-sm text-slate-500">
+        <p className="mt-8 whitespace-pre-line break-words border-t border-slate-100 pt-4 text-sm text-slate-500">
           {invoice.notes}
         </p>
       )}
@@ -134,7 +138,19 @@ export default function InvoiceDocument({
       {/* Un invoice no es un comprobante de ARCA/DGI/SII: conviene que lo
           diga el propio documento, para quien lo emite y para quien lo recibe. */}
       <p className="mt-8 text-[11px] text-slate-400">
-        Detalle de horas y monto a cobrar, sin validez fiscal.
+        Detalle de horas y monto a cobrar, sin validez fiscal.{" "}
+        {brandHref ? (
+          <a
+            href={brandHref}
+            target="_blank"
+            rel="noopener"
+            className="font-medium text-slate-500 underline-offset-2 hover:underline"
+          >
+            Hecho con {SITE_NAME}
+          </a>
+        ) : (
+          <>Hecho con {SITE_NAME}</>
+        )}
       </p>
     </div>
   );

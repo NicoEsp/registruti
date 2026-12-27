@@ -471,7 +471,7 @@ export default function ControlHorasArticle() {
         su tarifa y su moneda, las horas en una vista semanal en bloques de 15 minutos, los
         reportes por cliente y período, y el invoice en PDF generado desde esas horas, con un link
         público para que tu cliente vea el detalle sin crear cuenta. El plan gratis incluye hasta 3
-        clientes activos y 4 invoices, y está en español de punta a punta (sí, este blog es nuestro:
+        clientes activos e invoices ilimitados, y está en español de punta a punta (sí, este blog es nuestro:
         sesgo declarado). Si querés comparar con otras opciones, en la{" "}
         <Link href="/blog/mejores-time-trackers-freelancers">
           guía de los mejores time trackers para freelancers

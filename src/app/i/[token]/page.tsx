@@ -7,8 +7,12 @@ import InvoiceActions from "@/components/InvoiceActions";
 import { supabase } from "@/lib/supabase";
 import { capture } from "@/lib/analytics";
 import { issuerFromProfile } from "@/lib/invoiceIssuer";
+import { SITE_URL } from "@/lib/site";
 import type { PublicInvoice } from "@/lib/types";
 import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
+
+// Pie del invoice público: quien lo abre todavía no conoce Registruti.
+const BRAND_HREF = `${SITE_URL}/?utm_source=invoice&utm_medium=referral&utm_campaign=link_publico`;
 
 export default function PublicInvoicePage() {
   const { token } = useParams<{ token: string }>();
@@ -85,6 +89,7 @@ export default function PublicInvoicePage() {
           clientEmail={data.client.email}
           entries={data.entries}
           issuer={issuer}
+          brandHref={BRAND_HREF}
         />
       </div>
     </div>

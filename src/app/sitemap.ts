@@ -17,16 +17,17 @@ import { POSTS } from "@/lib/blog";
 // 11/12: enlace a las guías de horas facturables y de Toggl 2.0.
 // 14/12: titles de las dos calculadoras, tabla de horas por semana y CTA de Lifetime.
 // 26/12: landings /para/* y enlaces internos desde la home y las calculadoras.
-// 27/12: qué incluye el Lifetime, en la home y en /precios.
+// 27/12: qué incluye el Lifetime, en la home y en /precios. Invoices ilimitados
+// en el plan gratis: home, /precios, comparativas, time tracker gratis y /para/*.
 const HOME_UPDATED = "2026-12-27";
 const PRECIOS_UPDATED = "2026-12-27";
-const TOGGL_UPDATED = "2026-12-11";
-const CLOCKIFY_UPDATED = "2026-10-24";
-const HARVEST_UPDATED = "2026-10-24";
+const TOGGL_UPDATED = "2026-12-27";
+const CLOCKIFY_UPDATED = "2026-12-27";
+const HARVEST_UPDATED = "2026-12-27";
 const RATE_CALC_UPDATED = "2026-12-26";
 const HOURS_CALC_UPDATED = "2026-12-26";
-const TIME_TRACKER_UPDATED = "2026-10-24";
-const USE_CASES_UPDATED = "2026-12-26";
+const TIME_TRACKER_UPDATED = "2026-12-27";
+const USE_CASES_UPDATED = "2026-12-27";
 // Coincide con el "Última actualización" que muestran las páginas legales.
 const LEGAL_UPDATED = "2026-07-02";
 

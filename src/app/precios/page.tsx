@@ -4,12 +4,12 @@ import SiteHeader from "@/components/marketing/SiteHeader";
 import SiteFooter from "@/components/marketing/SiteFooter";
 import LifetimePrice from "@/components/LifetimePrice";
 import LifetimePurchaseButton from "@/components/marketing/LifetimePurchaseButton";
-import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT } from "@/lib/plan";
+import { LIFETIME_PRICE_ARS, FREE_CLIENT_LIMIT } from "@/lib/plan";
 import { SITE_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Precios de ${SITE_NAME}: gratis o Lifetime con pago único`,
-  description: `Plan gratis para siempre (hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} facturas) o Lifetime access con pago único de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} sin suscripción. Time tracking y facturación para freelancers.`,
+  description: `Plan gratis para siempre (hasta ${FREE_CLIENT_LIMIT} clientes, invoices sin tope) o Lifetime access con pago único de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} sin suscripción. Time tracking y facturación para freelancers.`,
   alternates: { canonical: "/precios" },
   openGraph: {
     title: `Precios de ${SITE_NAME}: gratis o Lifetime con pago único`,
@@ -42,11 +42,11 @@ export default function PreciosPage() {
 
             <ul className="mt-6 flex-1 space-y-3 text-sm text-slate-600">
               {[
-                `Hasta ${FREE_CLIENT_LIMIT} clientes activos y ${FREE_INVOICE_LIMIT} invoices`,
+                `Hasta ${FREE_CLIENT_LIMIT} clientes activos`,
+                "Invoices ilimitados, en PDF y con link público",
                 "Carga de la semana en un paso o día a día",
                 "Tarifa y moneda por cliente (9 monedas)",
                 "Reportes de horas y montos + export CSV",
-                "Invoices en PDF con link público",
                 "Conexión MCP (Claude, Cursor)",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
@@ -80,7 +80,6 @@ export default function PreciosPage() {
               {[
                 "Todo lo del plan gratis",
                 "Clientes activos ilimitados",
-                "Invoices ilimitados",
                 "Mejoras de las funciones incluidas",
                 "Sin mensualidad, sin renovaciones",
               ].map((item) => (
@@ -116,11 +115,11 @@ export default function PreciosPage() {
               },
               {
                 q: "¿El plan gratis vence alguna vez?",
-                a: "No. El plan gratis no tiene fecha de vencimiento y no requiere tarjeta de crédito. Podés usarlo todo el tiempo que quieras con hasta 3 clientes activos y 4 invoices.",
+                a: "No. El plan gratis no tiene fecha de vencimiento y no requiere tarjeta de crédito. Podés usarlo todo el tiempo que quieras con hasta 3 clientes activos y todos los invoices que necesites.",
               },
               {
-                q: "¿Qué pasa si supero los límites del plan gratis?",
-                a: "Si archivás clientes viejos para liberar lugar, podés seguir en el plan gratis. Si necesitás más clientes o invoices activos, el lifetime access los desbloquea de forma ilimitada.",
+                q: "¿Qué pasa si supero el límite del plan gratis?",
+                a: "Si archivás clientes viejos para liberar lugar, podés seguir en el plan gratis. Si necesitás más clientes activos, el lifetime access los desbloquea de forma ilimitada. Los invoices no tienen tope en ningún plan.",
               },
               {
                 q: "¿Puedo pagar en cuotas?",
@@ -132,7 +131,7 @@ export default function PreciosPage() {
               },
               {
                 q: "¿Puedo probar el Lifetime antes de pagar?",
-                a: "El plan gratis incluye todas las funcionalidades del Lifetime (tracker, reportes, invoices en PDF, conexión MCP), solo con límites en la cantidad. Probá todo sin tarjeta, y cuando necesites más clientes o invoices, desbloqueás el acceso.",
+                a: "El plan gratis incluye todas las funcionalidades del Lifetime (tracker, reportes, invoices en PDF, conexión MCP), solo con un límite de clientes activos. Probá todo sin tarjeta, y cuando necesites más clientes, desbloqueás el acceso.",
               },
               {
                 q: "¿Qué pasa si no me gusta después de pagar?",

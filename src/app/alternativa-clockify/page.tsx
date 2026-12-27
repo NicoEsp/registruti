@@ -86,7 +86,7 @@ const COMPARISON = [
   },
   {
     criterio: "Plan gratis para medir tiempo",
-    registruti: "Sin límite de horas; hasta 3 clientes activos y 4 facturas",
+    registruti: "Sin límite de horas; hasta 3 clientes activos, facturas ilimitadas",
     competitor: "Usuarios y proyectos ilimitados, sin límite de tiempo",
     wins: false,
   },
