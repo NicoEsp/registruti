@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const UPDATED = "2 de noviembre de 2026";
+const UPDATED = "27 de diciembre de 2026";
 const CONTACT_EMAIL = "hola@registruti.app";
 
 function ContactLink() {
@@ -91,6 +91,14 @@ export default function PrivacyPage() {
         <p>
           La aplicación está alojada en <strong>Vercel</strong>, que procesa las visitas para
           servir el sitio y mide el tráfico de forma agregada, sin cookies.
+        </p>
+
+        <p>
+          Si activás el resumen semanal en Ajustes, lo enviamos con <strong>Resend</strong>. Recibe
+          tu email y el contenido del mail: el total de horas de la semana y el total pendiente de
+          facturar, sin nombres de clientes ni descripciones. No medimos si lo abrís ni en qué
+          enlaces hacés clic. Viene desactivado, y podés darte de baja desde Ajustes o desde el
+          enlace al pie de cada mail.
         </p>
 
         <h2>4. Enlaces públicos de facturas</h2>

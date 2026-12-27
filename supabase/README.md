@@ -118,6 +118,13 @@ supabase db push
     algo no cierra no queda nada a medias ni se emite `invoice_created`. Suma
     el check `invoices_total_amount_positive`: no se emite un invoice en $0.
     **Requerida** por "Nuevo invoice", que ya no inserta directo en `invoices`.
+15. `20261227000015_weekly_email.sql` — resumen semanal por mail: tabla
+    `weekly_email_settings` (una fila por usuario que lo prendió alguna vez,
+    con el token de baja y la última semana enviada), `set_weekly_email()`
+    (el usuario lo prende o apaga desde Ajustes) y `weekly_email_recipients()`
+    (a quién mandarle; solo service role). Nadie queda activado al aplicarla.
+    **Requerida** por la sección "Resumen semanal" de Ajustes y por
+    `/api/cron/weekly-email`.
 
 ### Activar el lifetime access de un usuario
 
@@ -181,7 +188,8 @@ order by t.tablename;
 ```
 
 Toda tabla con datos de usuario (`clients`, `time_entries`, `invoices`,
-`profiles`, `invoice_counters`, `mcp_tokens`, `oauth_grants`, `lifetime_grants`) debe mostrar `rls_activo = true` y
+`profiles`, `invoice_counters`, `mcp_tokens`, `oauth_grants`, `lifetime_grants`,
+`weekly_email_settings`) debe mostrar `rls_activo = true` y
 al menos una policy. Las tablas `oauth_clients`, `oauth_codes`, `oauth_refresh_tokens` y `app_config`
 tienen RLS activo y **cero** policies a propósito: solo las opera la service role.
 

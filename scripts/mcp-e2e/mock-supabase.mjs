@@ -69,6 +69,9 @@ function seed() {
     oauth_codes: [],
     oauth_grants: [],
     oauth_refresh_tokens: [],
+    // Lo llena scripts/weekly-email-e2e. `email` va en la fila porque el mock no
+    // tiene auth.users.
+    weekly_email_settings: [],
   };
 }
 
@@ -240,6 +243,17 @@ export async function startMockSupabase({ verbose = false } = {}) {
         last_used_at: null,
       });
       return send(200, "ok");
+    }
+
+    // --- RPC: destinatarios del resumen semanal (misma semántica que la función SQL)
+    if (url.pathname === "/rest/v1/rpc/weekly_email_recipients") {
+      if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });
+      return send(
+        200,
+        db.weekly_email_settings
+          .filter((s) => s.enabled && s.email)
+          .map((s) => ({ ...s, country: db.profiles.find((p) => p.user_id === s.user_id)?.country ?? null }))
+      );
     }
 
     // --- PostgREST ---------------------------------------------------------

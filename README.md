@@ -11,6 +11,7 @@ Aplicación de seguimiento de horas de consultoría y facturación por cliente, 
 - **Onboarding**: el wizard de bienvenida pide una sola cosa, la primera entrada de tiempo (crea el cliente de paso, con tarifa opcional). Los datos del emisor se piden recién al armar el primer invoice.
 - **Clientes**: alta, edición, archivado y eliminación de clientes, cada uno con tarifa por hora, moneda y color propio.
 - **Reportes**: horas, total facturable y pendiente de facturar, por cliente y por día (lo ya facturado conserva la tarifa y la moneda de su invoice), con filtros por período (semana, mes, mes pasado o rango personalizado) y exportación a CSV.
+- **Resumen semanal por mail** (opcional, se activa en Ajustes): horas de la semana y pendiente de facturar, los viernes.
 - **Invoices**: generación de invoices por cliente y período a partir de las horas no facturadas, con estados (borrador → enviado → pagado), vencimiento opcional con marca de vencido, creación atómica en la base (un cliente sin tarifa por hora no se puede facturar: la tarifa se pide en el mismo modal y nunca se emite un invoice en $0), descarga de PDF con el detalle del trabajo, los datos de pago del emisor (alias/CBU, PayPal, Wise…) y numeración automática. En el producto el documento se llama **invoice**, no factura: es un documento comercial, no un comprobante fiscal (ARCA/DGI/SII), y lo dice en el pie. "Facturar", "facturable" y "facturación" siguen siendo los verbos; la landing conserva "facturación" en títulos y FAQ por SEO. Hay un invoice de ejemplo en `/invoice-de-ejemplo` y en la vista vacía de Invoices.
 - **Link público por invoice**: cada invoice tiene un link compartible (`/i/<token>`, con token de 128 bits regenerable si se filtra) para que el cliente vea el detalle de horas sin necesidad de cuenta — trazabilidad externa.
 - **Por país**: el perfil guarda el país del emisor (Argentina, Uruguay, Chile, México, ... ) y con eso se adaptan el tipo de ID fiscal (CUIT, RUT, RFC, ...), la moneda sugerida y el formato de los montos.
@@ -165,6 +166,38 @@ npm run test:mcp -- --build # fuerza recompilar
 mano los casos de borde (consentimiento denegado, redirect_uri ajena, reuso de code, PKCE
 incorrecto, clientes confidenciales, scope de solo lectura, CIMD, token personal). Es lo que hay
 que correr antes de tocar cualquier cosa del MCP.
+
+## Resumen semanal por mail
+
+Los viernes a las 20:00 UTC (17:00 en Buenos Aires) el cron de `vercel.json` llama a
+`/api/cron/weekly-email`, que le manda por [Resend](https://resend.com/) a cada usuario que lo
+activó en Ajustes sus horas de la semana y lo que tiene pendiente de facturar. Viene apagado para
+todos. Los montos salen de `src/lib/billing.ts`, igual que en Reportes.
+
+- **Textos:** `COPY`, en `src/lib/email/weeklySummaryEmail.ts`.
+- **Estilo:** `src/lib/email/layout.ts` repite en hex los tokens de `globals.css`, porque los
+  clientes de mail no leen variables de CSS. Si cambia uno, hay que cambiar el otro (la prueba lo
+  controla). Zilla Slab se sirve desde `public/brand/`; Gmail y Outlook no bajan fuentes y muestran
+  el fallback.
+- **A quién no le llega:** a quien ya lo recibió esa semana y a quien lleva cuatro semanas sin
+  cargar horas (vuelve solo cuando carga).
+- **Baja:** link al pie y botón del cliente de mail (`List-Unsubscribe`), los dos a
+  `/api/email/unsubscribe`, sin iniciar sesión.
+
+**Env vars en Vercel** (solo Production, así un preview nunca manda mails):
+
+```
+RESEND_API_KEY=...   # clave con permiso de envío para registruti.app
+CRON_SECRET=...      # texto al azar; Vercel lo manda solo al llamar al cron
+```
+
+Requiere la migración `20261227000015_weekly_email.sql`. Para probarlo en producción: activarlo en
+Ajustes y usar *Run* en Vercel → Settings → Cron Jobs. Cuenta como el envío de esa semana.
+
+```bash
+npm run test:email            # Supabase y Resend de mentira, sin mandar nada
+npm run test:email -- --build # fuerza recompilar
+```
 
 ## SEO
 
