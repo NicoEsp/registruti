@@ -81,8 +81,8 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
     const retryable =
       res.status === 429 || res.status >= 500 || body?.name === "concurrent_idempotent_requests";
     if (!retryable) {
-      const rejected = res.status === 400 || res.status === 422;
-      return { ok: false, quota: false, rejected, reason };
+      // Un 400 también puede ser la clave mal cargada: no es culpa del mail.
+      return { ok: false, quota: false, rejected: res.status === 422, reason };
     }
   }
   return { ok: false, quota: false, rejected: false, reason };

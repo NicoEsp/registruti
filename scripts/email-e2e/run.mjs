@@ -394,6 +394,17 @@ async function run(mock, resend) {
     eq(sent(), [down.email]);
   });
 
+  await test("primera hora: con la clave de Resend mal cargada no da a nadie por avisado", async () => {
+    reset();
+    const u = user();
+    u.client("Acme", 80, "USD");
+    resend.state.fail = () => ({ status: 400, name: "validation_error" });
+    eq(await firstHour(), { status: 500, body: { sent: 0, failed: 1 } });
+    eq(u.settings().first_hour_sent_at, null);
+    resend.state.fail = () => null;
+    eq((await firstHour()).body, { sent: 1, failed: 0 });
+  });
+
   await test("la baja desde el resumen también corta el aviso de primera hora", async () => {
     reset();
     const u = user();
