@@ -52,6 +52,17 @@ export function heading(text: string): string {
   return `<h1 style="margin:0;font-variant-numeric:lining-nums;font-feature-settings:'lnum';font-family:${FONT_DISPLAY};font-size:26px;line-height:32px;font-weight:600;letter-spacing:-0.01em;color:${T.slate900};">${escapeHtml(text)}</h1>`;
 }
 
+const FOOTER = { settings: "Cambiarlo en Ajustes", unsubscribe: "Darme de baja" };
+const SETTINGS_URL = `${SITE_URL}/settings#resumen-semanal`;
+
+/** Pie de todos los mails: por qué llega y cómo dejar de recibirlo. */
+export function emailFooter(why: string, unsubscribeUrl: string): { html: string; text: string } {
+  return {
+    html: `${escapeHtml(why)}<br><a href="${SETTINGS_URL}" style="${LINK}">${FOOTER.settings}</a> &middot; <a href="${escapeHtml(unsubscribeUrl)}" style="${LINK}">${FOOTER.unsubscribe}</a>`,
+    text: `${why}\n${FOOTER.settings}: ${SETTINGS_URL}\n${FOOTER.unsubscribe}: ${unsubscribeUrl}`,
+  };
+}
+
 /**
  * Documento completo. `body` y `footer` son HTML ya armado: todo texto variable
  * que lleven tiene que pasar antes por `escapeHtml`.

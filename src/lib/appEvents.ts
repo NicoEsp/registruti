@@ -72,15 +72,17 @@ export function consumeParam(param: string): string | null {
 /**
  * Consume un query param de apertura (?nueva=1 / ?nuevo=1) al montar: si está
  * presente lo limpia de la URL (replaceState) y ejecuta onOpen una sola vez.
+ * Con `ready` en false espera, sin tocar la URL.
  */
-export function useOpenParam(param: string, onOpen: () => void): void {
+export function useOpenParam(param: string, onOpen: () => void, ready = true): void {
   const ref = useRef(onOpen);
   ref.current = onOpen;
   useEffect(() => {
+    if (!ready) return;
     const url = new URL(window.location.href);
     if (url.searchParams.get(param) !== "1") return;
     url.searchParams.delete(param);
     window.history.replaceState(null, "", url.pathname + url.search);
     ref.current();
-  }, [param]);
+  }, [param, ready]);
 }

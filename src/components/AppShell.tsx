@@ -145,8 +145,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (session) applyProfileMoneyLocale().then(() => bumpLocale((n) => n + 1));
   }, [session]);
 
-  // Atajo del ícono de la PWA instalada ("Registrar tiempo" → /tracker?registrar=1).
-  useOpenParam(QUICK_ADD_PARAM, () => setQuickAddOpen(true));
+  // Atajo del ícono de la PWA instalada ("Registrar tiempo" → /tracker?registrar=1)
+  // y botón del aviso de primera hora. Espera la sesión: si no hay, el login
+  // necesita el parámetro en la URL para volver acá.
+  useOpenParam(QUICK_ADD_PARAM, () => setQuickAddOpen(true), session !== null);
 
   // Atajos globales: ⌘K/Ctrl+K abre la paleta; T registra tiempo; F nuevo invoice.
   // Todo overlay (modales de página, onboarding, palette, quick-add) marca su

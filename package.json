@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:mcp": "node scripts/mcp-e2e/run.mjs",
-    "test:email": "node scripts/weekly-email-e2e/run.mjs"
+    "test:email": "node scripts/email-e2e/run.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prueba end-to-end del resumen semanal por mail.
+// Prueba end-to-end de los mails: resumen semanal y aviso de primera hora.
 //
 // Levanta el Supabase de mentira del MCP, un Resend de mentira que guarda lo que
 // recibe y la app compilada (`next start`). No sale ningún mail.
@@ -22,6 +22,8 @@ const BASE = `http://127.0.0.1:${APP_PORT}`;
 const NEXT_BIN = path.join(ROOT, "node_modules", ".bin", "next");
 const OUT = process.argv.find((a) => a.startsWith("--out="))?.slice(6);
 const CRON_SECRET = "e2e-cron-secret";
+/** El del aviso de primera hora: en producción lo genera la migración. */
+const DB_SECRET = "e2e-db-secret";
 
 const results = [];
 
@@ -71,39 +73,40 @@ async function startMockResend() {
 // Datos
 // ---------------------------------------------------------------------------
 
-/** Lunes de esta semana en Buenos Aires, más `days`. */
-function day(days) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+/** Lunes de esta semana en la zona horaria dada, más `days`. */
+function day(days, timeZone = "America/Argentina/Buenos_Aires") {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date());
   const d = new Date(`${today}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + days);
   return d.toISOString().slice(0, 10);
 }
 
-const LONG_AGO = "2020-01-01T00:00:00Z";
+const hoursAgo = (h) => new Date(Date.now() - h * 3_600_000).toISOString();
 
 async function run(mock, resend) {
   const db = mock.db();
   let seq = 0;
 
   function reset() {
-    for (const t of ["profiles", "clients", "time_entries", "invoices", "weekly_email_settings"]) db[t] = [];
+    for (const t of ["profiles", "clients", "time_entries", "invoices", "email_settings"]) db[t] = [];
+    db.app_config = [{ key: "email_cron_secret", value: DB_SECRET }];
     resend.state.requests = [];
     resend.state.fail = () => null;
   }
 
-  function user({ country = "AR", enabled = true, enabled_at = LONG_AGO, last_sent_week = null } = {}) {
+  function user({ country = "AR", enabled = true, enabled_at = null, last_sent_week = null } = {}) {
     const n = ++seq;
     const u = { user_id: crypto.randomUUID(), email: `persona${n}@example.com`, token: crypto.randomUUID() };
     if (country) db.profiles.push({ user_id: u.user_id, country });
-    db.weekly_email_settings.push({ id: u.user_id, user_id: u.user_id, email: u.email, enabled, enabled_at, unsubscribe_token: u.token, last_sent_week });
-    u.settings = () => db.weekly_email_settings.find((s) => s.user_id === u.user_id);
-    u.client = (name, hourly_rate, currency) => {
+    db.email_settings.push({ id: u.user_id, user_id: u.user_id, email: u.email, enabled, enabled_at, unsubscribe_token: u.token, last_sent_week, first_hour_sent_at: null });
+    u.settings = () => db.email_settings.find((s) => s.user_id === u.user_id);
+    u.client = (name, hourly_rate, currency, created_at = hoursAgo(5)) => {
       const id = crypto.randomUUID();
-      db.clients.push({ id, user_id: u.user_id, name, hourly_rate, currency, archived: false });
+      db.clients.push({ id, user_id: u.user_id, name, hourly_rate, currency, archived: false, created_at });
       return id;
     };
     u.entry = (client_id, entry_date, duration_minutes, extra = {}) =>
-      db.time_entries.push({ id: crypto.randomUUID(), user_id: u.user_id, client_id, entry_date, duration_minutes, description: "Detalle secreto", billable: true, invoice_id: null, ...extra });
+      db.time_entries.push({ id: crypto.randomUUID(), user_id: u.user_id, client_id, entry_date, duration_minutes, description: "Detalle secreto", billable: true, invoice_id: null, created_at: hoursAgo(1), ...extra });
     return u;
   }
 
@@ -127,6 +130,11 @@ async function run(mock, resend) {
     const text = await res.text();
     return { status: res.status, body: text.startsWith("{") ? JSON.parse(text) : text };
   };
+  const firstHour = async (auth = `Bearer ${DB_SECRET}`) => {
+    const res = await fetch(`${BASE}/api/cron/first-hour-email`, { method: "POST", headers: auth ? { authorization: auth } : {} });
+    const text = await res.text();
+    return { status: res.status, body: text.startsWith("{") ? JSON.parse(text) : text };
+  };
   const sent = () => resend.state.requests.map((r) => r.body.to[0]);
   const save = (name, html) => OUT && fs.writeFileSync(path.join(OUT, `${name}.html`), html);
 
@@ -138,9 +146,10 @@ async function run(mock, resend) {
     eq(sent(), []);
   });
 
-  await test("a quien no lo activó no le llega", async () => {
+  await test("a quien lo apagó no le llega", async () => {
     reset();
-    user({ enabled: false });
+    const u = user({ enabled: false });
+    u.entry(u.client("Acme", 80, "USD"), day(0), 60);
     eq(await cron(), { status: 200, body: { sent: 0, skipped: 0, failed: 0 } });
     eq(sent(), []);
   });
@@ -192,7 +201,7 @@ async function run(mock, resend) {
     reset();
     for (const country of ["MX", "AR", null]) {
       const u = user({ country });
-      u.entry(u.client("Acme", 1000, "USD"), day(0), 90);
+      u.entry(u.client("Acme", 1000, "USD"), day(0, country === "MX" ? "America/Mexico_City" : undefined), 90);
     }
     await cron();
     const [mx, ar, none] = resend.state.requests.map((r) => norm(r.body.text));
@@ -223,16 +232,24 @@ async function run(mock, resend) {
     assert(!body.html.includes("Crear invoice") && !body.html.includes("Pendiente de facturar"));
   });
 
-  await test("cuatro semanas sin cargar horas: se pausa, salvo recién activado", async () => {
+  await test("cuatro semanas sin cargar nada: se pausa, salvo quien lo prendió a mano", async () => {
     reset();
-    const gone = user();
-    gone.entry(gone.client("Acme", 80, "USD"), day(-22), 60);
-    const back = user();
-    back.entry(back.client("Acme", 80, "USD"), day(-21), 60);
-    const fresh = user({ enabled_at: new Date().toISOString() });
-    eq((await cron()).body, { sent: 2, skipped: 1, failed: 0 });
-    eq(sent(), [back.email, fresh.email]);
+    const [gone, back, late, fresh] = [user(), user(), user(), user({ enabled_at: hoursAgo(1) })];
+    gone.entry(gone.client("Acme", 80, "USD"), day(0), 60, { created_at: hoursAgo(29 * 24) });
+    back.entry(back.client("Acme", 80, "USD"), day(-21), 60, { created_at: hoursAgo(27 * 24) });
+    late.entry(late.client("Acme", 80, "USD"), day(-60), 60); // horas viejas cargadas recién
+    user(); // activo por defecto, pero nunca cargó nada
+    eq((await cron()).body, { sent: 3, skipped: 0, failed: 0 });
+    eq(sent(), [back.email, late.email, fresh.email]);
     eq(gone.settings().last_sent_week, null);
+  });
+
+  await test("una tarifa que redondea a cero no cuenta como cliente sin tarifa", async () => {
+    reset();
+    const u = user();
+    u.entry(u.client("Acme", 0.01, "USD"), day(0), 15);
+    await cron();
+    assert(!resend.state.requests[0].body.text.includes("sin tarifa"), resend.state.requests[0].body.text);
   });
 
   await test("un error de Resend no corta al resto ni marca la semana", async () => {
@@ -262,12 +279,16 @@ async function run(mock, resend) {
     eq(u.settings().last_sent_week, day(0));
   });
 
-  await test("con el cupo diario agotado frena", async () => {
+  await test("con el cupo diario agotado frena, y la segunda pasada completa", async () => {
     reset();
     for (let i = 0; i < 3; i++) fullUser();
     resend.state.fail = (_, n) => (n === 2 ? { status: 429, name: "daily_quota_exceeded" } : null);
     eq(await cron(), { status: 500, body: { sent: 1, skipped: 0, failed: 2 } });
     eq(sent().length, 2);
+    // La pasada del sábado, con el cupo renovado: solo a quien le faltó.
+    resend.state.fail = () => null;
+    resend.state.requests = [];
+    eq(await cron(), { status: 200, body: { sent: 2, skipped: 1, failed: 0 } });
   });
 
   await test("abrir el link de baja no da de baja; el botón sí", async () => {
@@ -310,6 +331,76 @@ async function run(mock, resend) {
       eq(res.status, 404, `token ${token}`);
     }
     eq(u.settings().enabled, true);
+  });
+
+  await test("primera hora: sin el secreto de la base no hace nada", async () => {
+    reset();
+    user().client("Acme", 80, "USD");
+    eq((await firstHour(null)).status, 401);
+    eq((await firstHour(`Bearer ${CRON_SECRET}`)).status, 401);
+    db.app_config = [];
+    eq((await firstHour("Bearer ")).status, 500);
+    eq((await firstHour("Bearer undefined")).status, 500);
+    eq(sent(), []);
+  });
+
+  await test("primera hora: un mail, una sola vez, sin el nombre del cliente", async () => {
+    reset();
+    const u = user();
+    u.client("Acme Secreta", 80, "USD", hoursAgo(3.1));
+    eq(await firstHour(), { status: 200, body: { sent: 1, failed: 0 } });
+    const [{ headers, body }] = resend.state.requests;
+    save("primera-hora", body.html);
+    eq(headers["idempotency-key"], `first-hour-email/${u.user_id}`);
+    eq([body.to, body.subject], [[u.email], "Cargá tu primera hora"]);
+    for (const part of [body.html, body.text]) {
+      assert(part.includes("https://registruti.app/tracker?registrar=1"), "falta el botón");
+      assert(part.includes(`/api/email/unsubscribe?token=${u.token}`), "falta el link de baja");
+      assert(!/Secret/i.test(part), "se filtró el nombre del cliente");
+    }
+    eq(body.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+    assert(u.settings().first_hour_sent_at, "no quedó marcado");
+    eq(await firstHour(), { status: 200, body: { sent: 0, failed: 0 } });
+    eq(sent().length, 1);
+  });
+
+  await test("primera hora: solo a quien le toca", async () => {
+    reset();
+    user().client("Recién creado", 80, "USD", hoursAgo(2.9));
+    user().client("Cuenta vieja", 80, "USD", hoursAgo(28));
+    user(); // sin clientes
+    user({ enabled: false }).client("Dado de baja", 80, "USD");
+    const logged = user();
+    logged.entry(logged.client("Con horas", 80, "USD"), day(-60), 15);
+    const due = user();
+    due.client("Acme", 80, "USD", hoursAgo(4));
+    due.client("Otro", 80, "USD", hoursAgo(0.1)); // cuenta desde el primero
+    eq((await firstHour()).body, { sent: 1, failed: 0 });
+    eq(sent(), [due.email]);
+  });
+
+  await test("primera hora: reintenta después de una caída, no después de un rechazo", async () => {
+    reset();
+    const [down, invalid] = [user(), user()];
+    down.client("Acme", 80, "USD");
+    invalid.client("Acme", 80, "USD");
+    resend.state.fail = (r) =>
+      r.body.to[0] === down.email ? { status: 500, name: "internal_server_error" } : { status: 422, name: "validation_error" };
+    eq(await firstHour(), { status: 500, body: { sent: 0, failed: 2 } });
+    eq([!!down.settings().first_hour_sent_at, !!invalid.settings().first_hour_sent_at], [false, true]);
+    resend.state.fail = () => null;
+    resend.state.requests = [];
+    eq((await firstHour()).body, { sent: 1, failed: 0 });
+    eq(sent(), [down.email]);
+  });
+
+  await test("la baja desde el resumen también corta el aviso de primera hora", async () => {
+    reset();
+    const u = user();
+    u.client("Acme", 80, "USD");
+    await fetch(`${BASE}/api/email/unsubscribe?token=${u.token}`, { method: "POST" });
+    eq((await firstHour()).body, { sent: 0, failed: 0 });
+    eq(sent(), []);
   });
 }
 

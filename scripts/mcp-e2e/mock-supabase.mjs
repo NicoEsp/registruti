@@ -69,9 +69,10 @@ function seed() {
     oauth_codes: [],
     oauth_grants: [],
     oauth_refresh_tokens: [],
-    // Lo llena scripts/weekly-email-e2e. `email` va en la fila porque el mock no
-    // tiene auth.users.
-    weekly_email_settings: [],
+    // Los llena scripts/email-e2e. `email` va en la fila porque el mock no tiene
+    // auth.users.
+    email_settings: [],
+    app_config: [],
   };
 }
 
@@ -245,14 +246,36 @@ export async function startMockSupabase({ verbose = false } = {}) {
       return send(200, "ok");
     }
 
-    // --- RPC: destinatarios del resumen semanal (misma semántica que la función SQL)
+    // --- RPC: destinatarios de los mails (misma semántica que las funciones SQL)
     if (url.pathname === "/rest/v1/rpc/weekly_email_recipients") {
       if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });
+      const since = new Date(Date.now() - 28 * 86_400_000).toISOString();
       return send(
         200,
-        db.weekly_email_settings
-          .filter((s) => s.enabled && s.email)
+        db.email_settings
+          .filter(
+            (s) =>
+              s.enabled &&
+              s.email &&
+              ((s.enabled_at && s.enabled_at > since) ||
+                db.time_entries.some((t) => t.user_id === s.user_id && t.created_at > since))
+          )
           .map((s) => ({ ...s, country: db.profiles.find((p) => p.user_id === s.user_id)?.country ?? null }))
+      );
+    }
+    if (url.pathname === "/rest/v1/rpc/first_hour_email_recipients") {
+      if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });
+      const hours = (iso) => (Date.now() - Date.parse(iso)) / 3_600_000;
+      return send(
+        200,
+        db.email_settings.filter((s) => {
+          const first = db.clients.filter((c) => c.user_id === s.user_id).map((c) => c.created_at).sort()[0];
+          return (
+            first && hours(first) >= 3 && hours(first) < 27 &&
+            s.enabled && s.email && !s.first_hour_sent_at &&
+            !db.time_entries.some((t) => t.user_id === s.user_id)
+          );
+        })
       );
     }
 

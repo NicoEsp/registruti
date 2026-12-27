@@ -18,8 +18,14 @@ export interface EmailMessage {
 
 export type SendResult =
   | { ok: true }
-  /** `quota`: se agotó el cupo de la cuenta, no tiene sentido seguir con el resto. */
-  | { ok: false; quota: boolean; reason: string };
+  | {
+      ok: false;
+      /** Se agotó el cupo de la cuenta: no tiene sentido seguir con el resto. */
+      quota: boolean;
+      /** Resend no acepta este mail (dirección inválida, por ejemplo): reintentar da lo mismo. */
+      rejected: boolean;
+      reason: string;
+    };
 
 export function resendConfigured(): boolean {
   return !!process.env.RESEND_API_KEY;
@@ -67,14 +73,17 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
     const body = (await res.json().catch(() => null)) as { name?: string } | null;
     reason = `${res.status} ${body?.name ?? ""}`.trim();
 
-    // Misma clave y otro contenido: el mail de esta semana ya había salido.
+    // Misma clave y otro contenido: ese mail ya había salido.
     if (body?.name === "invalid_idempotent_request") return { ok: true };
     if (body?.name === "daily_quota_exceeded" || body?.name === "monthly_quota_exceeded") {
-      return { ok: false, quota: true, reason };
+      return { ok: false, quota: true, rejected: false, reason };
     }
     const retryable =
       res.status === 429 || res.status >= 500 || body?.name === "concurrent_idempotent_requests";
-    if (!retryable) break;
+    if (!retryable) {
+      const rejected = res.status === 400 || res.status === 422;
+      return { ok: false, quota: false, rejected, reason };
+    }
   }
-  return { ok: false, quota: false, reason };
+  return { ok: false, quota: false, rejected: false, reason };
 }

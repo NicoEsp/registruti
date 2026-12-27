@@ -688,8 +688,8 @@ function McpSection() {
 }
 
 /**
- * Resumen semanal por mail (/api/cron/weekly-email). Apagado hasta que la
- * persona lo prende acá. Se guarda al tocar el check, sin botón.
+ * Resumen semanal por mail (/api/cron/weekly-email). Viene activo; apagarlo acá
+ * también corta el aviso de primera hora. Se guarda al tocar el check, sin botón.
  */
 function WeeklyEmailSection() {
   const [email, setEmail] = useState<string | null>(null);
@@ -700,13 +700,13 @@ function WeeklyEmailSection() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
     supabase
-      .from("weekly_email_settings")
+      .from("email_settings")
       .select("enabled")
       .maybeSingle()
       .then(({ data, error: err }) => {
         if (err) setError("No pudimos cargar esta opción. Recargá la página para probar de nuevo.");
-        // Sin fila todavía: nunca lo activó.
-        else setEnabled(data?.enabled ?? false);
+        // Sin fila todavía: nunca lo tocó, y viene activo.
+        else setEnabled(data?.enabled ?? true);
       });
   }, []);
 
@@ -746,7 +746,8 @@ function WeeklyEmailSection() {
             </span>
             <span className="mt-1 block break-words text-slate-500">
               Cuántas horas cargaste en la semana y cuánto tenés pendiente de facturar. Solo
-              totales, sin nombres de clientes.{email && ` Llega a ${email}.`}
+              totales, sin nombres de clientes.{email && ` Llega a ${email}.`} Si lo apagás,
+              tampoco te mandamos recordatorios.
             </span>
           </span>
         </label>

@@ -3,7 +3,7 @@ import {
   BUTTON_SECONDARY,
   EMAIL_THEME as T,
   FONT_MONO,
-  LINK,
+  emailFooter,
   emailLayout,
   escapeHtml,
   heading,
@@ -34,16 +34,13 @@ const COPY = {
   unratedLink: "Cargar tarifas",
   logTime: "Cargar horas",
   createInvoice: "Crear invoice",
-  why: "Te llega los viernes porque lo activaste en Registruti.",
-  settings: "Cambiarlo en Ajustes",
-  unsubscribe: "Darme de baja",
+  why: "Te llega los viernes porque tenés una cuenta en Registruti.",
 };
 
 const URLS = {
   tracker: `${SITE_URL}/tracker`,
   invoice: `${SITE_URL}/invoices?nueva=1`,
   clients: `${SITE_URL}/clients`,
-  settings: `${SITE_URL}/settings#resumen-semanal`,
 };
 
 /** Una fila del resumen. `total` es la última, separada por una línea como en el invoice. */
@@ -74,6 +71,8 @@ export function weeklySummaryEmail(
   const unrated =
     summary.unratedMinutes > 0 ? COPY.unrated(formatDuration(summary.unratedMinutes)) : null;
 
+  const footer = emailFooter(COPY.why, unsubscribeUrl);
+
   const rows = [
     row(COPY.weekHours, [hours]),
     pending ? row(COPY.uninvoicedHours, [uninvoicedHours]) : "",
@@ -97,7 +96,7 @@ ${
         ? `<a href="${URLS.invoice}" style="${BUTTON_SECONDARY}margin:0 0 8px;">${escapeHtml(COPY.createInvoice)}</a>`
         : ""
     }</div>`,
-    footer: `${escapeHtml(COPY.why)}<br><a href="${URLS.settings}" style="${LINK}">${escapeHtml(COPY.settings)}</a> &middot; <a href="${escapeHtml(unsubscribeUrl)}" style="${LINK}">${escapeHtml(COPY.unsubscribe)}</a>`,
+    footer: footer.html,
   });
 
   const text = [
@@ -113,9 +112,7 @@ ${
     `${COPY.logTime}: ${URLS.tracker}`,
     ...(amounts.length > 0 ? [`${COPY.createInvoice}: ${URLS.invoice}`] : []),
     "",
-    COPY.why,
-    `${COPY.settings}: ${URLS.settings}`,
-    `${COPY.unsubscribe}: ${unsubscribeUrl}`,
+    footer.text,
   ].join("\n");
 
   return { subject: empty ? COPY.subjectEmpty : COPY.subject(hours), html, text };

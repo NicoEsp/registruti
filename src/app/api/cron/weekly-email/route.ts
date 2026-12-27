@@ -1,15 +1,21 @@
-import crypto from "node:crypto";
 import type { NextRequest } from "next/server";
 import { localeFor } from "@/lib/countries";
+import { hasBearer } from "@/lib/cronAuth";
 import { resendConfigured, sendEmail } from "@/lib/email/resend";
-import { activeSince, currentWeek, loadWeeklySummary } from "@/lib/email/weeklySummary";
+import { unsubscribeFor } from "@/lib/email/unsubscribe";
+import { currentWeek, loadWeeklySummary } from "@/lib/email/weeklySummary";
 import { weeklySummaryEmail } from "@/lib/email/weeklySummaryEmail";
-import { SITE_URL } from "@/lib/site";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 
 // Resumen semanal por mail. Lo llama el cron de Vercel (vercel.json) los
 // viernes a las 20:00 UTC: 17:00 en Buenos Aires, 14:00 en Ciudad de México.
-// Le manda solo a quien lo activó en Ajustes, una vez por semana.
+// Le llega a toda cuenta que no lo haya apagado y siga cargando horas
+// (weekly_email_recipients), una vez por semana.
+//
+// Hay una segunda pasada los sábados a las 13:00 UTC para quien quedó afuera el
+// viernes: cupo de Resend agotado, corte a mitad de corrida. Cae dentro de las
+// 24 h de la clave de idempotencia, así que tampoco repite un mail que salió y
+// no llegó a marcarse.
 //
 // Env vars (Vercel, solo Production): CRON_SECRET, que Vercel manda sola en el
 // header Authorization, y RESEND_API_KEY.
@@ -22,24 +28,14 @@ interface Recipient {
   user_id: string;
   email: string;
   country: string | null;
-  enabled_at: string | null;
   unsubscribe_token: string;
   last_sent_week: string | null;
-}
-
-function authorized(req: NextRequest, secret: string): boolean {
-  // Se comparan los hashes: timingSafeEqual exige el mismo largo.
-  const hash = (s: string) => crypto.createHash("sha256").update(s).digest();
-  return crypto.timingSafeEqual(
-    hash(req.headers.get("authorization") ?? ""),
-    hash(`Bearer ${secret}`)
-  );
 }
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return new Response("CRON_SECRET no configurada.", { status: 500 });
-  if (!authorized(req, secret)) return new Response("No autorizado.", { status: 401 });
+  if (!hasBearer(req, secret)) return new Response("No autorizado.", { status: 401 });
   if (!resendConfigured()) return new Response("RESEND_API_KEY no configurada.", { status: 500 });
 
   const admin = getAdminClient();
@@ -61,22 +57,14 @@ export async function GET(req: NextRequest) {
         continue;
       }
       const summary = await loadWeeklySummary(admin, r.user_id, week);
-      // Quien dejó de usar la app deja de recibirlo hasta que vuelva a cargar
-      // horas. Recién activado cuenta como activo, aunque no tenga ninguna.
-      const justEnabled = !!r.enabled_at && r.enabled_at.slice(0, 10) >= activeSince(week.weekStart);
-      if (!summary.active && !justEnabled) {
-        result.skipped++;
-        continue;
-      }
-
-      const unsubscribeUrl = `${SITE_URL}/api/email/unsubscribe?token=${r.unsubscribe_token}`;
+      const unsubscribe = unsubscribeFor(r.unsubscribe_token);
       const sent = await sendEmail({
         to: r.email,
-        ...weeklySummaryEmail(summary, { locale: localeFor(r.country), unsubscribeUrl }),
-        headers: {
-          "List-Unsubscribe": `<${unsubscribeUrl}>`,
-          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-        },
+        ...weeklySummaryEmail(summary, {
+          locale: localeFor(r.country),
+          unsubscribeUrl: unsubscribe.url,
+        }),
+        headers: unsubscribe.headers,
         idempotencyKey: `weekly-email/${r.user_id}/${week.weekStart}`,
       });
       if (!sent.ok) {
@@ -91,7 +79,7 @@ export async function GET(req: NextRequest) {
       result.sent++;
 
       const { error: markError } = await admin
-        .from("weekly_email_settings")
+        .from("email_settings")
         .update({ last_sent_week: week.weekStart })
         .eq("user_id", r.user_id);
       if (markError) {

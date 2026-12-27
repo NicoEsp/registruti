@@ -3,7 +3,8 @@ import { BUTTON_PRIMARY, EMAIL_THEME as T, LINK, emailLayout, heading } from "@/
 import { SITE_URL } from "@/lib/site";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 
-// Baja del resumen semanal con el link del mail, sin iniciar sesión.
+// Baja de los mails (resumen semanal y aviso de primera hora) con el link que
+// llevan al pie, sin iniciar sesión.
 //
 // GET solo muestra la confirmación: los antivirus y las bandejas abren los
 // links por su cuenta y darían de baja a cualquiera. POST da la baja, desde el
@@ -41,7 +42,7 @@ function paragraph(html: string): string {
 function invalidLink(): Response {
   return page(
     "Este link no es válido",
-    paragraph(`Podés apagar el resumen semanal <a href="${SETTINGS_URL}" style="${LINK}">desde Ajustes</a>.`),
+    paragraph(`Podés apagar los mails <a href="${SETTINGS_URL}" style="${LINK}">desde Ajustes</a>.`),
     404
   );
 }
@@ -50,8 +51,8 @@ export async function GET(req: NextRequest) {
   if (!UUID.test(req.nextUrl.searchParams.get("token") ?? "")) return invalidLink();
   // Sin `action`, el formulario vuelve a esta misma URL, con su token.
   return page(
-    "¿Dejar de recibir el resumen semanal?",
-    `${paragraph("Tu cuenta y tus horas quedan igual.")}
+    "¿Dejar de recibir estos mails?",
+    `${paragraph("No te mandamos más el resumen semanal ni recordatorios. Tu cuenta y tus horas quedan igual.")}
 <form method="post" style="margin:24px 0 0;"><button type="submit" style="${BUTTON}">Darme de baja</button></form>`
   );
 }
@@ -61,25 +62,25 @@ export async function POST(req: NextRequest) {
   if (!UUID.test(token)) return invalidLink();
 
   const { data, error } = await getAdminClient()
-    .from("weekly_email_settings")
+    .from("email_settings")
     .update({ enabled: false })
     .eq("unsubscribe_token", token)
     .select("user_id");
   if (error) {
-    console.error(`[weekly-email] baja: ${error.message}`);
+    console.error(`[email] baja: ${error.message}`);
     return page(
       "No pudimos darte de baja",
       paragraph(
-        `Probá de nuevo en un rato o apagalo <a href="${SETTINGS_URL}" style="${LINK}">desde Ajustes</a>.`
+        `Probá de nuevo en un rato o apagalos <a href="${SETTINGS_URL}" style="${LINK}">desde Ajustes</a>.`
       ),
       500
     );
   }
   if (data.length === 0) return invalidLink();
   return page(
-    "Listo, no te llega más",
+    "Listo, no te llegan más",
     paragraph(
-      `Si cambiás de idea, lo volvés a activar <a href="${SETTINGS_URL}" style="${LINK}">en Ajustes</a>.`
+      `Si cambiás de idea, los volvés a activar <a href="${SETTINGS_URL}" style="${LINK}">en Ajustes</a>.`
     )
   );
 }

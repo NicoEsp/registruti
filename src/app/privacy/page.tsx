@@ -94,11 +94,12 @@ export default function PrivacyPage() {
         </p>
 
         <p>
-          Si activás el resumen semanal en Ajustes, lo enviamos con <strong>Resend</strong>. Recibe
-          tu email y el contenido del mail: el total de horas de la semana y el total pendiente de
-          facturar, sin nombres de clientes ni descripciones. No medimos si lo abrís ni en qué
-          enlaces hacés clic. Viene desactivado, y podés darte de baja desde Ajustes o desde el
-          enlace al pie de cada mail.
+          Te enviamos dos mails sobre el uso de tu cuenta: un resumen los viernes, si venís cargando
+          horas, y un único aviso si creaste un cliente y todavía no cargaste ninguna. Salen por{" "}
+          <strong>Resend</strong>, que recibe tu email y el contenido del mail: el resumen lleva el
+          total de horas de la semana y el total pendiente de facturar, sin nombres de clientes ni
+          descripciones. No medimos si los abrís ni en qué enlaces hacés clic. Vienen activados, y
+          podés darte de baja desde Ajustes o desde el enlace al pie de cada mail.
         </p>
 
         <h2>4. Enlaces públicos de facturas</h2>
