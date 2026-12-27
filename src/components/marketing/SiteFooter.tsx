@@ -15,7 +15,7 @@ export default function SiteFooter() {
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
       <div className="mx-auto max-w-6xl px-4 py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-2">
               <Logo size={24} />
@@ -31,9 +31,12 @@ export default function SiteFooter() {
           </div>
 
           {FOOTER_NAV.map((group) => (
-            <nav key={group.title} aria-labelledby={`footer-${group.title.toLowerCase()}`}>
+            <nav
+              key={group.title}
+              aria-labelledby={`footer-${group.title.toLowerCase().replace(/\s+/g, "-")}`}
+            >
               <h2
-                id={`footer-${group.title.toLowerCase()}`}
+                id={`footer-${group.title.toLowerCase().replace(/\s+/g, "-")}`}
                 className="text-xs font-semibold uppercase tracking-wider text-slate-400"
               >
                 {group.title}

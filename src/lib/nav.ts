@@ -48,6 +48,14 @@ export const FOOTER_NAV: { title: string; links: NavLink[] }[] = [
     ],
   },
   {
+    title: "Para quién",
+    links: [
+      { href: "/para/developers-contractors", label: "Developers y contractors" },
+      { href: "/para/consultores", label: "Consultores" },
+      { href: "/para/disenadores-freelance", label: "Diseñadores freelance" },
+    ],
+  },
+  {
     title: "Recursos",
     links: [
       { href: "/cuanto-cobrar-por-hora", label: "Cuánto cobrar por hora" },
