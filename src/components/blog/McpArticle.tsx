@@ -158,7 +158,7 @@ export default function McpArticle() {
       </p>
 
       <h2 id="tools">Qué le podés pedir</h2>
-      <p>El servidor expone 7 herramientas:</p>
+      <p>Con los permisos de ver y de cargar, el servidor expone 8 herramientas:</p>
       <table>
         <thead>
           <tr>

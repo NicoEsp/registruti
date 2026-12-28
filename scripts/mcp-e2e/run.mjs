@@ -797,6 +797,15 @@ async function runTests(mock) {
     assert(done.public_url.endsWith(`/i/${row.share_token}`), done.public_url);
     eq(mock.db().time_entries.filter((t) => t.invoice_id === done.id).length, 3);
 
+    // 0:30 a 1.15 son 0.575: en punto flotante daba 0.57 y la base guarda 0.58.
+    acme.hourly_rate = 1.15;
+    await fetch(`${mock.url}/__test/seed-entries`, {
+      method: "POST",
+      body: JSON.stringify({ entries: [{ client_id: acme.id, entry_date: "2023-05-02", duration_minutes: 30 }] }),
+    });
+    eq(JSON.parse(toolText(await call({ client: "acme", from: "2023-05-01", to: "2023-05-31" }))).amount, 0.58);
+    acme.hourly_rate = 50;
+
     // Reintentar el mismo llamado no duplica el invoice.
     await fails({ ...args, confirm: second.confirmation_code }, "no tiene horas facturables");
     await fails({ client: "umbrella" }, "no tiene tarifa");

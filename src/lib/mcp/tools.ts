@@ -900,9 +900,14 @@ function invoiceError(message: string, client: Client): string {
   if (message.includes("invoice_rate_changed")) {
     return "La tarifa o la moneda del cliente cambió y no se creó el invoice. Pedí un resumen nuevo (sin confirm) y volvé a confirmarlo con el usuario.";
   }
+  if (message.includes("invoice_client_archived")) return archivedMessage(client);
   if (message.includes("invoice_zero_rate")) return zeroRateMessage(client);
   if (message.includes("invoice_client_not_found")) return `El cliente ${client.name} ya no existe.`;
   return `No pude crear el invoice: ${message}`;
+}
+
+function archivedMessage(client: Client): string {
+  return `${client.name} está archivado. Desarchivalo desde Clientes en la app para poder facturarle.`;
 }
 
 function zeroRateMessage(client: Client): string {
@@ -937,7 +942,7 @@ async function createInvoice(userId: string, args: Record<string, unknown>): Pro
 
   const client = resolveClient(await fetchClients(userId), clientRef);
   if (client.archived) {
-    throw new Error(`${client.name} está archivado. Desarchivalo desde Clientes en la app para poder facturarle.`);
+    throw new Error(archivedMessage(client));
   }
   if (client.hourly_rate <= 0) throw new Error(zeroRateMessage(client));
 
@@ -1024,8 +1029,7 @@ async function createInvoice(userId: string, args: Record<string, unknown>): Pro
     p_period_start: from,
     p_period_end: to,
     p_due_date: dueDate,
-    p_entry_ids: entries.map((e) => e.id),
-    p_expected_minutes: minutes,
+    p_entries: entries,
     p_expected_rate: client.hourly_rate,
     p_expected_currency: client.currency,
     p_notes: notes,
