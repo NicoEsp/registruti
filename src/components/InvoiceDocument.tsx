@@ -84,28 +84,32 @@ export default function InvoiceDocument({
         )}
       </div>
 
+      {/* En mobile no entran cuatro columnas: la fecha baja debajo de la descripción. */}
       <table className="mb-6 w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-            <th className="py-2 pr-3">Descripción</th>
-            <th className="py-2 pr-3">Fecha</th>
-            <th className="py-2 pr-3 text-right">Horas</th>
+          <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide max-[374px]:tracking-normal text-slate-500">
+            <th className="py-2 pr-2 sm:pr-3">Descripción</th>
+            <th className="hidden py-2 pr-3 sm:table-cell">Fecha</th>
+            <th className="py-2 pr-2 sm:pr-3 text-right">Horas</th>
             <th className="py-2 text-right">Importe</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
           {entries.map((entry, i) => (
             <tr key={i}>
-              <td className="py-2 pr-3">
+              <td className="py-2 pr-2 sm:pr-3 [overflow-wrap:anywhere]">
                 {entry.description || <span className="italic text-slate-400">Trabajo de consultoría</span>}
+                <span className="block text-xs text-slate-500 sm:hidden">
+                  {formatShortDate(entry.entry_date)}
+                </span>
               </td>
-              <td className="py-2 pr-3 whitespace-nowrap text-slate-500">
+              <td className="hidden py-2 pr-3 whitespace-nowrap text-slate-500 sm:table-cell">
                 {formatShortDate(entry.entry_date)}
               </td>
-              <td className="py-2 pr-3 text-right font-mono">
+              <td className="py-2 pr-2 sm:pr-3 text-right align-top font-mono max-[374px]:text-xs sm:align-middle">
                 {formatDuration(entry.duration_minutes)}
               </td>
-              <td className="py-2 text-right font-mono">
+              <td className="py-2 text-right align-top font-mono max-[374px]:text-xs whitespace-nowrap sm:align-middle">
                 {formatMoney((entry.duration_minutes / 60) * invoice.hourly_rate, invoice.currency)}
               </td>
             </tr>
