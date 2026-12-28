@@ -118,16 +118,16 @@ export default function PrivacyPage() {
           <li>
             <strong>A qué accede la app conectada:</strong> con el permiso de lectura, a tus
             clientes, horas, reportes y facturas, incluido el enlace público de cada factura. Con
-            el permiso de escritura, además puede cargar y editar horas y crear clientes. Solo
-            accede a los datos de tu cuenta.
+            el permiso de escritura, además puede cargar y editar horas, y crear clientes e
+            invoices. Solo accede a los datos de tu cuenta.
           </li>
           <li>
             <strong>Qué recibimos:</strong> los datos de cada pedido que hace el asistente, por
             ejemplo el cliente, la fecha, la duración y la descripción de una carga de horas. Los
             tratamos igual que si los cargaras desde la aplicación. No recibimos tus
-            conversaciones con el asistente ni otros datos de esa app. Los eventos de uso de estas
-            acciones indican que vinieron de un asistente y llevan los mismos datos que los de la
-            aplicación (punto 1).
+            conversaciones con el asistente ni otros datos de esa app. Los eventos de uso de las
+            horas y los clientes indican que vinieron de un asistente y llevan los mismos datos que
+            los de la aplicación (punto 1).
           </li>
           <li>
             <strong>Qué guardamos de la conexión:</strong> el nombre de la app y las direcciones

@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 const SERVER_INFO = {
   name: "registruti",
   title: "Registruti",
-  version: "2.3.0",
+  version: "2.4.0",
   websiteUrl: MCP_BASE_URL,
   icons: [{ src: `${MCP_BASE_URL}/brand/mcp-icon.png`, mimeType: "image/png", sizes: ["256x256"] }],
 };
@@ -150,9 +150,10 @@ async function buildInstructions(access: McpAccess): Promise<string> {
     "Las duraciones aceptan '1:30', '1.5', '90m' o '2h' y se redondean a múltiplos de 15 minutos (mínimo 0:15, máximo 8:00). Al confirmar una carga, repetí cliente, fecha y duración tal como quedaron.",
     "Para corregir una entrada usá update_time_entry con el id que devuelve list_time_entries; las entradas que ya están en una factura no se editan.",
     "Antes de crear un cliente con create_client, fijate en list_clients si ya existe: con el mismo nombre la tool lo rechaza.",
+    "Para crear un invoice llamá a create_invoice sin confirm, mostrale al usuario el resumen (cliente, período, horas, total, vencimiento y notas) y esperá su aprobación antes de llamarla con el código. Al terminar, pasale el número y el link público.",
   ];
   if (!access.scopes.includes("write")) {
-    lines.push("Esta conexión es de solo lectura: podés consultar pero no cargar ni editar horas ni crear clientes.");
+    lines.push("Esta conexión es de solo lectura: podés consultar pero no cargar ni editar horas ni crear clientes o invoices.");
   }
   return lines.join("\n");
 }

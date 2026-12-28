@@ -140,6 +140,10 @@ supabase db push
     con formato y tamaño validados) y `get_public_invoice()` devuelve
     `unbranded` e `issuer.logo` según el plan de quien emitió. **Requerida**
     antes de deployar el código que la acompaña.
+19. `20261228000019_mcp_create_invoice.sql` — crear invoices desde el MCP:
+    `create_invoice_for_user`, que recibe el usuario, verifica que el cliente y
+    las horas sean suyos y llama a `create_invoice`. Solo la ejecuta la service
+    role. Aplicarla antes del deploy: sin ella, la tool `create_invoice` falla.
 
 ### Activar el lifetime access de un usuario
 

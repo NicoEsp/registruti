@@ -22,9 +22,13 @@ export interface ClientBilling {
   uninvoiced: Money;
 }
 
-/** Monto de una duración, redondeado a centavos como en `create_invoice`. */
+/**
+ * Monto de una duración, redondeado a centavos como en `create_invoice`. La
+ * tarifa se pasa a centavos enteros (en la base tiene 2 decimales) para que la
+ * cuenta sea exacta: en punto flotante, 30 minutos a 1.15 daban 0.57 y no 0.58.
+ */
 export function amountFor(minutes: number, rate: number): number {
-  return Math.round((minutes / 60) * rate * 100) / 100;
+  return Math.round((minutes * Math.round(rate * 100)) / 60) / 100;
 }
 
 export function addMoney(into: Money, currency: string, amount: number): void {

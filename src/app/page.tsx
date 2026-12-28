@@ -184,7 +184,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: "¿Puedo cargar horas hablándole a Claude u otro asistente de IA?",
-    a: "Sí. Registruti tiene un servidor MCP (Model Context Protocol) integrado: lo agregás como conector en Claude (web, escritorio o celular), Claude Code, Cursor u otro cliente MCP, autorizás el acceso con tu cuenta y le pedís cosas como “cargá 2 horas de hoy para Acme” o “¿cuántas horas facturables llevo este mes?”. No hay que instalar nada. En el blog hay un tutorial paso a paso.",
+    a: "Sí. Registruti tiene un servidor MCP (Model Context Protocol) integrado: lo agregás como conector en Claude (web, escritorio o celular), Claude Code, Cursor u otro cliente MCP, autorizás el acceso con tu cuenta y le pedís cosas como “cargá 2 horas de hoy para Acme”, “¿cuántas horas facturables llevo este mes?” o “armá el invoice de Acme”. No hay que instalar nada. En el blog hay un tutorial paso a paso.",
   },
   {
     q: "¿Registruti sirve para equipos o empresas?",
@@ -450,8 +450,8 @@ export default function LandingPage() {
               </h3>
               <p className="mt-3 leading-relaxed text-slate-600">
                 Registruti tiene servidor MCP integrado: la conectás con un clic a Claude (web,
-                escritorio o celular), Claude Code o Cursor, y cargás o consultás tus horas desde la
-                conversación, sin abrir la app. No hay que instalar nada ni copiar tokens.
+                escritorio o celular), Claude Code o Cursor, y cargás tus horas o armás un invoice
+                desde la conversación, sin abrir la app. No hay que instalar nada ni copiar tokens.
               </p>
               <p className="mt-5">
                 <Link href="/blog/mcp" className={TEXT_LINK}>
@@ -469,6 +469,7 @@ export default function LandingPage() {
                   "Corregí la entrada de ayer de Acme: fueron 1:30",
                   "¿Cuántas horas facturables llevo este mes?",
                   "¿Qué me falta facturar de Estudio Galley?",
+                  "Armá el invoice de diciembre para Acme",
                   "¿Qué invoices tengo enviados sin cobrar?",
                 ].map((prompt) => (
                   <li key={prompt} className="py-3">

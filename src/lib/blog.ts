@@ -443,10 +443,10 @@ export const POSTS: BlogPost[] = [
     slug: "mcp",
     title: "Cómo conectar Registruti a Claude con MCP",
     description:
-      "Conectá Registruti a Claude (web, escritorio o celular), Claude Code o Cursor con un clic: pegás la URL del servidor MCP, autorizás con tu cuenta y cargás horas o consultás tus reportes por lenguaje natural.",
+      "Conectá Registruti a Claude (web, escritorio o celular), Claude Code o Cursor con un clic: pegás la URL del servidor MCP, autorizás con tu cuenta y cargás horas, consultás reportes y creás invoices por lenguaje natural.",
     date: "21 de julio de 2026",
     dateISO: "2026-07-21",
-    updatedISO: "2026-09-03",
+    updatedISO: "2026-12-28",
     tag: "Integraciones",
     readingMinutes: 7,
     keywords: [
