@@ -26,7 +26,8 @@ create table if not exists public.reminder_recipients (
 );
 
 -- Una fila por recordatorio. Se crea antes de mandarlo, así dos corridas a la
--- vez no lo repiten. `sent_at` nulo: no llegó a salir. Con `due_date` en la
+-- vez no lo repiten. `sent_at` nulo: no hay confirmación de que haya salido, y no
+-- se reintenta para no escribirle dos veces al cliente. Con `due_date` en la
 -- clave, un vencimiento nuevo vuelve a empezar.
 create table if not exists public.invoice_reminder_sends (
   id uuid primary key default gen_random_uuid(),

@@ -63,6 +63,7 @@ async function startMockResend() {
     const request = { path: req.url, headers: req.headers, body: JSON.parse(raw) };
     state.requests.push(request);
     const failure = state.fail(request, state.requests.length);
+    if (failure?.drop) return req.socket.destroy();
     res.writeHead(failure?.status ?? 200, { "content-type": "application/json" });
     res.end(JSON.stringify(failure ? { statusCode: failure.status, name: failure.name, message: "x" } : { id: crypto.randomUUID() }));
   });
@@ -505,6 +506,17 @@ async function run(mock, resend) {
     eq(await reminders(), { status: 500, body: { sent: 0, skipped: 0, failed: 1 } });
     eq(db.invoice_reminder_sends, []);
     resend.state.fail = () => ({ status: 422, name: "validation_error" });
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 1 });
+    eq(db.invoice_reminder_sends.map((s) => s.sent_at), [null]);
+    resend.state.fail = () => null;
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 0 });
+  });
+
+  await test("recordatorios: sin respuesta de Resend no se sabe si salió, y no se repite", async () => {
+    reset();
+    reminder(0);
+    // Un intento sin respuesta alcanza, aunque el siguiente falle con un error claro.
+    resend.state.fail = (_, n) => (n === 1 ? { drop: true } : { status: 500, name: "internal_server_error" });
     eq((await reminders()).body, { sent: 0, skipped: 0, failed: 1 });
     eq(db.invoice_reminder_sends.map((s) => s.sent_at), [null]);
     resend.state.fail = () => null;

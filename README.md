@@ -185,8 +185,9 @@ no lo reciben.
 
 El recordatorio de cobro sale con el nombre comercial del usuario, sin la marca Registruti, y las
 respuestas le llegan a esa persona. Se corta al marcar el invoice como pagado. Cada envío se reserva
-en `invoice_reminder_sends` antes de salir, así dos corridas no lo repiten. Si Resend falla, se
-libera y se reintenta al día siguiente mientras siga en fecha.
+en `invoice_reminder_sends` antes de salir, así dos corridas no lo repiten. Si Resend no
+lo aceptó, se libera y se reintenta al día siguiente mientras siga en fecha. Si no se sabe si salió,
+no se reintenta, para no escribirle dos veces al cliente.
 
 - **Textos:** `COPY`, en `src/lib/email/weeklySummaryEmail.ts`, `src/lib/email/firstHourEmail.ts` y
   `src/lib/email/invoiceReminderEmail.ts`.

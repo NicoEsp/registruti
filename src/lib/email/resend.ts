@@ -38,6 +38,8 @@ export type SendResult =
       quota: boolean;
       /** Resend no acepta este mail (dirección inválida, por ejemplo): reintentar da lo mismo. */
       rejected: boolean;
+      /** Algún intento quedó sin respuesta: el mail pudo haber salido igual. */
+      uncertain: boolean;
       reason: string;
     };
 
@@ -53,6 +55,7 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
   // RESEND_BASE_URL solo se define en la prueba, para apuntar a un Resend de mentira.
   const base = process.env.RESEND_BASE_URL ?? "https://api.resend.com";
   let reason = "";
+  let uncertain = false;
 
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     if (attempt > 1) await sleep(500 * 2 ** (attempt - 2));
@@ -80,6 +83,7 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
     } catch {
       // Red caída o timeout: pudo haber salido igual. La clave evita el duplicado.
       reason = "sin respuesta de Resend";
+      uncertain = true;
       continue;
     }
     if (res.ok) return { ok: true };
@@ -91,14 +95,14 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
     // Misma clave y otro contenido: ese mail ya había salido.
     if (body?.name === "invalid_idempotent_request") return { ok: true };
     if (body?.name === "daily_quota_exceeded" || body?.name === "monthly_quota_exceeded") {
-      return { ok: false, quota: true, rejected: false, reason };
+      return { ok: false, quota: true, rejected: false, uncertain, reason };
     }
     const retryable =
       res.status === 429 || res.status >= 500 || body?.name === "concurrent_idempotent_requests";
     if (!retryable) {
       // Un 400 también puede ser la clave mal cargada: no es culpa del mail.
-      return { ok: false, quota: false, rejected: res.status === 422, reason };
+      return { ok: false, quota: false, rejected: res.status === 422, uncertain, reason };
     }
   }
-  return { ok: false, quota: false, rejected: false, reason };
+  return { ok: false, quota: false, rejected: false, uncertain, reason };
 }

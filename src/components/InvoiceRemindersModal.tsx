@@ -108,7 +108,8 @@ export default function InvoiceRemindersModal({
   }
 
   const email = client.email?.trim();
-  const today = toISODate(new Date());
+  // En UTC, como invoice_reminders_due.
+  const today = new Date().toISOString().slice(0, 10);
 
   /** Lo que falta para poder mandarlos, si falta algo. */
   const missing = !email ? (
@@ -139,7 +140,7 @@ export default function InvoiceRemindersModal({
   function stageStatus({ stage, offset, margin }: (typeof STAGES)[number]): string {
     const send = reminders?.sends.find((s) => s.stage === stage);
     if (send?.sent_at) return `Enviado el ${formatShortDate(toISODate(new Date(send.sent_at)))}`;
-    if (send) return "No se pudo enviar";
+    if (send) return "No se pudo confirmar";
     if (!dueDate) return "";
     const day = addDays(parseISODate(dueDate), offset);
     return toISODate(addDays(day, margin)) < today
@@ -187,8 +188,9 @@ export default function InvoiceRemindersModal({
                   type="date"
                   value={dueDate}
                   min={invoice.issue_date}
+                  disabled={busy}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal focus:border-brand-500 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal focus:border-brand-500 focus:outline-none disabled:opacity-50"
                 />
               </label>
             )}
