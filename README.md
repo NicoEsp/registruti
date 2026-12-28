@@ -16,7 +16,7 @@ Aplicación de seguimiento de horas de consultoría y facturación por cliente, 
 - **Link público por invoice**: cada invoice tiene un link compartible (`/i/<token>`, con token de 128 bits regenerable si se filtra) para que el cliente vea el detalle de horas sin necesidad de cuenta — trazabilidad externa.
 - **Por país**: el perfil guarda el país del emisor (Argentina, Uruguay, Chile, México, ... ) y con eso se adaptan el tipo de ID fiscal (CUIT, RUT, RFC, ...), la moneda sugerida y el formato de los montos.
 - **Conexión MCP**: cada usuario puede generar un token en Ajustes y conectar Registruti a Claude Desktop (o cualquier cliente MCP con header de autorización) para cargar horas y consultar cómo va por lenguaje natural. Ver [Servidor MCP](#servidor-mcp) más abajo.
-- **Planes (freemium + lifetime access)**: el plan gratis incluye hasta 3 clientes activos, con invoices ilimitados; el *lifetime access* (un único pago vía LemonSqueezy) desbloquea clientes ilimitados de por vida. El límite se aplica en la base con un trigger (no solo en el frontend), así que no es salteable desde la consola. Ver [Planes y límites](#planes-y-límites) más abajo.
+- **Planes (freemium + lifetime access)**: el plan gratis incluye hasta 3 clientes activos, con invoices ilimitados; el *lifetime access* (un único pago vía LemonSqueezy) desbloquea clientes ilimitados e invoices con logo propio, sin la marca Registruti, de por vida. El límite se aplica en la base con un trigger (no solo en el frontend), así que no es salteable desde la consola. Ver [Planes y límites](#planes-y-límites) más abajo.
 
 ## Stack
 
@@ -379,6 +379,7 @@ Registruti es **freemium con lifetime access** (pago único, sin suscripción):
 | --- | --- | --- |
 | Clientes activos | hasta **3** | ilimitados |
 | Invoices | ilimitados | ilimitados |
+| Marca en el invoice | pie "Hecho con Registruti" | logo propio, sin la marca |
 | Pago | — | único, para siempre |
 
 Al topar el límite de clientes la UI abre un paywall con el checkout. El tope se

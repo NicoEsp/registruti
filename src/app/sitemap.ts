@@ -19,8 +19,9 @@ import { POSTS } from "@/lib/blog";
 // 26/12: landings /para/* y enlaces internos desde la home y las calculadoras.
 // 27/12: qué incluye el Lifetime, en la home y en /precios. Invoices ilimitados
 // en el plan gratis: home, /precios, comparativas, time tracker gratis y /para/*.
-const HOME_UPDATED = "2026-12-27";
-const PRECIOS_UPDATED = "2026-12-27";
+// 28/12: el Lifetime suma logo propio e invoices sin marca, en la home y /precios.
+const HOME_UPDATED = "2026-12-28";
+const PRECIOS_UPDATED = "2026-12-28";
 const TOGGL_UPDATED = "2026-12-27";
 const CLOCKIFY_UPDATED = "2026-12-27";
 const HARVEST_UPDATED = "2026-12-27";

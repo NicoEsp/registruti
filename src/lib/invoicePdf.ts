@@ -57,6 +57,21 @@ function formatAmount(amount: number): string {
   }).format(amount);
 }
 
+const LOGO_MAX_WIDTH = 45;
+const LOGO_MAX_HEIGHT = 18;
+
+/** Dibuja el logo alineado a la derecha. Si no se puede leer, el PDF sale sin él. */
+function drawLogo(doc: jsPDF, logo: string, rightX: number, top: number): void {
+  try {
+    const { width, height, fileType } = doc.getImageProperties(logo);
+    const scale = Math.min(LOGO_MAX_WIDTH / width, LOGO_MAX_HEIGHT / height);
+    const w = width * scale;
+    doc.addImage(logo, fileType, rightX - w, top, w, height * scale, undefined, "FAST");
+  } catch {
+    /* un logo dañado no tiene que impedir cobrar */
+  }
+}
+
 /**
  * Construye el PDF del invoice replicando el layout de la factura de referencia:
  * título "Invoice", metadatos, "Facturado a", tabla DESCRIPCIÓN/CANTIDAD/IMPORTE
@@ -76,11 +91,15 @@ export function buildInvoicePdf({
   const rightX = pageWidth - marginX;
   let y = 24;
 
-  // Marca (discreta, arriba a la derecha) + título
+  // Arriba a la derecha: el logo del emisor o, en el plan gratis, la marca.
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setTextColor(...MUTED);
-  doc.text(SITE_NAME, rightX, y - 6, { align: "right" });
+  if (issuer?.logo) {
+    drawLogo(doc, issuer.logo, rightX, 14);
+  } else if (!issuer?.unbranded) {
+    doc.setFontSize(10);
+    doc.setTextColor(...MUTED);
+    doc.text(SITE_NAME, rightX, y - 6, { align: "right" });
+  }
 
   doc.setFontSize(30);
   doc.setTextColor(...NAVY);
@@ -305,7 +324,9 @@ export function buildInvoicePdf({
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.text(
-    `Detalle de horas y monto a cobrar, sin validez fiscal. Hecho con ${SITE_NAME} · registruti.app`,
+    issuer?.unbranded
+      ? "Detalle de horas y monto a cobrar, sin validez fiscal."
+      : `Detalle de horas y monto a cobrar, sin validez fiscal. Hecho con ${SITE_NAME} · registruti.app`,
     marginX,
     footerY
   );

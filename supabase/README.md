@@ -135,6 +135,11 @@ supabase db push
     del plan gratis (el trigger de la 6; el de clientes sigue) y suma `p_notes`
     a `create_invoice()`, con un máximo de 1000 caracteres. **Requerida** antes
     de deployar el código que la acompaña: "Nuevo invoice" manda `p_notes`.
+18. `20261228000018_invoice_branding.sql` — logo propio e invoices sin la marca
+    Registruti, para el lifetime access: `profiles.logo` (data URI PNG o JPEG,
+    con formato y tamaño validados) y `get_public_invoice()` devuelve
+    `unbranded` e `issuer.logo` según el plan de quien emitió. **Requerida**
+    antes de deployar el código que la acompaña.
 
 ### Activar el lifetime access de un usuario
 

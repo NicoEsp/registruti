@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { setMoneyLocale } from "@/lib/format";
 import { localeFor } from "@/lib/countries";
 import type { Profile } from "@/lib/types";
+import { fetchIsPro } from "@/lib/plan";
 import { issuerFromProfile, type InvoiceIssuer } from "@/lib/invoiceIssuer";
 
 /**
@@ -16,13 +17,20 @@ export async function fetchProfile(): Promise<Partial<Profile> | null> {
   return data as Partial<Profile>;
 }
 
-/** Datos del emisor (perfil del usuario) para incluir en los invoices. */
+/** País del perfil, sin traer el resto: el logo pesa y esto corre en cada carga. */
+export async function fetchProfileCountry(): Promise<string | null> {
+  const { data, error } = await supabase.from("profiles").select("country").maybeSingle();
+  if (error || !data) return null;
+  return data.country ?? null;
+}
+
+/** Datos del emisor (perfil y plan del usuario) para incluir en los invoices. */
 export async function fetchIssuer(): Promise<InvoiceIssuer | null> {
-  return issuerFromProfile(await fetchProfile());
+  const [profile, pro] = await Promise.all([fetchProfile(), fetchIsPro()]);
+  return issuerFromProfile(profile, pro);
 }
 
 /** Ajusta el locale de formateo de montos al país del perfil. */
 export async function applyProfileMoneyLocale(): Promise<void> {
-  const profile = await fetchProfile();
-  setMoneyLocale(localeFor(profile?.country ?? null));
+  setMoneyLocale(localeFor(await fetchProfileCountry()));
 }

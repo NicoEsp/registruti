@@ -60,7 +60,7 @@ export default function PublicInvoicePage() {
   // El RPC trae el perfil del emisor a partir de la migración 20261023000010;
   // antes de aplicarla la clave no viene y el invoice sale sin "De:", como
   // hasta ahora.
-  const issuer = issuerFromProfile(data.issuer);
+  const issuer = issuerFromProfile(data.issuer, data.unbranded === true);
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-10 print:bg-white print:p-0">

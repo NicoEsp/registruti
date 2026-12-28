@@ -18,7 +18,7 @@ import {
   useOpenParam,
 } from "@/lib/appEvents";
 import { countryFor } from "@/lib/countries";
-import { fetchProfile } from "@/lib/profile";
+import { fetchProfileCountry } from "@/lib/profile";
 import { FREE_CLIENT_LIMIT, isClientLimitError } from "@/lib/plan";
 import { CLIENT_COLORS, CURRENCIES, type Client, type TimeEntry } from "@/lib/types";
 import { formatDuration, formatMoney } from "@/lib/format";
@@ -54,8 +54,8 @@ function Clients() {
   const loadSeq = useRef(0);
 
   useEffect(() => {
-    fetchProfile().then((profile) => {
-      const currency = countryFor(profile?.country ?? null)?.currency;
+    fetchProfileCountry().then((country) => {
+      const currency = countryFor(country)?.currency;
       if (currency) setDefaultCurrency(currency);
     });
   }, []);

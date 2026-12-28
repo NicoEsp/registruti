@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { capture } from "@/lib/analytics";
 import { countryFor } from "@/lib/countries";
-import { fetchProfile } from "@/lib/profile";
+import { fetchProfileCountry } from "@/lib/profile";
 import { isClientLimitError } from "@/lib/plan";
 import { CLIENT_COLORS, type Client } from "@/lib/types";
 
@@ -32,8 +32,7 @@ export async function createClientQuick(input: {
 
   let currency = input.currency;
   if (!currency) {
-    const profile = await fetchProfile();
-    currency = countryFor(profile?.country ?? null)?.currency ?? "USD";
+    currency = countryFor(await fetchProfileCountry())?.currency ?? "USD";
   }
   const hourlyRate =
     input.hourlyRate != null && Number.isFinite(input.hourlyRate) && input.hourlyRate > 0
