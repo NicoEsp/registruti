@@ -33,6 +33,7 @@ export interface Profile {
   address: string | null;
   country: string | null; // código de countries.ts (AR, UY, ..., OTRO)
   payment_details: string | null; // cómo cobrar (alias/CBU, PayPal, Wise…), al pie del invoice
+  logo?: string | null; // data URI PNG/JPEG; sale en los invoices solo con lifetime access
   pro: boolean; // lifetime access: desbloquea los límites del plan gratis
   pro_since: string | null;
   created_at: string;
@@ -72,8 +73,10 @@ export interface PublicInvoice {
    */
   issuer?: Pick<
     Profile,
-    "business_name" | "tax_id" | "email" | "address" | "payment_details"
+    "business_name" | "tax_id" | "email" | "address" | "payment_details" | "logo"
   > | null;
+  /** El emisor tiene lifetime access: el invoice va sin la marca Registruti. */
+  unbranded?: boolean;
   entries: Pick<TimeEntry, "entry_date" | "duration_minutes" | "description">[];
 }
 

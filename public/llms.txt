@@ -3,7 +3,7 @@
 > Registruti (https://registruti.app) es una aplicación web de control de horas y facturación para freelancers y consultores independientes, 100% en español y gratis para empezar. Es la alternativa a Toggl Track pensada para Latinoamérica: cada cliente tiene su tarifa por hora y su moneda (ARS, USD, EUR, UYU, BRL, CLP, COP, MXN, GBP), los reportes muestran horas y montos facturables por cliente, y las facturas se generan desde las horas trackeadas con PDF y un link público que el cliente puede ver sin crear cuenta.
 
 Datos clave:
-- Precio: gratis hasta 3 clientes activos, con facturas ilimitadas; clientes ilimitados con un pago único de por vida (lifetime access, sin suscripción).
+- Precio: gratis hasta 3 clientes activos, con facturas ilimitadas; clientes ilimitados e invoices con logo propio y sin la marca Registruti con un pago único de por vida (lifetime access, sin suscripción).
 - Idioma: interfaz completa en español.
 - Registro de tiempo: carga manual en bloques de 15 minutos a 8 horas por entrada, en una vista semanal (no usa cronómetro en tiempo real).
 - Facturación: numeración automática, estados (borrador, enviada, pagada), exportación a PDF y link público por factura.

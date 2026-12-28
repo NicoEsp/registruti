@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/plan";
 import { COUNTRIES, countryFor, localeFor, validateTaxId } from "@/lib/countries";
 import { setMoneyLocale } from "@/lib/format";
+import { LOGO_ACCEPT, fileToLogo } from "@/lib/logo";
 import { sha256Hex } from "@/lib/crypto";
 import { SITE_URL } from "@/lib/site";
 
@@ -241,6 +242,8 @@ function Settings() {
         <PlanSection />
       </Suspense>
 
+      <BrandingSection />
+
       <WeeklyEmailSection />
 
       <McpSection />
@@ -318,11 +321,11 @@ function PlanSection() {
           <p className="text-sm text-slate-400">Cargando…</p>
         ) : status.pro ? (
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
+            <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
               ★ Lifetime access
             </span>
             <p className="text-sm text-slate-500">
-              Tenés clientes ilimitados. Gracias por bancar el proyecto.
+              Tenés clientes ilimitados e invoices sin la marca Registruti. Gracias por bancar el proyecto.
             </p>
           </div>
         ) : !status.entitlementKnown ? (
@@ -359,6 +362,144 @@ function PlanSection() {
       {showUpgrade && confirmedFree && (
         <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />
       )}
+    </section>
+  );
+}
+
+/** Logo propio en los invoices. Se guarda al elegirlo, aparte del form de arriba. */
+function BrandingSection() {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [status, setStatus] = useState<PlanStatus | null>(null);
+  const [logo, setLogo] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetchPlanStatus(),
+      supabase.from("profiles").select("logo").maybeSingle(),
+    ]).then(([plan, res]) => {
+      if (cancelled) return;
+      setStatus(plan);
+      if (res.error) setError(`No pudimos cargar tu logo: ${res.error.message}`);
+      else setLogo(res.data?.logo ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function save(next: string | null) {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw new Error("No hay sesión activa.");
+    const { error: err } = await supabase
+      .from("profiles")
+      .upsert({ user_id: data.user.id, logo: next });
+    if (err) throw new Error(`No se pudo guardar el logo: ${err.message}`);
+    setLogo(next);
+    showToast(next ? "✓ Logo guardado" : "✓ Logo quitado");
+  }
+
+  async function run(getLogo: () => Promise<string | null>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await save(await getLogo());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo guardar el logo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    // Sin esto, volver a elegir el mismo archivo no dispara el cambio.
+    e.target.value = "";
+    if (file) run(() => fileToLogo(file));
+  }
+
+  return (
+    <section className="mt-8">
+      <h2 className="mb-3 text-sm font-semibold text-slate-700">Tu marca en los invoices</h2>
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        {error && (
+          <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        {status === null ? (
+          <p className="text-sm text-slate-400">Cargando…</p>
+        ) : status.pro ? (
+          <div className="space-y-4">
+            {logo && (
+              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logo}
+                  alt="Tu logo"
+                  className="max-h-16 max-w-[11rem] object-contain"
+                />
+              </div>
+            )}
+            <p className="text-sm text-slate-500">
+              {logo
+                ? "Sale en el PDF y en el link público de todos tus invoices, también en los que ya mandaste."
+                : "Tus invoices ya salen sin la marca Registruti. Subí tu logo para que aparezca en el PDF y en el link público."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={inputRef}
+                type="file"
+                accept={LOGO_ACCEPT}
+                onChange={handleFile}
+                className="hidden"
+                aria-label="Archivo del logo"
+              />
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                disabled={busy}
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+              >
+                {busy ? "Guardando…" : logo ? "Cambiar logo" : "Subir logo"}
+              </button>
+              {logo && (
+                <button
+                  type="button"
+                  onClick={() => run(async () => null)}
+                  disabled={busy}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Quitar
+                </button>
+              )}
+              <span className="text-xs text-slate-400">PNG, JPG o WebP</span>
+            </div>
+          </div>
+        ) : !status.entitlementKnown ? (
+          <p className="text-sm text-slate-500">
+            No pudimos confirmar tu plan. Recargá la página.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            <p className="text-sm text-slate-500">
+              Tus invoices llevan el pie “Hecho con Registruti”. Con el lifetime access salen con
+              tu logo y sin nuestra marca.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowUpgrade(true)}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Usar mi logo
+            </button>
+          </div>
+        )}
+      </div>
+      {showUpgrade && <UpgradeModal reason="branding" onClose={() => setShowUpgrade(false)} />}
     </section>
   );
 }

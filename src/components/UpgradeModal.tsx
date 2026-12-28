@@ -11,12 +11,17 @@ import {
 } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 
-type Reason = "clients" | "general";
+type Reason = "clients" | "branding" | "general";
 
 const COPY: Record<Reason, { title: string; blocked: string }> = {
   clients: {
     title: "Llegaste al límite de clientes",
     blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes activos. Podés archivar uno para liberar lugar, o desbloquear clientes ilimitados de por vida.`,
+  },
+  branding: {
+    title: "Invoices con tu marca",
+    blocked:
+      "En el plan gratis, los invoices llevan el pie “Hecho con Registruti”. Con el lifetime access van con tu logo y sin nuestra marca.",
   },
   general: {
     title: "Registruti, para siempre",
@@ -26,6 +31,7 @@ const COPY: Record<Reason, { title: string; blocked: string }> = {
 
 const BENEFITS = [
   "Clientes ilimitados",
+  "Tu logo en los invoices, sin la marca Registruti",
   "Un único pago, acceso para siempre — sin suscripción",
   "Mejoras de las funciones incluidas",
 ];

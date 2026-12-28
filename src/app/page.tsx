@@ -149,7 +149,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: "¿Cuánto cuesta Registruti?",
-    a: `El plan gratis no vence nunca e incluye todas las funcionalidades —tracker, reportes, invoices en PDF con link público y conexión MCP— con invoices ilimitados y un tope de 3 clientes activos. Si necesitás más, el lifetime access desbloquea clientes ilimitados con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} de por vida: no hay suscripción mensual ni anual.`,
+    a: `El plan gratis no vence nunca e incluye tracker, reportes, invoices ilimitados en PDF con link público y conexión MCP, con un tope de 3 clientes activos. El lifetime access desbloquea clientes ilimitados e invoices con tu logo y sin la marca Registruti, con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} de por vida: no hay suscripción mensual ni anual.`,
   },
   {
     q: "¿Cómo llevo el control de horas como freelancer?",
@@ -534,7 +534,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-4 leading-relaxed text-slate-600">
               El plan gratis no vence. El lifetime access se paga una vez, desde la app y cuando lo
-              necesites, y desbloquea clientes ilimitados.
+              necesites: clientes ilimitados e invoices con tu logo, sin la marca Registruti.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               Como referencia, Toggl Track Starter cuesta USD 108 por año, todos los años.
@@ -582,6 +582,7 @@ export default function LandingPage() {
                 {[
                   "Todo lo del plan gratis",
                   "Clientes activos ilimitados",
+                  "Tu logo en los invoices, sin la marca Registruti",
                   "Mejoras de las funciones incluidas",
                   "Se paga una vez y no se renueva",
                 ].map((item) => (

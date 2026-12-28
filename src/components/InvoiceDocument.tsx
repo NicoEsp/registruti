@@ -24,7 +24,7 @@ export default function InvoiceDocument({
   clientEmail?: string | null;
   entries: EntryRow[];
   issuer?: InvoiceIssuer | null;
-  /** Destino del pie "Hecho con Registruti". Sin esto va como texto, sin link. */
+  /** Destino del pie "Hecho con Registruti" (no sale si el emisor tiene lifetime access). Sin esto va como texto, sin link. */
   brandHref?: string;
 }) {
   const showIssuer = hasIssuerData(issuer);
@@ -34,6 +34,14 @@ export default function InvoiceDocument({
     <div className="print-page rounded-paper border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <div className="mb-8 flex items-start justify-between">
         <div>
+          {issuer?.logo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={issuer.logo}
+              alt={issuer.businessName ? `Logo de ${issuer.businessName}` : "Logo"}
+              className="mb-4 max-h-16 max-w-[11rem] object-contain object-left"
+            />
+          )}
           <h1 className="text-2xl font-semibold tracking-tight">Invoice</h1>
           <p className="mt-1 font-mono text-sm text-slate-500">{invoice.invoice_number}</p>
         </div>
@@ -139,7 +147,7 @@ export default function InvoiceDocument({
           diga el propio documento, para quien lo emite y para quien lo recibe. */}
       <p className="mt-8 text-[11px] text-slate-400">
         Detalle de horas y monto a cobrar, sin validez fiscal.{" "}
-        {brandHref ? (
+        {issuer?.unbranded ? null : brandHref ? (
           <a
             href={brandHref}
             target="_blank"
