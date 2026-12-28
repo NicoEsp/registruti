@@ -81,6 +81,7 @@ export default function PreciosPage() {
                 "Todo lo del plan gratis",
                 "Clientes activos ilimitados",
                 "Tu logo en los invoices, sin la marca Registruti",
+                "Recordatorios de cobro por email a tus clientes",
                 "Mejoras de las funciones incluidas",
                 "Sin mensualidad, sin renovaciones",
               ].map((item) => (
@@ -132,7 +133,7 @@ export default function PreciosPage() {
               },
               {
                 q: "¿Puedo probar el Lifetime antes de pagar?",
-                a: "Con el plan gratis probás el tracker, los reportes, los invoices en PDF y la conexión MCP sin tarjeta, con hasta 3 clientes activos. El Lifetime suma clientes ilimitados y tu logo en los invoices, sin la marca Registruti.",
+                a: "Con el plan gratis probás el tracker, los reportes, los invoices en PDF y la conexión MCP sin tarjeta, con hasta 3 clientes activos. El Lifetime suma clientes ilimitados, recordatorios de cobro por email y tu logo en los invoices, sin la marca Registruti.",
               },
               {
                 q: "¿Qué pasa si no me gusta después de pagar?",

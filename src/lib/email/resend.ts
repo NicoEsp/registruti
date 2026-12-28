@@ -1,13 +1,27 @@
 // Envío de mails por la API de Resend. Sin SDK, igual que con PostHog
 // (analyticsServer.ts): es un solo POST. Solo servidor.
 
-/** Dominio verificado en Resend. Las respuestas llegan al contacto de siempre. */
-const FROM = "Registruti <hola@registruti.app>";
+/** Dominio verificado en Resend. Sin `replyTo`, las respuestas llegan al contacto de siempre. */
+const FROM_ADDRESS = "hola@registruti.app";
+const MAX_FROM_NAME = 60;
+
+/** El nombre lo escribe el usuario: sin comillas ni saltos no puede tocar la dirección. */
+function from(name?: string): string {
+  const clean = name
+    ?.replace(/[\p{C}"\\<>]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return `Registruti <${FROM_ADDRESS}>`;
+  return `"${Array.from(clean).slice(0, MAX_FROM_NAME).join("").trim()}" <${FROM_ADDRESS}>`;
+}
 
 const ATTEMPTS = 3;
 
 export interface EmailMessage {
   to: string;
+  /** Nombre de quien manda. Por defecto, Registruti. La dirección no cambia. */
+  fromName?: string;
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;
@@ -53,8 +67,9 @@ export async function sendEmail(message: EmailMessage): Promise<SendResult> {
           "idempotency-key": message.idempotencyKey,
         },
         body: JSON.stringify({
-          from: FROM,
+          from: from(message.fromName),
           to: [message.to],
+          reply_to: message.replyTo,
           subject: message.subject,
           html: message.html,
           text: message.text,

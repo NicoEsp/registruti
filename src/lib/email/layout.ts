@@ -63,6 +63,8 @@ export function emailFooter(why: string, unsubscribeUrl: string): { html: string
   };
 }
 
+const HEADER = `color:${T.slate800};font-family:${FONT_SANS};font-size:18px;line-height:30px;font-weight:600;letter-spacing:-0.025em;`;
+
 /**
  * Documento completo. `body` y `footer` son HTML ya armado: todo texto variable
  * que lleven tiene que pasar antes por `escapeHtml`.
@@ -72,17 +74,23 @@ export function emailLayout({
   preheader,
   body,
   footer,
+  sender,
 }: {
   title: string;
   /** Lo que la bandeja muestra al lado del asunto. */
   preheader?: string;
   body: string;
   footer?: string;
+  /** Quién escribe, si no es Registruti: va en lugar de nuestra marca. */
+  sender?: string;
 }): string {
   // El relleno evita que la bandeja complete el preheader con el resto del mail.
   const hidden = preheader
     ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}${"&#847;&zwnj;&nbsp;".repeat(60)}</div>`
     : "";
+  const header = sender
+    ? `<span style="${HEADER}">${escapeHtml(sender)}</span>`
+    : `<a href="${SITE_URL}" style="text-decoration:none;${HEADER}"><img src="${SITE_URL}/brand/isotipo.png" width="17" height="30" alt="" style="display:inline-block;vertical-align:middle;border:0;margin-right:8px;"><span style="vertical-align:middle;">Registruti</span></a>`;
   return `<!DOCTYPE html>
 <html lang="es" dir="ltr">
 <head>
@@ -116,7 +124,7 @@ ${hidden}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
 <tr>
 <td style="padding:0 0 20px;">
-<a href="${SITE_URL}" style="text-decoration:none;color:${T.slate800};font-family:${FONT_SANS};font-size:18px;line-height:30px;font-weight:600;letter-spacing:-0.025em;"><img src="${SITE_URL}/brand/isotipo.png" width="17" height="30" alt="" style="display:inline-block;vertical-align:middle;border:0;margin-right:8px;"><span style="vertical-align:middle;">Registruti</span></a>
+${header}
 </td>
 </tr>
 <tr>

@@ -170,27 +170,35 @@ que correr antes de tocar cualquier cosa del MCP.
 
 ## Mails
 
-Salen por [Resend](https://resend.com/) desde `hola@registruti.app` y vienen activos para todas las
-cuentas.
+Salen por [Resend](https://resend.com/) desde `hola@registruti.app`. Los dos primeros vienen activos
+para todas las cuentas; los recordatorios de cobro se activan por invoice y son del lifetime access.
 
 | Mail | Cuándo | A quién | Lo dispara |
 | --- | --- | --- | --- |
 | Resumen semanal | Viernes 20:00 UTC (17:00 en Buenos Aires), con una segunda pasada el sábado 13:00 UTC para quien quedó afuera | Quien cargó horas en las últimas cuatro semanas, o lo prendió a mano en ese plazo | Cron de `vercel.json` → `/api/cron/weekly-email` |
 | Primera hora | 3 h después de crear el primer cliente, una sola vez | Quien nunca cargó tiempo | `pg_cron` cada 10 minutos → `/api/cron/first-hour-email` |
+| Recordatorio de cobro | 3 días antes del vencimiento, ese día y 7 días después, a las 14:00 UTC (11:00 en Buenos Aires) | El cliente de un invoice enviado, con los recordatorios activos | Cron de `vercel.json` → `/api/cron/invoice-reminders` |
 
 El de primera hora sale de la base porque el cron de Vercel en el plan Hobby corre una vez por día.
 Deja de insistir a las 27 horas: las cuentas que ya estaban sin horas antes de aplicar la migración
 no lo reciben.
 
-- **Textos:** `COPY`, en `src/lib/email/weeklySummaryEmail.ts` y `src/lib/email/firstHourEmail.ts`.
+El recordatorio de cobro sale con el nombre comercial del usuario, sin la marca Registruti, y las
+respuestas le llegan a esa persona. Se corta al marcar el invoice como pagado. Cada envío se reserva
+en `invoice_reminder_sends` antes de salir, así dos corridas no lo repiten. Si Resend falla, se
+libera y se reintenta al día siguiente mientras siga en fecha.
+
+- **Textos:** `COPY`, en `src/lib/email/weeklySummaryEmail.ts`, `src/lib/email/firstHourEmail.ts` y
+  `src/lib/email/invoiceReminderEmail.ts`.
 - **Montos:** salen de `src/lib/billing.ts`, igual que en Reportes.
 - **Estilo:** `src/lib/email/layout.ts` repite en hex los tokens de `globals.css`, porque los
   clientes de mail no leen variables de CSS. Si cambia uno, hay que cambiar el otro (la prueba lo
   controla). Zilla Slab se sirve desde `public/brand/`; Gmail y Outlook no bajan fuentes y muestran
   el fallback.
-- **Baja:** un solo interruptor para los dos, en Ajustes, en el link al pie y en el botón del
+- **Baja:** un solo interruptor para el resumen y el aviso de primera hora, en Ajustes, en el link al pie y en el botón del
   cliente de mail (`List-Unsubscribe`). Los dos últimos van a `/api/email/unsubscribe`, sin iniciar
-  sesión.
+  sesión. La del recordatorio de cobro la da el cliente en `/api/email/reminders/unsubscribe` y corta
+  todos los de ese usuario.
 
 **Env vars en Vercel** (solo Production, así un preview nunca manda mails):
 
@@ -201,7 +209,8 @@ CRON_SECRET=...      # texto al azar; Vercel lo manda solo al llamar al cron
 
 El aviso de primera hora usa otro secreto, que la migración genera sola en `app_config`.
 
-Requiere las migraciones `20261227000015_weekly_email.sql` y `20261227000016_first_hour_email.sql`.
+Requiere las migraciones `20261227000015_weekly_email.sql`, `20261227000016_first_hour_email.sql` y
+`20261228000020_invoice_reminders.sql`.
 Para probar el resumen en producción: *Run* en Vercel → Settings → Cron Jobs. Les llega a todos los
 que les toque, y cuenta como el envío de esa semana.
 
@@ -312,6 +321,7 @@ no está en esa unión, no compila.
 | `calculator_cta_clicked` | CTA de `/cuanto-cobrar-por-hora` (salida a `/login`) | — (a propósito: la página promete que lo calculado no sale del navegador) |
 | `hours_calculator_cta_clicked` | CTA de `/calculadora-de-horas-trabajadas` (salida a `/login`) | — (misma razón) |
 | `client_created` | wizard de bienvenida, alta en Clientes y alta al vuelo desde el tracker o el registro rápido | `source` (`onboarding` / `clients` / `tracker` / `quick_add`), `currency`, `has_rate` |
+| `invoice_reminders_toggled` | detalle del invoice, al activar o apagar los recordatorios de cobro | `enabled` |
 | `invoice_viewed` | enlace público `/i/[token]`, lo abre el cliente del usuario | `status`, `currency` |
 
 Más `$pageview` por navegación (a mano: con el App Router el automático solo
@@ -381,6 +391,7 @@ Registruti es **freemium con lifetime access** (pago único, sin suscripción):
 | Clientes activos | hasta **3** | ilimitados |
 | Invoices | ilimitados | ilimitados |
 | Marca en el invoice | pie "Hecho con Registruti" | logo propio, sin la marca |
+| Recordatorios de cobro | — | por email, a tu cliente |
 | Pago | — | único, para siempre |
 
 Al topar el límite de clientes la UI abre un paywall con el checkout. El tope se
