@@ -3,9 +3,8 @@
 import { downloadInvoicePdf, type InvoicePdfData } from "@/lib/invoicePdf";
 
 /**
- * Botones de acción de una factura (descargar PDF / imprimir), compartidos entre
- * la vista autenticada y el link público. Se renderizan como fragmento para
- * integrarse con el layout de botones de cada página.
+ * Botones del link público de un invoice (descargar PDF / imprimir). La vista
+ * autenticada tiene los suyos, con "Imprimir" dentro del menú de más acciones.
  */
 export default function InvoiceActions(props: InvoicePdfData) {
   return (

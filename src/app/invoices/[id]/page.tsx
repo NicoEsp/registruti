@@ -7,12 +7,12 @@ import AppShell from "@/components/AppShell";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import InvoiceDocument from "@/components/InvoiceDocument";
-import InvoiceActions from "@/components/InvoiceActions";
+import ActionMenu from "@/components/ActionMenu";
 import { supabase } from "@/lib/supabase";
 import { showToast } from "@/lib/appEvents";
 import { fetchIssuer } from "@/lib/profile";
 import { fetchInvoiceEntries } from "@/lib/invoiceEntries";
-import type { InvoiceIssuer } from "@/lib/invoicePdf";
+import { downloadInvoicePdf, type InvoiceIssuer } from "@/lib/invoicePdf";
 import {
   MAX_INVOICE_NOTES,
   type Client,
@@ -21,6 +21,9 @@ import {
   type TimeEntry,
 } from "@/lib/types";
 import { invoiceStatusLabel, invoiceStatusStyle } from "@/lib/invoiceStatus";
+
+const ACTION_CLASS =
+  "flex h-10 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 text-sm sm:h-[34px] sm:flex-none";
 
 export default function InvoiceDetailPage() {
   return (
@@ -135,7 +138,7 @@ function InvoiceDetail() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="no-print mb-6 flex flex-wrap items-center gap-3">
+      <div className="no-print mb-6 flex flex-wrap items-center gap-x-3 gap-y-4 sm:gap-x-2">
         <Link href="/invoices" className="text-sm text-slate-500 hover:text-slate-800">
           ← Invoices
         </Link>
@@ -144,11 +147,13 @@ function InvoiceDetail() {
         >
           {invoiceStatusLabel(invoice)}
         </span>
-        <div className="ml-auto flex flex-wrap gap-2">
+        {/* A la vista, lo que se hace con cada invoice; el resto va en el menú.
+            En mobile el menú queda arriba y los botones ocupan su propia fila. */}
+        <div className="order-last flex w-full gap-2 sm:order-none sm:ml-auto sm:w-auto">
           {invoice.status === "draft" && (
             <button
               onClick={() => updateStatus("sent")}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+              className={`${ACTION_CLASS} border border-slate-300 bg-white hover:bg-slate-50`}
             >
               Marcar enviado
             </button>
@@ -156,45 +161,48 @@ function InvoiceDetail() {
           {invoice.status === "sent" && (
             <button
               onClick={() => updateStatus("paid")}
-              className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-700 hover:bg-emerald-100"
+              className={`${ACTION_CLASS} border border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100`}
             >
               Marcar pagado
             </button>
           )}
           <button
             onClick={copyPublicLink}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+            title="Copiar el link público"
+            className={`${ACTION_CLASS} min-w-[6.5rem] border border-slate-300 bg-white hover:bg-slate-50`}
           >
-            {copied ? "¡Copiado!" : "Copiar link público"}
+            {copied ? "¡Copiado!" : "Copiar link"}
           </button>
           <button
-            onClick={() => setConfirmingRegen(true)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
-            title="Genera un link nuevo e invalida el anterior"
+            onClick={() =>
+              downloadInvoicePdf({
+                invoice,
+                clientName: client.name,
+                clientContact: client.contact_name,
+                clientEmail: client.email,
+                entries,
+                issuer,
+              })
+            }
+            aria-label="Descargar PDF"
+            className={`${ACTION_CLASS} bg-brand-600 font-medium text-white hover:bg-brand-700`}
           >
-            Regenerar link
-          </button>
-          <button
-            onClick={() => setEditingNotes(true)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
-          >
-            {invoice.notes ? "Editar notas" : "Agregar notas"}
-          </button>
-          <InvoiceActions
-            invoice={invoice}
-            clientName={client.name}
-            clientContact={client.contact_name}
-            clientEmail={client.email}
-            entries={entries}
-            issuer={issuer}
-          />
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
-          >
-            Eliminar
+            <span className="hidden sm:inline">Descargar&nbsp;</span>PDF
           </button>
         </div>
+        <ActionMenu
+          label="Más acciones"
+          className="ml-auto sm:ml-0"
+          items={[
+            {
+              label: invoice.notes ? "Editar notas" : "Agregar notas",
+              onSelect: () => setEditingNotes(true),
+            },
+            { label: "Imprimir", onSelect: () => window.print() },
+            { label: "Regenerar link público", onSelect: () => setConfirmingRegen(true) },
+            { label: "Eliminar invoice", onSelect: () => setConfirmingDelete(true), danger: true },
+          ]}
+        />
       </div>
 
       <InvoiceDocument
