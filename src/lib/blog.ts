@@ -62,6 +62,7 @@ export const POSTS: BlogPost[] = [
       "Respuestas cortas a cómo facturarle a un cliente extranjero: invoice y factura E, monotributo, datos de cobro y qué hace el plan gratis.",
     date: "17 de diciembre de 2026",
     dateISO: "2026-12-17",
+    updatedISO: "2026-12-27",
     tag: "Facturación",
     readingMinutes: 7,
     keywords: [
@@ -96,7 +97,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿cuál es el mejor generador de facturas gratis para freelancers que les facturan a clientes del exterior?",
-        a: "Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos y 4 invoices, con tarifa y moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.",
+        a: "Depende de qué necesites. Si querés que el invoice salga de tus horas, Registruti lo hace gratis: sin vencimiento ni tarjeta, hasta 3 clientes activos e invoices ilimitados, con tarifa y moneda por cliente (13 monedas, entre ellas USD). No emite factura fiscal.",
       },
       {
         q: "¿El invoice de Registruti es una factura con validez fiscal?",
@@ -226,7 +227,7 @@ export const POSTS: BlogPost[] = [
       "Qué datos lleva un invoice para un cliente del exterior, en qué se diferencia de la factura C y de la E, y cómo indicar cómo te pagan.",
     date: "10 de diciembre de 2026",
     dateISO: "2026-12-10",
-    updatedISO: "2026-12-14",
+    updatedISO: "2026-12-27",
     tag: "Facturación",
     readingMinutes: 8,
     // El término "factura E" lo trabaja la guía de ARCA. Acá la intención es
@@ -263,7 +264,7 @@ export const POSTS: BlogPost[] = [
       },
       {
         q: "¿El invoice tiene que llevar el ID impositivo del cliente?",
-        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) no son un campo de ese formulario. En la factura E, ARCA no exige el ID impositivo siempre: para el sistema alcanza con el país. Conviene incluirlo igual, para que tu cliente pueda usar el comprobante en su contabilidad. Si también lo quiere junto con el invoice, va en el mail con el PDF o el link. No hay un campo de notas, y una línea de horas extra cambiaría el total.",
+        a: "El invoice de Registruti tiene nombre, contacto y mail del cliente. El domicilio y el ID impositivo (VAT, EIN, RFC, NIF) no son un campo de ese formulario. En la factura E, ARCA no exige el ID impositivo siempre: para el sistema alcanza con el país. Conviene incluirlo igual, para que tu cliente pueda usar el comprobante en su contabilidad. Si también lo quiere en el invoice, cargalo en Notas: aparece en el PDF y en el link público.",
       },
     ],
   },
@@ -348,7 +349,7 @@ export const POSTS: BlogPost[] = [
       "Comparamos 6 alternativas a Toggl Track con precios reales, idioma y facturación incluida, en una tabla para elegir rápido.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Comparativas",
     readingMinutes: 9,
     // Intención de listicle/comparativa (plural). El término comercial en
@@ -376,7 +377,7 @@ export const POSTS: BlogPost[] = [
       "Comparativa de time trackers para freelancers: cuáles están en español, cuánto salen hoy y cuáles sirven para registrar horas y facturar.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Comparativas",
     readingMinutes: 8,
     keywords: [
@@ -397,7 +398,7 @@ export const POSTS: BlogPost[] = [
       "Cómo llevar el registro de horas trabajadas por cliente sin que se escape nada, con una planilla gratis para descargar y cuándo conviene pasar a una app.",
     date: "22 de julio de 2026",
     dateISO: "2026-07-22",
-    updatedISO: "2026-12-11",
+    updatedISO: "2026-12-27",
     tag: "Guías",
     readingMinutes: 11,
     // Para "control de horas trabajadas" Google no muestra guías: muestra

@@ -1,10 +1,9 @@
 import { supabase } from "@/lib/supabase";
 
-// Límites del plan gratis. Deben coincidir con free_client_limit() /
-// free_invoice_limit() de la migración 20260721000006_pricing_limits.sql
-// (la base es la fuente de verdad; esto es solo para la UX).
+// Límite del plan gratis. Debe coincidir con free_client_limit() de la migración
+// 20260721000006_pricing_limits.sql (la base es la fuente de verdad; esto es
+// solo para la UX). Los invoices no tienen tope.
 export const FREE_CLIENT_LIMIT = 3;
-export const FREE_INVOICE_LIMIT = 4;
 
 // URL base del checkout del lifetime access en LemonSqueezy (el "buy link" del
 // producto). Es pública, así que va hardcodeada como default; se puede
@@ -45,7 +44,6 @@ export interface PlanStatus {
   entitlementKnown: boolean;
   /** null si la consulta de conteo falló. 0 es un cero real. */
   activeClients: number | null;
-  invoices: number | null;
 }
 
 /**
@@ -72,19 +70,17 @@ export async function fetchIsPro(): Promise<boolean> {
  * Estado del plan del usuario: si tiene lifetime access y cuánto lleva usado.
  */
 export async function fetchPlanStatus(): Promise<PlanStatus> {
-  const [entitlement, clientsRes, invoicesRes] = await Promise.all([
+  const [entitlement, clientsRes] = await Promise.all([
     readProEntitlement(),
     supabase
       .from("clients")
       .select("id", { count: "exact", head: true })
       .eq("archived", false),
-    supabase.from("invoices").select("id", { count: "exact", head: true }),
   ]);
   return {
     pro: entitlement === true,
     entitlementKnown: entitlement !== null,
     activeClients: countResult(clientsRes),
-    invoices: countResult(invoicesRes),
   };
 }
 
@@ -95,10 +91,6 @@ function countResult(res: { count: number | null; error: { message: string } | n
 
 export function clientsAtLimit(status: PlanStatus): boolean {
   return !status.pro && status.activeClients !== null && status.activeClients >= FREE_CLIENT_LIMIT;
-}
-
-export function invoicesAtLimit(status: PlanStatus): boolean {
-  return !status.pro && status.invoices !== null && status.invoices >= FREE_INVOICE_LIMIT;
 }
 
 /**
@@ -123,8 +115,4 @@ export function buildCheckoutUrl(userId: string | null, email: string | null): s
 // para distinguirlo de un error genérico y abrir el paywall en vez de un cartel rojo.
 export function isClientLimitError(message?: string | null): boolean {
   return !!message && message.includes("plan_limit_clients");
-}
-
-export function isInvoiceLimitError(message?: string | null): boolean {
-  return !!message && message.includes("plan_limit_invoices");
 }

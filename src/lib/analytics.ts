@@ -94,9 +94,9 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  * - `purchase_completed` — el webhook de Lemon Squeezy registró un pago de
  *   lifetime (no un reintento ni un reembolso). Sale del servidor.
  * - `usage_meter_viewed` — se mostró el medidor del plan gratis. Una vez por
- *   vista de /clients, /invoices o /tracker. `clients_used` e `invoices_used`.
- * - `upgrade_nudge_shown` — aviso suave antes del último invoice
- *   (`last_invoice`) o al querer un cliente con los 3 en uso (`clients_full`).
+ *   vista de /clients, /invoices o /tracker. `clients_used`.
+ * - `upgrade_nudge_shown` — aviso suave al querer un cliente con los 3 en uso
+ *   (`clients_full`).
  * - `upgrade_nudge_clicked` — clic en "Desbloquear Lifetime" de ese aviso.
  *   Mismo `trigger`. El modal que se abre después sigue con `paywall_shown`.
  * - `price_currency_toggled` — el usuario cambió el toggle ARS/USD del Lifetime.

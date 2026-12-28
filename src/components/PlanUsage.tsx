@@ -5,13 +5,12 @@ import LifetimePrice from "@/components/LifetimePrice";
 import { capture } from "@/lib/analytics";
 import {
   FREE_CLIENT_LIMIT,
-  FREE_INVOICE_LIMIT,
   fetchPlanStatus,
   type PlanStatus,
 } from "@/lib/plan";
 import Modal from "@/components/Modal";
 
-export type UpgradeNudgeTrigger = "last_invoice" | "clients_full";
+export type UpgradeNudgeTrigger = "clients_full";
 
 /** Plan gratis confirmado. Un error de `is_pro_self` no cuenta: no es Lifetime ni free. */
 export function isConfirmedFree(status: PlanStatus | null): status is PlanStatus {
@@ -52,56 +51,42 @@ export function usePlanStatus(revision = 0): {
 export function UsageMeter({
   status,
   clientsUsed,
-  invoicesUsed,
   clientsPending = false,
-  invoicesPending = false,
   onUpgrade,
   className = "mt-2",
 }: {
   status: PlanStatus | null;
   /** Si la página ya tiene el conteo cargado, pisa el del plan. */
   clientsUsed?: number;
-  invoicesUsed?: number;
   /** true mientras la página todavía puede pasar un conteo propio. */
   clientsPending?: boolean;
-  invoicesPending?: boolean;
   onUpgrade: () => void;
   className?: string;
 }) {
   const viewed = useRef(false);
   const clients = typeof clientsUsed === "number" ? clientsUsed : (status?.activeClients ?? null);
-  const invoices = typeof invoicesUsed === "number" ? invoicesUsed : (status?.invoices ?? null);
   const visible = isConfirmedFree(status);
   // Pendiente: el número que ya tenemos es de la recarga anterior. No se muestra
   // como si fuera el actual. Un null sin pendiente es un conteo que falló.
   const clientsReady = !clientsPending && (typeof clients === "number" || clients === null);
-  const invoicesReady = !invoicesPending && (typeof invoices === "number" || invoices === null);
 
   useEffect(() => {
-    if (!visible || !clientsReady || !invoicesReady || viewed.current) return;
+    if (!visible || !clientsReady || viewed.current) return;
     viewed.current = true;
-    capture("usage_meter_viewed", { clients_used: clients, invoices_used: invoices });
-  }, [visible, clientsReady, invoicesReady, clients, invoices]);
+    capture("usage_meter_viewed", { clients_used: clients });
+  }, [visible, clientsReady, clients]);
 
   if (!visible) return null;
 
-  const parts = [
-    clientsReady
-      ? clients === null
-        ? "no pudimos contar los clientes"
-        : `${clients} de ${FREE_CLIENT_LIMIT} clientes`
-      : null,
-    invoicesReady
-      ? invoices === null
-        ? "no pudimos contar los invoices"
-        : `${invoices} de ${FREE_INVOICE_LIMIT} invoices`
-      : null,
-  ].filter((part): part is string => part !== null);
-  if (parts.length === 0) parts.push("actualizando");
+  const usage = !clientsReady
+    ? "actualizando"
+    : clients === null
+      ? "no pudimos contar los clientes"
+      : `${clients} de ${FREE_CLIENT_LIMIT} clientes`;
 
   return (
     <p className={`text-sm leading-relaxed text-slate-600 ${className}`}>
-      Plan gratis · {parts.join(" · ")}
+      Plan gratis · {usage}
       {" · "}
       <button
         type="button"
@@ -115,8 +100,7 @@ export function UsageMeter({
 }
 
 /**
- * Aviso antes del último invoice, o al intentar un cliente cuando ya están
- * los tres en uso. No bloquea: "Seguir gratis" sigue el camino de siempre.
+ * Aviso al intentar un cliente cuando ya están los tres en uso. No bloquea: "Seguir gratis" sigue el camino de siempre.
  */
 export function UpgradeNudge({
   trigger,
@@ -126,7 +110,7 @@ export function UpgradeNudge({
 }: {
   trigger: UpgradeNudgeTrigger;
   onUpgrade: () => void;
-  /** "Seguir gratis": en invoices abre el alta; en clientes cierra sin crear. */
+  /** "Seguir gratis": cierra sin crear. */
   onContinue: () => void;
   onClose: () => void;
 }) {
@@ -137,10 +121,7 @@ export function UpgradeNudge({
     capture("upgrade_nudge_shown", { trigger });
   }, [trigger]);
 
-  const copy =
-    trigger === "last_invoice"
-      ? "Te queda 1 invoice del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre."
-      : `Ya usás los ${FREE_CLIENT_LIMIT} clientes del plan gratis. Con Lifetime tenés clientes e invoices ilimitados para siempre.`;
+  const copy = `Ya usás los ${FREE_CLIENT_LIMIT} clientes del plan gratis. Con Lifetime tenés clientes ilimitados para siempre.`;
 
   return (
     <Modal title="Plan gratis" onClose={onClose}>

@@ -131,6 +131,10 @@ supabase db push
     con `pg_net` a `/api/cron/first-hour-email` solo si hay a quién mandarle, y
     genera el secreto de esa llamada en `app_config` (`email_cron_secret`).
     Para frenarlo: `select cron.unschedule('first_hour_email');`
+17. `20261227000017_unlimited_invoices_and_notes.sql` — saca el tope de invoices
+    del plan gratis (el trigger de la 6; el de clientes sigue) y suma `p_notes`
+    a `create_invoice()`, con un máximo de 1000 caracteres. **Requerida** antes
+    de deployar el código que la acompaña: "Nuevo invoice" manda `p_notes`.
 
 ### Activar el lifetime access de un usuario
 

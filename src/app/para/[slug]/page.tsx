@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import UseCasePage from "@/components/marketing/UseCasePage";
 import { buildComparisonJsonLd } from "@/lib/comparisonJsonLd";
 import { SITE_NAME, SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
-import { USE_CASES, USE_CASES_UPDATED, getUseCase } from "@/lib/useCases";
+import { USE_CASES, USE_CASES_PUBLISHED, USE_CASES_UPDATED, getUseCase } from "@/lib/useCases";
 
 export const dynamicParams = false;
 
@@ -54,7 +54,7 @@ export default async function ParaPage({ params }: { params: Promise<{ slug: str
     name: useCase.title,
     description: useCase.description,
     breadcrumbLabel: useCase.breadcrumbLabel,
-    publishedISO: USE_CASES_UPDATED,
+    publishedISO: USE_CASES_PUBLISHED,
     modifiedISO: USE_CASES_UPDATED,
     faqs: useCase.faqs,
   });

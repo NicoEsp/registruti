@@ -1,5 +1,5 @@
 import { CURRENCIES } from "@/lib/types";
-import { FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT, LIFETIME_PRICE_ARS } from "@/lib/plan";
+import { FREE_CLIENT_LIMIT, LIFETIME_PRICE_ARS } from "@/lib/plan";
 
 /**
  * Landings de casos de uso en `/para/[slug]`.
@@ -10,12 +10,14 @@ import { FREE_CLIENT_LIMIT, FREE_INVOICE_LIMIT, LIFETIME_PRICE_ARS } from "@/lib
  * y el nombre cambiado son páginas puente.
  */
 
-export const USE_CASES_UPDATED = "2026-12-26";
+// La de publicación no se toca al editar; solo se mueve la de actualización.
+export const USE_CASES_PUBLISHED = "2026-12-26";
+export const USE_CASES_UPDATED = "2026-12-27";
 
 export const CURRENCY_LIST = CURRENCIES.join(", ");
 export const CURRENCY_COUNT = CURRENCIES.length;
 
-const FREE_PLAN = `hasta ${FREE_CLIENT_LIMIT} clientes activos y ${FREE_INVOICE_LIMIT} invoices`;
+const FREE_PLAN = `hasta ${FREE_CLIENT_LIMIT} clientes activos e invoices ilimitados`;
 const LIFETIME = `ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")}`;
 
 export interface UseCaseFaq {
@@ -169,7 +171,7 @@ export const USE_CASES: UseCase[] = [
       },
       {
         q: "¿El plan gratis me alcanza si tengo uno o dos clientes del exterior?",
-        a: `Sí. El plan gratis incluye ${FREE_PLAN}, con tarifas, reportes, invoices en PDF, link público y conexión MCP. Si más adelante sumás clientes o invoices, el Lifetime se paga una sola vez: ${LIFETIME}.`,
+        a: `Sí. El plan gratis incluye ${FREE_PLAN}, con tarifas, reportes, invoices en PDF, link público y conexión MCP. Si más adelante sumás clientes, el Lifetime se paga una sola vez: ${LIFETIME}.`,
         link: { href: "/precios", label: "Ver precios" },
       },
       {
@@ -308,7 +310,7 @@ export const USE_CASES: UseCase[] = [
       },
       {
         q: "¿Qué incluye el plan gratis si tengo varios clientes?",
-        a: `El plan gratis no vence e incluye ${FREE_PLAN}, con tarifas, reportes, invoices en PDF, link público y MCP. Si llevás más clientes activos o emitís más invoices, el Lifetime es un pago único de ${LIFETIME}, sin suscripción.`,
+        a: `El plan gratis no vence e incluye ${FREE_PLAN}, con tarifas, reportes, invoices en PDF, link público y MCP. Si llevás más clientes activos, el Lifetime es un pago único de ${LIFETIME}, sin suscripción.`,
         link: { href: "/precios", label: "Ver precios" },
       },
       {
@@ -451,7 +453,7 @@ export const USE_CASES: UseCase[] = [
       },
       {
         q: "¿Cuánto sale si tengo más de tres clientes?",
-        a: `El plan gratis cubre ${FREE_PLAN} y no vence. Si llevás más clientes activos o emitís más invoices, el Lifetime es un pago único de ${LIFETIME}, sin suscripción mensual.`,
+        a: `El plan gratis cubre ${FREE_PLAN} y no vence. Si llevás más clientes activos, el Lifetime es un pago único de ${LIFETIME}, sin suscripción mensual.`,
         link: { href: "/precios", label: "Ver precios" },
       },
     ],

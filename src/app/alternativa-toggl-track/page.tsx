@@ -13,7 +13,7 @@ const PAGE_URL = `${SITE_URL}/alternativa-toggl-track`;
 // idioma) y en octubre cambió el title, la description y el H2 del veredicto
 // (auditoría SEO: 117 impresiones en posición 7 y un solo clic).
 const PUBLISHED_ISO = "2026-07-22";
-const UPDATED_ISO = "2026-12-11";
+const UPDATED_ISO = "2026-12-27";
 
 // Con la plantilla "| Registruti" el title queda en 58 caracteres: entero en
 // Google. La description promete lo concreto (medir, tarifas, PDF, sin pagar
@@ -130,7 +130,7 @@ const FAQS = [
   },
   {
     q: "¿Qué alternativa a Toggl Track es gratis e incluye facturación?",
-    a: "Registruti: el plan gratis incluye tarifas por cliente en 9 monedas, reportes con montos facturables y generación de facturas en PDF con link público (hasta 3 clientes activos y 4 facturas). El desbloqueo total es un pago único de por vida, no una suscripción.",
+    a: "Registruti: el plan gratis incluye tarifas por cliente en 9 monedas, reportes con montos facturables y generación de facturas en PDF con link público (hasta 3 clientes activos, facturas ilimitadas). Sumar más clientes es un pago único de por vida, no una suscripción.",
   },
   {
     q: "¿Qué pierdo si dejo Toggl Track por Registruti?",
@@ -350,8 +350,8 @@ export default function AlternativaTogglPage() {
           </div>
           <p className="mt-4 text-sm text-slate-500">
             Precios publicados por Toggl a julio de 2026 (facturación anual vs. mensual). El plan
-            gratis de Registruti incluye hasta 3 clientes activos y 4 facturas; el lifetime access
-            desbloquea todo con un único pago, sin suscripción.
+            gratis de Registruti incluye hasta 3 clientes activos y facturas ilimitadas; el lifetime access
+            desbloquea clientes ilimitados con un único pago, sin suscripción.
           </p>
         </section>
 

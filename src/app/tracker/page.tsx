@@ -252,7 +252,6 @@ function Tracker() {
         <UsageMeter
           status={plan}
           clientsPending={planPending}
-          invoicesPending={planPending}
           className="mb-3"
           onUpgrade={() => setShowPlanUpgrade(true)}
         />

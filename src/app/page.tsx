@@ -91,7 +91,7 @@ const FEATURES = [
 const COMPARISON: { criterio: string; diamble: string; toggl: string; wins: boolean }[] = [
   {
     criterio: "Precio para facturar con tarifas",
-    diamble: "Gratis; todo ilimitado con un pago único (sin suscripción)",
+    diamble: "Gratis hasta 3 clientes; ilimitado con un pago único (sin suscripción)",
     toggl: "USD 9–11/usuario/mes (plan Starter)",
     wins: true,
   },
@@ -149,7 +149,7 @@ const FAQS: { q: string; a: string; link?: { href: string; label: string } }[] =
   },
   {
     q: "¿Cuánto cuesta Registruti?",
-    a: `El plan gratis no vence nunca e incluye todas las funcionalidades —tracker, reportes, invoices en PDF con link público y conexión MCP— con un tope de 3 clientes activos y 4 invoices. Si necesitás más, el lifetime access desbloquea clientes e invoices ilimitados con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} de por vida: no hay suscripción mensual ni anual.`,
+    a: `El plan gratis no vence nunca e incluye todas las funcionalidades —tracker, reportes, invoices en PDF con link público y conexión MCP— con invoices ilimitados y un tope de 3 clientes activos. Si necesitás más, el lifetime access desbloquea clientes ilimitados con un único pago de ARS ${LIFETIME_PRICE_ARS.toLocaleString("es-AR")} de por vida: no hay suscripción mensual ni anual.`,
   },
   {
     q: "¿Cómo llevo el control de horas como freelancer?",
@@ -534,7 +534,7 @@ export default function LandingPage() {
             </h2>
             <p className="mt-4 leading-relaxed text-slate-600">
               El plan gratis no vence. El lifetime access se paga una vez, desde la app y cuando lo
-              necesites, y desbloquea clientes e invoices ilimitados.
+              necesites, y desbloquea clientes ilimitados.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-slate-500">
               Como referencia, Toggl Track Starter cuesta USD 108 por año, todos los años.
@@ -547,11 +547,11 @@ export default function LandingPage() {
               <p className="text-sm text-slate-500">para siempre, sin tarjeta</p>
               <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
                 {[
-                  "Hasta 3 clientes activos y 4 invoices",
+                  "Hasta 3 clientes activos",
+                  "Invoices ilimitados, en PDF y con link público",
                   "Carga de la semana en un paso o día a día",
                   "Tarifa y moneda por cliente (9 monedas)",
                   "Reportes de horas y montos + export CSV",
-                  "Invoices en PDF con link público",
                   "Conexión MCP (Claude, Cursor)",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
@@ -582,7 +582,6 @@ export default function LandingPage() {
                 {[
                   "Todo lo del plan gratis",
                   "Clientes activos ilimitados",
-                  "Invoices ilimitados",
                   "Mejoras de las funciones incluidas",
                   "Se paga una vez y no se renueva",
                 ].map((item) => (
@@ -635,7 +634,7 @@ export default function LandingPage() {
                     <td className="px-5 py-4 font-medium">{row.criterio}</td>
                     <td className={`px-5 py-4 ${row.wins ? "font-medium text-emerald-700" : "text-slate-500"}`}>
                       {row.criterio === "Precio para facturar con tarifas" ? (
-                        <LifetimePrice variant="compact" lead="Gratis, o un pago único de" />
+                        <LifetimePrice variant="compact" lead={`Gratis hasta ${FREE_CLIENT_LIMIT} clientes; ilimitado con un pago único de`} />
                       ) : (
                         row.diamble
                       )}

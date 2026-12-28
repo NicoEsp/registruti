@@ -6,7 +6,7 @@ import AppShell from "@/components/AppShell";
 import Modal from "@/components/Modal";
 import SampleInvoicePreview from "@/components/SampleInvoicePreview";
 import UpgradeModal from "@/components/UpgradeModal";
-import { UpgradeNudge, UsageMeter, usePlanStatus } from "@/components/PlanUsage";
+import { UsageMeter, usePlanStatus } from "@/components/PlanUsage";
 import { supabase } from "@/lib/supabase";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import { fetchInvoiceEntries } from "@/lib/invoiceEntries";
@@ -26,9 +26,8 @@ import {
 } from "@/lib/appEvents";
 import { downloadInvoicePdf, type InvoiceIssuer } from "@/lib/invoicePdf";
 import { fetchIssuer } from "@/lib/profile";
-import { FREE_INVOICE_LIMIT, isInvoiceLimitError } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
-import type { Client, Invoice, TimeEntry } from "@/lib/types";
+import { MAX_INVOICE_NOTES, type Client, type Invoice, type TimeEntry } from "@/lib/types";
 import {
   formatDuration,
   formatMoney,
@@ -70,15 +69,9 @@ function Invoices() {
   // lista de clientes ya llegó al menos una vez. El modal lo necesita para no
   // confundir el [] inicial con "no tiene clientes".
   const [clientsLoaded, setClientsLoaded] = useState(false);
-  // true solo si la última carga de invoices terminó bien.
-  const [invoicesFresh, setInvoicesFresh] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showNew, setShowNew] = useState(false);
-  const [upgradeReason, setUpgradeReason] = useState<"invoices" | "general" | null>(null);
-  const [showNudge, setShowNudge] = useState(false);
-  const [nudgePreset, setNudgePreset] = useState<{ clientId?: string; from?: string } | null>(
-    null
-  );
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const [dataVersion, setDataVersion] = useState(0);
   const { status: plan, syncedRevision } = usePlanStatus(dataVersion);
   const loadSeq = useRef(0);
@@ -138,13 +131,11 @@ function Invoices() {
     ]);
     if (seq !== loadSeq.current) return;
     if (invoicesRes.error || clientsRes.error) {
-      setInvoicesFresh(false);
       setError(invoicesRes.error?.message ?? clientsRes.error?.message ?? null);
     } else {
       setInvoices(invoicesRes.data);
       setClients(clientsRes.data);
       setClientsLoaded(true);
-      setInvoicesFresh(true);
       setIssuer(issuerData);
       const map = new Map<string, { minutes: number; earliest: string }>();
       for (const e of unbilledRes.data ?? []) {
@@ -170,63 +161,12 @@ function Invoices() {
     loadData();
   }, [loadData]);
 
-  // Plan gratis: hasta FREE_INVOICE_LIMIT invoices en total. La lista manda
-  // si la última carga salió bien. Si falló, se espera el conteo nuevo del plan.
-  const freshPlanInvoices =
-    syncedRevision === dataVersion && plan != null && plan.invoices != null ? plan.invoices : null;
-  const invoiceCount = invoicesFresh ? invoices.length : freshPlanInvoices;
-  const countSettled = !loading && syncedRevision === dataVersion;
-  const countFailed = countSettled && plan !== null && invoiceCount === null;
-  const atInvoiceLimit =
-    plan !== null && invoiceCount !== null && !plan.pro && invoiceCount >= FREE_INVOICE_LIMIT;
-  const oneInvoiceLeft =
-    plan !== null &&
-    plan.entitlementKnown &&
-    !plan.pro &&
-    invoiceCount === FREE_INVOICE_LIMIT - 1;
-
-  // ?nueva=1, el atajo, o un clic mientras se recarga la lista. Decidir con el
-  // conteo viejo se saltea el aviso del último invoice.
-  const pendingInvoice = useRef<{ clientId?: string; from?: string } | null>(null);
-
-  const openInvoice = useCallback(
-    (preset?: { clientId?: string; from?: string }) => {
-      if (!countSettled || plan === null) {
-        pendingInvoice.current = preset ?? {};
-        return;
-      }
-      if (invoiceCount === null) {
-        pendingInvoice.current = preset ?? {};
-        loadData();
-        return;
-      }
-      if (atInvoiceLimit) {
-        setUpgradeReason("invoices");
-        return;
-      }
-      if (oneInvoiceLeft && !showNew) {
-        setNudgePreset(preset ?? {});
-        setShowNudge(true);
-        return;
-      }
-      if (preset?.clientId) setNewClientId(preset.clientId);
-      if (preset?.from) setNewFrom(preset.from);
-      setShowNew(true);
-    },
-    [plan, countSettled, invoiceCount, atInvoiceLimit, oneInvoiceLeft, showNew, loadData]
-  );
+  const openInvoice = useCallback((preset?: { clientId?: string; from?: string }) => {
+    if (preset?.clientId) setNewClientId(preset.clientId);
+    if (preset?.from) setNewFrom(preset.from);
+    setShowNew(true);
+  }, []);
   const openNew = useCallback(() => openInvoice(), [openInvoice]);
-
-  useEffect(() => {
-    if (pendingInvoice.current === null || !countSettled || plan === null) return;
-    if (invoiceCount === null) {
-      pendingInvoice.current = null;
-      return;
-    }
-    const preset = pendingInvoice.current;
-    pendingInvoice.current = null;
-    openInvoice(preset);
-  }, [plan, countSettled, invoiceCount, openInvoice]);
 
   // Apertura del modal desde el atajo global (F / ⌘K), vía evento o ?nueva=1,
   // y refresco en vivo cuando se registra tiempo desde el atajo global.
@@ -303,21 +243,13 @@ function Invoices() {
         </div>
         <UsageMeter
           status={plan}
-          invoicesUsed={!loading && invoicesFresh ? invoices.length : undefined}
-          invoicesPending={!countFailed && (loading || invoiceCount === null)}
-          onUpgrade={() => setUpgradeReason("general")}
+          clientsPending={loading || syncedRevision !== dataVersion}
+          onUpgrade={() => setShowUpgrade(true)}
         />
       </div>
 
-      {(error || countFailed) && (
-        <p className="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">
-          <span>{error ?? "No pudimos contar los invoices del plan gratis."}</span>
-          {countFailed && (
-            <button type="button" onClick={() => loadData()} className="font-medium underline">
-              Reintentar
-            </button>
-          )}
-        </p>
+      {error && (
+        <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
       )}
 
       {!loading && topUnbilled && (
@@ -507,13 +439,6 @@ function Invoices() {
             setNewFrom(null);
             setNewTo(null);
           }}
-          onLimit={() => {
-            setShowNew(false);
-            setNewClientId(null);
-            setNewFrom(null);
-            setNewTo(null);
-            setUpgradeReason("invoices");
-          }}
           onRateChanged={loadData}
           onCreated={() => {
             setShowNew(false);
@@ -525,31 +450,8 @@ function Invoices() {
         />
       )}
 
-      {showNudge && (
-        <UpgradeNudge
-          trigger="last_invoice"
-          onUpgrade={() => {
-            setShowNudge(false);
-            setNudgePreset(null);
-            setUpgradeReason("general");
-          }}
-          onContinue={() => {
-            const preset = nudgePreset;
-            setShowNudge(false);
-            setNudgePreset(null);
-            if (preset?.clientId) setNewClientId(preset.clientId);
-            if (preset?.from) setNewFrom(preset.from);
-            setShowNew(true);
-          }}
-          onClose={() => {
-            setShowNudge(false);
-            setNudgePreset(null);
-          }}
-        />
-      )}
-
-      {upgradeReason && (
-        <UpgradeModal reason={upgradeReason} onClose={() => setUpgradeReason(null)} />
+      {showUpgrade && (
+        <UpgradeModal reason="general" onClose={() => setShowUpgrade(false)} />
       )}
     </div>
   );
@@ -563,7 +465,6 @@ function NewInvoiceModal({
   initialFrom,
   initialTo,
   onClose,
-  onLimit,
   onCreated,
   onRateChanged,
 }: {
@@ -574,7 +475,6 @@ function NewInvoiceModal({
   initialFrom?: string | null;
   initialTo?: string | null;
   onClose: () => void;
-  onLimit: () => void;
   onCreated: () => void;
   /** La tarifa guardada ya no es la del resumen: recargar los clientes. */
   onRateChanged: () => void;
@@ -588,6 +488,7 @@ function NewInvoiceModal({
     initialTo ?? toISODate(new Date(now.getFullYear(), now.getMonth() + 1, 0))
   );
   const [dueDate, setDueDate] = useState("");
+  const [notes, setNotes] = useState("");
   const [preview, setPreview] = useState<TimeEntry[] | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   // Se incrementa para volver a pedir el preview con los mismos filtros.
@@ -748,13 +649,11 @@ function NewInvoiceModal({
       p_expected_minutes: totalMinutes,
       p_expected_rate: rate,
       p_expected_currency: client.currency,
+      p_notes: notes.trim() || null,
     });
     setBusy(false);
     if (invErr) {
-      // El límite del plan gratis lo aplica un trigger de la base: si saltó,
-      // abrimos el paywall en vez de mostrar el error crudo.
-      if (isInvoiceLimitError(invErr.message)) onLimit();
-      else if (invErr.message.includes("invoice_entries_changed")) {
+      if (invErr.message.includes("invoice_entries_changed")) {
         setError(
           "Las horas del período cambiaron mientras armabas el invoice. Revisá el resumen y volvé a intentar."
         );
@@ -851,6 +750,23 @@ function NewInvoiceModal({
           />
           <p className="mt-1 text-xs text-slate-400">
             Pasada esta fecha, el invoice enviado se marca como vencido.
+          </p>
+        </div>
+        <div>
+          <label htmlFor="invoice-notes" className="mb-1 block text-xs font-medium text-slate-500">
+            Notas (opcional)
+          </label>
+          <textarea
+            id="invoice-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={MAX_INVOICE_NOTES}
+            rows={2}
+            placeholder="Ej: número de orden de compra o condiciones de pago"
+            className={INPUT_CLASS}
+          />
+          <p className="mt-1 text-xs text-slate-400">
+            Tu cliente las ve en el PDF y en el link público. Las podés cambiar después.
           </p>
         </div>
 

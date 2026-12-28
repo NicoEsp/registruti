@@ -7,7 +7,7 @@ const PAGE_URL = `${SITE_URL}/alternativa-harvest`;
 const PUBLISHED_ISO = "2026-07-31";
 // Octubre: title y H2 del veredicto propios (antes compartidos con las otras
 // dos landings), según la auditoría SEO.
-const UPDATED_ISO = "2026-10-24";
+const UPDATED_ISO = "2026-12-27";
 
 // Con la plantilla "| Registruti" el title queda en 54 caracteres: entero en
 // Google. El anterior (72 con marca) se cortaba.
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 const COMPARISON = [
   {
     criterio: "Plan gratis útil para un freelance",
-    registruti: "Sí: 3 clientes activos, 4 facturas, tarifas y reportes incluidos",
+    registruti: "Sí: 3 clientes activos, facturas ilimitadas, tarifas y reportes incluidos",
     competitor: "1 usuario y 2 proyectos: alcanza para probar, no para trabajar",
     wins: true,
   },
@@ -115,7 +115,7 @@ const FAQS = [
   },
   {
     q: "¿El plan gratis de Harvest alcanza para un freelance?",
-    a: "En la práctica, no. Dos proyectos activos es suficiente para probar la herramienta, pero cualquier freelancer con tres o cuatro clientes se queda corto en la primera semana. El plan gratis de Registruti permite 3 clientes activos y 4 facturas, con tarifas por cliente y reportes de montos facturables incluidos.",
+    a: "En la práctica, no. Dos proyectos activos es suficiente para probar la herramienta, pero cualquier freelancer con tres o cuatro clientes se queda corto en la primera semana. El plan gratis de Registruti permite 3 clientes activos y facturas ilimitadas, con tarifas por cliente y reportes de montos facturables incluidos.",
   },
   {
     q: "¿Qué pierdo si dejo Harvest por Registruti?",

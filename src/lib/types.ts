@@ -39,6 +39,9 @@ export interface Profile {
   updated_at: string;
 }
 
+/** Tope de `invoices.notes`. Igual que el check invoices_notes_length de la base. */
+export const MAX_INVOICE_NOTES = 1000;
+
 export type InvoiceStatus = "draft" | "sent" | "paid";
 
 export interface Invoice {

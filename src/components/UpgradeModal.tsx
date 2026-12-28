@@ -8,30 +8,24 @@ import {
   buildCheckoutUrl,
   CHECKOUT_URL,
   FREE_CLIENT_LIMIT,
-  FREE_INVOICE_LIMIT,
 } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 
-type Reason = "clients" | "invoices" | "general";
+type Reason = "clients" | "general";
 
 const COPY: Record<Reason, { title: string; blocked: string }> = {
   clients: {
     title: "Llegaste al límite de clientes",
     blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes activos. Podés archivar uno para liberar lugar, o desbloquear clientes ilimitados de por vida.`,
   },
-  invoices: {
-    title: "Llegaste al límite de invoices",
-    blocked: `El plan gratis incluye hasta ${FREE_INVOICE_LIMIT} invoices. Desbloqueá invoices ilimitados de por vida con un único pago.`,
-  },
   general: {
     title: "Registruti, para siempre",
-    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes y ${FREE_INVOICE_LIMIT} invoices. Desbloqueá todo de por vida con un único pago.`,
+    blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes activos. Desbloqueá clientes ilimitados de por vida con un único pago.`,
   },
 };
 
 const BENEFITS = [
   "Clientes ilimitados",
-  "Invoices ilimitados",
   "Un único pago, acceso para siempre — sin suscripción",
   "Mejoras de las funciones incluidas",
 ];
@@ -52,8 +46,8 @@ export default function UpgradeModal({
   const copy = COPY[reason];
   const [href, setHref] = useState<string | null>(null);
 
-  // El motivo separa "topó clientes" de "topó facturas" y del clic voluntario
-  // desde Ajustes: son tres intenciones distintas y convierten distinto.
+  // El motivo separa "topó clientes" del clic voluntario: son intenciones
+  // distintas y convierten distinto.
   useEffect(() => {
     capture("paywall_shown", { reason });
   }, [reason]);
