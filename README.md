@@ -72,6 +72,7 @@ token personal de Ajustes.
 | `list_time_entries` | `read` | Consulta entradas por rango de fechas y cliente, con su id y si ya fueron facturadas |
 | `report_summary` | `read` | Resumen de horas y montos facturables por cliente y período, con lo que falta facturar. Lo ya facturado va con la tarifa de su invoice |
 | `list_invoices` | `read` | Lista las facturas con número, cliente, período, estado (incluido vencido), total y link público |
+| `create_invoice` | `write` | Crea un invoice con las horas facturables sin facturar de un cliente en un período (vencimiento y notas opcionales). Sin `confirm` devuelve solo el resumen y un código; con ese código, lo crea y devuelve número y link público |
 
 Cada token resuelve un `user_id` y un conjunto de scopes; todas las tools quedan scopeadas a
 los datos de ese usuario. "Hoy" y los rangos por defecto se calculan en la zona horaria del país

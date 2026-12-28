@@ -31,7 +31,7 @@ export const OAUTH = {
 // tools/list y tools/call. Un token personal (generado en Ajustes) tiene todos.
 export const SCOPES = {
   read: "Ver tus clientes, horas, reportes y facturas",
-  write: "Cargar y editar horas, y crear clientes en tu nombre",
+  write: "Cargar y editar horas, y crear clientes e invoices en tu nombre",
 } as const;
 
 export type Scope = keyof typeof SCOPES;

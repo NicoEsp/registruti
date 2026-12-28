@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { after } from "next/server";
-import { addMoney, summarizeByClient, type InvoiceRate, type Money } from "@/lib/billing";
+import { addMoney, amountFor, summarizeByClient, type InvoiceRate, type Money } from "@/lib/billing";
 import { getAdminClient } from "@/lib/supabaseAdmin";
 import { captureServer } from "@/lib/analyticsServer";
 import { clampDuration, formatDuration, parseDuration } from "@/lib/format";
@@ -7,10 +8,18 @@ import { countryFor, timeZoneFor } from "@/lib/countries";
 import { fetchAllRows } from "@/lib/fetchAllRows";
 import { SITE_URL } from "@/lib/site";
 import type { Scope } from "@/lib/mcp/config";
-import { CLIENT_COLORS, CURRENCIES, type Client, type Invoice, type TimeEntry } from "@/lib/types";
+import {
+  CLIENT_COLORS,
+  CURRENCIES,
+  MAX_INVOICE_NOTES,
+  type Client,
+  type Invoice,
+  type TimeEntry,
+} from "@/lib/types";
 
 // ---------------------------------------------------------------------------
-// Definiciones de las tools (cargar y editar horas, crear clientes, consultar).
+// Definiciones de las tools (cargar y editar horas, crear clientes e
+// invoices, consultar).
 // El `inputSchema` es JSON Schema estándar, que es lo que el cliente MCP le
 // pasa al LLM para que arme los argumentos. Las `annotations` le anticipan al
 // cliente qué tools solo leen (Claude las muestra distinto y pide menos
@@ -26,6 +35,10 @@ type InvoiceStatusFilter = (typeof INVOICE_STATUS_FILTERS)[number];
 // una entrada en JSON compacto ronda los 60 tokens: 200 son ~12k.
 const ENTRIES_PAGE = { default: 100, max: 200 } as const;
 const INVOICES_PAGE = { default: 50, max: 100 } as const;
+
+// Cuántas entradas detalla el resumen de create_invoice. El total siempre las
+// cuenta a todas; las que no entran se informan en `entries_omitted`.
+const INVOICE_PREVIEW_ENTRIES = 50;
 
 export const TOOLS = [
   {
@@ -188,6 +201,39 @@ export const TOOLS = [
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: "create_invoice",
+    title: "Crear invoice",
+    description:
+      "Crea un invoice con las horas facturables de un cliente que todavía no están en ninguno, en un período. Va en dos pasos. Primero llamala sin confirm: no crea nada y devuelve el resumen (cliente, período, horas, tarifa, total) y un confirmation_code. Mostrale el resumen al usuario y, cuando lo apruebe, volvé a llamarla con los mismos datos y confirm igual a ese código. Si algo cambió en el medio no se crea y hay que pedir otro resumen. El invoice queda en borrador, con número y link público. Es un documento comercial: no tiene validez fiscal ni reemplaza la factura electrónica.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        client: { type: "string", description: "Nombre del cliente (no distingue mayúsculas) o su id." },
+        from: {
+          type: "string",
+          description: "Inicio del período (YYYY-MM-DD). Por defecto el 1° del mes actual.",
+        },
+        to: {
+          type: "string",
+          description: "Fin del período (YYYY-MM-DD). Por defecto el último día del mes actual.",
+        },
+        due_date: { type: "string", description: "Vencimiento (YYYY-MM-DD, opcional)." },
+        notes: {
+          type: "string",
+          maxLength: MAX_INVOICE_NOTES,
+          description: `Notas que se ven en el invoice, por ejemplo los datos de pago (opcional, hasta ${MAX_INVOICE_NOTES} caracteres).`,
+        },
+        confirm: {
+          type: "string",
+          description:
+            "El confirmation_code del resumen. Mandalo solo después de que el usuario haya aprobado ese resumen.",
+        },
+      },
+      required: ["client"],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ] as const;
 
 export type ToolName = (typeof TOOLS)[number]["name"];
@@ -200,6 +246,7 @@ const TOOL_SCOPE: Record<ToolName, Scope> = {
   list_time_entries: "read",
   report_summary: "read",
   list_invoices: "read",
+  create_invoice: "write",
 };
 
 /** Las tools que puede ver y usar una conexión con estos scopes. */
@@ -277,6 +324,11 @@ function monthStartISO(timeZone: string): string {
   return isoDate(y, m, 1);
 }
 
+function monthEndISO(timeZone: string): string {
+  const { y, m } = localDateParts(timeZone);
+  return isoDate(y, m + 1, 0);
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -285,6 +337,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(s: string, label: string): string {
   if (!ISO_DATE.test(s)) throw new Error(`La fecha ${label} debe tener formato YYYY-MM-DD (recibí "${s}").`);
+  const [y, m, d] = s.split("-").map(Number);
+  if (isoDate(y, m, d) !== s) throw new Error(`La fecha ${label} no existe en el calendario (recibí "${s}").`);
   return s;
 }
 
@@ -437,6 +491,8 @@ export async function callTool(
       return reportSummary(access.userId, args);
     case "list_invoices":
       return listInvoices(access.userId, args);
+    case "create_invoice":
+      return createInvoice(access.userId, args);
   }
 }
 
@@ -834,4 +890,161 @@ async function listInvoices(userId: string, args: Record<string, unknown>): Prom
   }));
 
   return JSON.stringify({ ...meta, invoices: rows });
+}
+
+/** Los errores de la función SQL que el usuario puede resolver. */
+function invoiceError(message: string, client: Client): string {
+  if (message.includes("invoice_entries_changed") || message.includes("invoice_no_entries")) {
+    return "Las horas del período cambiaron y no se creó el invoice. Pedí un resumen nuevo (sin confirm) y volvé a confirmarlo con el usuario.";
+  }
+  if (message.includes("invoice_rate_changed")) {
+    return "La tarifa o la moneda del cliente cambió y no se creó el invoice. Pedí un resumen nuevo (sin confirm) y volvé a confirmarlo con el usuario.";
+  }
+  if (message.includes("invoice_zero_rate")) return zeroRateMessage(client);
+  if (message.includes("invoice_client_not_found")) return `El cliente ${client.name} ya no existe.`;
+  return `No pude crear el invoice: ${message}`;
+}
+
+function zeroRateMessage(client: Client): string {
+  return `${client.name} no tiene tarifa por hora, así que no se puede armar el invoice. Hay que cargarla desde Clientes en la app: ${SITE_URL}/clients`;
+}
+
+/**
+ * Dos pasos: sin `confirm` devuelve el resumen y no escribe nada; con el código
+ * de ese resumen, crea. El código es un hash de todo lo que el usuario vio
+ * (entradas, total, vencimiento, notas): si algo cambió, no coincide. Así el
+ * modelo no puede crear un invoice sin haber pasado antes por el resumen, y no
+ * hace falta guardar estado en el servidor.
+ */
+async function createInvoice(userId: string, args: Record<string, unknown>): Promise<string> {
+  const clientRef = optionalText(args.client);
+  if (!clientRef) throw new Error("Falta el cliente.");
+
+  const fromArg = optionalText(args.from);
+  const toArg = optionalText(args.to);
+  const dueArg = optionalText(args.due_date);
+  const ctx = fromArg && toArg ? null : await userContext(userId);
+  const from = fromArg ? validDate(fromArg, "desde") : monthStartISO(ctx!.timeZone);
+  const to = toArg ? validDate(toArg, "hasta") : monthEndISO(ctx!.timeZone);
+  if (from > to) throw new Error(`El período está al revés: ${from} es posterior a ${to}.`);
+  assertRange(from, to);
+  const dueDate = dueArg ? validDate(dueArg, "de vencimiento") : null;
+
+  const notes = optionalText(args.notes);
+  if (notes && notes.length > MAX_INVOICE_NOTES) {
+    throw new Error(`Las notas pueden tener hasta ${MAX_INVOICE_NOTES} caracteres (recibí ${notes.length}).`);
+  }
+
+  const client = resolveClient(await fetchClients(userId), clientRef);
+  if (client.archived) {
+    throw new Error(`${client.name} está archivado. Desarchivalo desde Clientes en la app para poder facturarle.`);
+  }
+  if (client.hourly_rate <= 0) throw new Error(zeroRateMessage(client));
+
+  // Mismo criterio que el modal de la web: facturables, sin invoice, del período.
+  type Row = Pick<TimeEntry, "id" | "entry_date" | "duration_minutes" | "description">;
+  const admin = getAdminClient();
+  const { data: entries, error: entriesError } = await fetchAllRows<Row>((first, last) =>
+    admin
+      .from("time_entries")
+      .select("id, entry_date, duration_minutes, description", { count: "exact" })
+      .eq("user_id", userId)
+      .eq("client_id", client.id)
+      .eq("billable", true)
+      .is("invoice_id", null)
+      .gte("entry_date", from)
+      .lte("entry_date", to)
+      .order("entry_date")
+      .order("id")
+      .range(first, last)
+  );
+  if (entriesError) throw new Error(`No pude leer las entradas: ${entriesError.message}`);
+  if (entries.length === 0) {
+    throw new Error(
+      `${client.name} no tiene horas facturables sin facturar entre ${from} y ${to}. Si ya creaste el invoice, buscalo con list_invoices.`
+    );
+  }
+
+  const minutes = entries.reduce((s, e) => s + e.duration_minutes, 0);
+  const amount = amountFor(minutes, client.hourly_rate);
+  const code = createHash("sha256")
+    .update(
+      JSON.stringify([
+        client.id,
+        client.hourly_rate,
+        client.currency,
+        from,
+        to,
+        dueDate,
+        notes,
+        entries.map((e) => [e.id, e.entry_date, e.duration_minutes, e.description]),
+      ])
+    )
+    .digest("hex")
+    .slice(0, 12);
+
+  const confirm = optionalText(args.confirm);
+  if (!confirm) {
+    const shown = entries.slice(0, INVOICE_PREVIEW_ENTRIES);
+    return JSON.stringify({
+      created: false,
+      client: client.name,
+      period: { from, to },
+      due_date: dueDate,
+      notes,
+      hours: formatDuration(minutes),
+      minutes,
+      hourly_rate: client.hourly_rate,
+      amount,
+      currency: client.currency,
+      entries_count: entries.length,
+      entries: shown.map((e) => ({
+        date: e.entry_date,
+        duration: formatDuration(e.duration_minutes),
+        description: e.description,
+      })),
+      ...(entries.length > shown.length ? { entries_omitted: entries.length - shown.length } : {}),
+      confirmation_code: code,
+      next_step:
+        "Todavía no se creó nada. Mostrale este resumen al usuario y, si lo aprueba, volvé a llamar a create_invoice con los mismos datos y confirm igual a confirmation_code.",
+    });
+  }
+  if (confirm !== code) {
+    throw new Error(
+      "El código no corresponde a estos datos: cambió algo desde el resumen (las horas, la tarifa, el período, el vencimiento o las notas) y no se creó el invoice. Pedí un resumen nuevo (sin confirm) y volvé a confirmarlo con el usuario."
+    );
+  }
+
+  // La función vuelve a validar todo dentro de la transacción: si las horas
+  // cambian entre la lectura de arriba y esto, no queda nada a medias. El evento
+  // `invoice_created` lo emite la base al insertar.
+  const { data, error } = await admin.rpc("create_invoice_for_user", {
+    p_user_id: userId,
+    p_client_id: client.id,
+    p_period_start: from,
+    p_period_end: to,
+    p_due_date: dueDate,
+    p_entry_ids: entries.map((e) => e.id),
+    p_expected_minutes: minutes,
+    p_expected_rate: client.hourly_rate,
+    p_expected_currency: client.currency,
+    p_notes: notes,
+  });
+  if (error || !data) throw new Error(invoiceError(error?.message ?? "sin respuesta de la base", client));
+  const invoice = data as Invoice;
+
+  return JSON.stringify({
+    created: true,
+    id: invoice.id,
+    number: invoice.invoice_number,
+    client: client.name,
+    status: invoice.status,
+    period: { from: invoice.period_start, to: invoice.period_end },
+    due_date: invoice.due_date,
+    hours: formatDuration(invoice.total_minutes),
+    minutes: invoice.total_minutes,
+    amount: invoice.total_amount,
+    currency: invoice.currency,
+    public_url: `${SITE_URL}/i/${invoice.share_token}`,
+  });
 }

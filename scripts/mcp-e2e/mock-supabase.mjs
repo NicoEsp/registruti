@@ -246,6 +246,40 @@ export async function startMockSupabase({ verbose = false } = {}) {
       return send(200, "ok");
     }
 
+    // --- RPC: invoice desde el MCP (misma semántica que create_invoice_for_user)
+    if (url.pathname === "/rest/v1/rpc/create_invoice_for_user") {
+      if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });
+      const a = JSON.parse(rawBody);
+      const fail = (message) => send(400, { code: "P0001", message });
+      const c = db.clients.find((x) => x.id === a.p_client_id && x.user_id === a.p_user_id);
+      if (!c) return fail("invoice_client_not_found: el cliente no existe");
+      if (c.hourly_rate <= 0) return fail("invoice_zero_rate: el cliente no tiene tarifa por hora");
+      if (c.hourly_rate !== a.p_expected_rate || c.currency !== a.p_expected_currency) {
+        return fail("invoice_rate_changed: la tarifa o la moneda del cliente cambió");
+      }
+      const entries = db.time_entries.filter(
+        (t) =>
+          a.p_entry_ids.includes(t.id) && t.user_id === a.p_user_id && t.client_id === c.id && t.billable &&
+          t.invoice_id == null && t.entry_date >= a.p_period_start && t.entry_date <= a.p_period_end
+      );
+      const minutes = entries.reduce((s, t) => s + t.duration_minutes, 0);
+      if (entries.length !== a.p_entry_ids.length || minutes !== a.p_expected_minutes) {
+        return fail("invoice_entries_changed: las horas del período cambiaron");
+      }
+      const id = crypto.randomUUID();
+      const invoice = {
+        id, user_id: a.p_user_id, client_id: c.id,
+        invoice_number: `INV-${String(db.invoices.length + 1).padStart(4, "0")}`,
+        period_start: a.p_period_start, period_end: a.p_period_end, issue_date: now().slice(0, 10),
+        due_date: a.p_due_date, status: "draft", hourly_rate: c.hourly_rate, currency: c.currency,
+        total_minutes: minutes, total_amount: Math.round((minutes / 60) * c.hourly_rate * 100) / 100,
+        notes: a.p_notes, share_token: crypto.randomUUID(), created_at: now(),
+      };
+      db.invoices.push(invoice);
+      for (const t of entries) t.invoice_id = id;
+      return send(200, invoice);
+    }
+
     // --- RPC: destinatarios de los mails (misma semántica que las funciones SQL)
     if (url.pathname === "/rest/v1/rpc/weekly_email_recipients") {
       if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });

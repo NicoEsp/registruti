@@ -355,15 +355,16 @@ async function runTests(mock) {
     eq(mock.db().oauth_codes[0].used_at != null, true, "el code no quedó marcado como usado");
   });
 
-  await test("tools/list expone las 7 tools con annotations", async () => {
+  await test("tools/list expone las 8 tools con annotations", async () => {
     const { tools } = await client.listTools();
-    eq(tools.length, 7);
+    eq(tools.length, 8);
     const names = tools.map((t) => t.name).sort();
-    eq(names.join(","), "create_client,list_clients,list_invoices,list_time_entries,log_time,report_summary,update_time_entry");
+    eq(names.join(","), "create_client,create_invoice,list_clients,list_invoices,list_time_entries,log_time,report_summary,update_time_entry");
     eq(tools.find((t) => t.name === "log_time").annotations.readOnlyHint, false);
     eq(tools.find((t) => t.name === "report_summary").annotations.readOnlyHint, true);
     eq(tools.find((t) => t.name === "list_invoices").annotations.readOnlyHint, true);
     eq(tools.find((t) => t.name === "create_client").annotations.readOnlyHint, false);
+    eq(tools.find((t) => t.name === "create_invoice").annotations.readOnlyHint, false);
     eq(tools.find((t) => t.name === "update_time_entry").annotations.destructiveHint, true);
   });
 
@@ -744,6 +745,68 @@ async function runTests(mock) {
     assert(logged.includes("0:30 para Umbrella"), logged);
   });
 
+  await test("create_invoice muestra el resumen y crea recién con el código", async () => {
+    const call = (args) => client.callTool({ name: "create_invoice", arguments: args });
+    const fails = async (args, expected) => {
+      const res = await call(args);
+      eq(res.isError, true, `esperaba un error: ${res.content[0].text}`);
+      assert(res.content[0].text.includes(expected), res.content[0].text);
+    };
+    const acme = mock.db().clients.find((c) => c.name === "Acme");
+    // 2023 queda aparte de las entradas de las demás pruebas.
+    const entries = [
+      { client_id: acme.id, entry_date: "2023-03-01", duration_minutes: 90, description: "Diseño" },
+      { client_id: acme.id, entry_date: "2023-03-31", duration_minutes: 45, description: "Soporte" },
+      { client_id: acme.id, entry_date: "2023-03-10", duration_minutes: 60, billable: false },
+      { client_id: acme.id, entry_date: "2023-04-01", duration_minutes: 60 },
+      { client_id: acme.id, entry_date: "2023-03-15", duration_minutes: 60, user_id: "22222222-2222-4222-8222-222222222222" },
+    ];
+    await fetch(`${mock.url}/__test/seed-entries`, { method: "POST", body: JSON.stringify({ entries }) });
+    const invoicesBefore = mock.db().invoices.length;
+    const args = { client: "acme", from: "2023-03-01", to: "2023-03-31", due_date: "2023-04-10", notes: "  Alias: acme.pagos " };
+
+    const preview = JSON.parse(toolText(await call(args)));
+    eq(preview.created, false);
+    eq(preview.minutes, 135, "solo cuenta lo facturable, propio y del período");
+    eq(preview.amount, 112.5);
+    eq(preview.currency, "USD");
+    eq(preview.notes, "Alias: acme.pagos");
+    eq(preview.entries.map((e) => e.description).join(","), "Diseño,Soporte");
+    eq(mock.db().invoices.length, invoicesBefore, "el resumen no tiene que crear nada");
+
+    await fails({ ...args, confirm: "sí" }, "no corresponde");
+    await fails({ ...args, notes: "Otra", confirm: preview.confirmation_code }, "no corresponde");
+    // Una hora cargada después del resumen invalida el código.
+    await fetch(`${mock.url}/__test/seed-entries`, {
+      method: "POST",
+      body: JSON.stringify({ entries: [{ client_id: acme.id, entry_date: "2023-03-20", duration_minutes: 15 }] }),
+    });
+    await fails({ ...args, confirm: preview.confirmation_code }, "no corresponde");
+    eq(mock.db().invoices.length, invoicesBefore);
+
+    const second = JSON.parse(toolText(await call(args)));
+    eq(second.minutes, 150);
+    const done = JSON.parse(toolText(await call({ ...args, confirm: second.confirmation_code })));
+    eq(done.created, true);
+    eq(done.status, "draft");
+    eq(done.amount, 125);
+    const row = mock.db().invoices.find((i) => i.id === done.id);
+    eq(row.user_id, USER.id);
+    eq(row.due_date, "2023-04-10");
+    eq(row.notes, "Alias: acme.pagos");
+    assert(done.public_url.endsWith(`/i/${row.share_token}`), done.public_url);
+    eq(mock.db().time_entries.filter((t) => t.invoice_id === done.id).length, 3);
+
+    // Reintentar el mismo llamado no duplica el invoice.
+    await fails({ ...args, confirm: second.confirmation_code }, "no tiene horas facturables");
+    await fails({ client: "umbrella" }, "no tiene tarifa");
+    await fails({ client: "old corp" }, "archivado");
+    await fails({ client: "acme", from: "2023-04-30", to: "2023-04-01" }, "al revés");
+    await fails({ client: "acme", from: "2023-02-31", to: "2023-04-01" }, "no existe en el calendario");
+    await fails({ client: "acme", notes: "x".repeat(1001) }, "hasta 1000");
+    eq(mock.db().invoices.length, invoicesBefore + 1);
+  });
+
   await test("al vencer el access token, el SDK renueva solo con el refresh token (rotativo)", async () => {
     const before = provider.tokensSaved.access_token;
     const refreshBefore = provider.tokensSaved.refresh_token;
@@ -1075,7 +1138,7 @@ async function runTests(mock) {
     const c = new Client({ name: "registruti-e2e-token", version: "1.0.0" });
     await c.connect(transport);
     const { tools } = await c.listTools();
-    eq(tools.length, 7);
+    eq(tools.length, 8);
     const text = toolText(await c.callTool({ name: "log_time", arguments: { client: "Globex", duration: "45m", date: "2026-01-15", billable: false } }));
     assert(text.includes("0:45 para Globex el 2026-01-15 (no facturable)"), text);
     await c.close();

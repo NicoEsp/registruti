@@ -47,14 +47,16 @@ export default function McpArticle() {
       <p>
         Registruti tiene un servidor <strong>MCP</strong> (Model Context Protocol), el estándar que
         usan Claude y otros asistentes para conectarse a herramientas externas. Conectándolo, podés{" "}
-        <strong>cargar horas y consultar tus reportes hablándole en lenguaje natural a Claude</strong>
+        <strong>
+          cargar horas, consultar tus reportes y crear invoices hablándole en lenguaje natural a Claude
+        </strong>
         , sin abrir la app. Por ejemplo:
       </p>
 
       <blockquote>
         <p>“Cargá 2 horas de hoy para Acme, reunión de kickoff.”</p>
         <p>“¿Cuántas horas facturables llevo este mes?”</p>
-        <p>“¿Qué clientes tengo cargados?”</p>
+        <p>“Armá el invoice de diciembre para Acme, con vencimiento el 10 de enero.”</p>
       </blockquote>
 
       <p>
@@ -93,7 +95,7 @@ export default function McpArticle() {
         <li>
           Tocá <strong>Conectar</strong>. Se abre Registruti: si no tenés sesión, entrás con Google
           y volvés solo a la pantalla de autorización. Ahí ves qué permisos pide Claude (ver tus
-          clientes, horas, reportes y facturas; cargar y editar horas y crear clientes). Tocá{" "}
+          clientes, horas, reportes y facturas; cargar y editar horas, y crear clientes e invoices). Tocá{" "}
           <strong>Autorizar</strong>.
         </li>
         <li>
@@ -219,6 +221,16 @@ export default function McpArticle() {
             </td>
             <td>Lista tus facturas con estado, total y el link público para compartir.</td>
           </tr>
+          <tr>
+            <td>
+              <code>create_invoice</code>
+            </td>
+            <td>
+              Crea un invoice con las horas facturables de un cliente que todavía no facturaste, con
+              vencimiento y notas opcionales. Primero te muestra el resumen y lo crea recién cuando lo
+              aprobás. No tiene validez fiscal.
+            </td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -230,8 +242,8 @@ export default function McpArticle() {
       <ul>
         <li>
           Al autorizar, la app recibe dos permisos: <strong>ver</strong> tus clientes, horas,
-          reportes y facturas, y <strong>cargar y editar horas y crear clientes</strong>. Nada más:
-          no puede borrar entradas, crear ni modificar facturas, ni ver otras cuentas.
+          reportes y facturas, y <strong>cargar y editar horas, y crear clientes e invoices</strong>.
+          Nada más: no puede borrar entradas, modificar ni borrar invoices, ni ver otras cuentas.
         </li>
         <li>
           Los accesos autorizados vencen cada hora y se renuevan solos; no tenés que hacer nada.
