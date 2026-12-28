@@ -8,6 +8,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import Modal from "@/components/Modal";
 import InvoiceDocument from "@/components/InvoiceDocument";
 import ActionMenu from "@/components/ActionMenu";
+import InvoiceRemindersModal from "@/components/InvoiceRemindersModal";
 import { supabase } from "@/lib/supabase";
 import { showToast } from "@/lib/appEvents";
 import { fetchIssuer } from "@/lib/profile";
@@ -47,6 +48,7 @@ function InvoiceDetail() {
   const [confirmingRegen, setConfirmingRegen] = useState(false);
   const [regenBusy, setRegenBusy] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
+  const [showingReminders, setShowingReminders] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -198,6 +200,10 @@ function InvoiceDetail() {
               label: invoice.notes ? "Editar notas" : "Agregar notas",
               onSelect: () => setEditingNotes(true),
             },
+            // Pagado no hay nada que recordar.
+            ...(invoice.status === "paid"
+              ? []
+              : [{ label: "Recordatorios de cobro", onSelect: () => setShowingReminders(true) }]),
             { label: "Imprimir", onSelect: () => window.print() },
             { label: "Regenerar link público", onSelect: () => setConfirmingRegen(true) },
             { label: "Eliminar invoice", onSelect: () => setConfirmingDelete(true), danger: true },
@@ -223,6 +229,18 @@ function InvoiceDetail() {
             setEditingNotes(false);
             showToast("✓ Notas guardadas");
           }}
+        />
+      )}
+
+      {showingReminders && (
+        <InvoiceRemindersModal
+          invoice={invoice}
+          client={client}
+          businessName={issuer?.businessName ?? null}
+          onClose={() => setShowingReminders(false)}
+          onDueDateSaved={(due_date) =>
+            setInvoice((prev) => (prev ? { ...prev, due_date } : prev))
+          }
         />
       )}
 

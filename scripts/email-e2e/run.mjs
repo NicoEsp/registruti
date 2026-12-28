@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Prueba end-to-end de los mails: resumen semanal y aviso de primera hora.
+// Prueba end-to-end de los mails: resumen semanal, aviso de primera hora y
+// recordatorios de cobro.
 //
 // Levanta el Supabase de mentira del MCP, un Resend de mentira que guarda lo que
 // recibe y la app compilada (`next start`). No sale ningún mail.
@@ -62,6 +63,7 @@ async function startMockResend() {
     const request = { path: req.url, headers: req.headers, body: JSON.parse(raw) };
     state.requests.push(request);
     const failure = state.fail(request, state.requests.length);
+    if (failure?.drop) return req.socket.destroy();
     res.writeHead(failure?.status ?? 200, { "content-type": "application/json" });
     res.end(JSON.stringify(failure ? { statusCode: failure.status, name: failure.name, message: "x" } : { id: crypto.randomUUID() }));
   });
@@ -88,7 +90,7 @@ async function run(mock, resend) {
   let seq = 0;
 
   function reset() {
-    for (const t of ["profiles", "clients", "time_entries", "invoices", "email_settings"]) db[t] = [];
+    for (const t of ["profiles", "clients", "time_entries", "invoices", "email_settings", "invoice_reminders", "reminder_recipients", "invoice_reminder_sends"]) db[t] = [];
     db.app_config = [{ key: "email_cron_secret", value: DB_SECRET }];
     resend.state.requests = [];
     resend.state.fail = () => null;
@@ -412,6 +414,141 @@ async function run(mock, resend) {
     await fetch(`${BASE}/api/email/unsubscribe?token=${u.token}`, { method: "POST" });
     eq((await firstHour()).body, { sent: 0, failed: 0 });
     eq(sent(), []);
+  });
+
+  /** Un invoice enviado con recordatorios activos, que vence en `days` días. */
+  function reminder(days, { invoice = {}, client = {}, profile = {}, enabled = true } = {}) {
+    const n = ++seq;
+    const user_id = crypto.randomUUID();
+    const client_id = crypto.randomUUID();
+    db.profiles.push({ user_id, country: "AR", pro: true, business_name: "Estudio Yo", email: `emisor${n}@example.com`, ...profile });
+    db.clients.push({ id: client_id, user_id, name: "Acme", contact_name: "Ana", email: `Cliente${n}@example.com`, ...client });
+    const due_date = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const row = { id: crypto.randomUUID(), user_id, client_id, invoice_number: "INV-0007", due_date, status: "sent", currency: "USD", total_amount: 1250.5, share_token: crypto.randomUUID(), ...invoice };
+    db.invoices.push(row);
+    db.invoice_reminders.push({ invoice_id: row.id, enabled });
+    return row;
+  }
+  const reminders = async (auth = `Bearer ${CRON_SECRET}`) => {
+    const res = await fetch(`${BASE}/api/cron/invoice-reminders`, { headers: auth ? { authorization: auth } : {} });
+    const text = await res.text();
+    return { status: res.status, body: text.startsWith("{") ? JSON.parse(text) : text };
+  };
+
+  await test("recordatorios: sin el secreto del cron no hace nada", async () => {
+    reset();
+    reminder(0);
+    eq((await reminders(null)).status, 401);
+    eq((await reminders("Bearer otra-cosa")).status, 401);
+    eq(sent(), []);
+  });
+
+  await test("recordatorios: al cliente, en nombre de quien emitió y sin nuestra marca", async () => {
+    reset();
+    const i = reminder(3);
+    eq(await reminders(), { status: 200, body: { sent: 1, skipped: 0, failed: 0 } });
+    const [{ headers, body }] = resend.state.requests;
+    save("recordatorio", body.html);
+    const [d, m, y] = [i.due_date.slice(8), i.due_date.slice(5, 7), i.due_date.slice(0, 4)];
+    eq(body.from, '"Estudio Yo" <hola@registruti.app>');
+    eq(body.reply_to, db.profiles[0].email);
+    eq(body.to, [db.clients[0].email.toLowerCase()]);
+    eq(body.subject, `El invoice INV-0007 vence el ${d}/${m}/${y} (Estudio Yo)`);
+    eq(headers["idempotency-key"], `invoice-reminder/${i.id}/${i.due_date}/before`);
+    const token = db.reminder_recipients[0].unsubscribe_token;
+    for (const part of [norm(body.html), norm(body.text)]) {
+      for (const expected of ["Hola, Ana:", "US$ 1.250,50", `/i/${i.share_token}`, `/api/email/reminders/unsubscribe?token=${token}`]) {
+        assert(part.includes(expected), `falta "${expected}"`);
+      }
+      assert(!/Registruti/.test(part), "lleva nuestra marca");
+    }
+    eq(body.headers["List-Unsubscribe"], `<https://registruti.app/api/email/reminders/unsubscribe?token=${token}>`);
+    assert(db.invoice_reminder_sends[0].sent_at, "no quedó marcado");
+    // El mismo día no se repite.
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 0 });
+    eq(sent().length, 1);
+  });
+
+  await test("recordatorios: el asunto sigue la fecha del vencimiento", async () => {
+    reset();
+    for (const days of [0, -1, -7]) reminder(days);
+    await reminders();
+    const subjects = resend.state.requests.map((r) => r.body.subject);
+    assert(subjects[0].includes("vence hoy"), subjects[0]);
+    assert(subjects[1].includes("venció el") && subjects[2].includes("venció el"), subjects.join());
+  });
+
+  await test("recordatorios: no sale si está pagado, apagado, fuera de fecha o sin lifetime", async () => {
+    reset();
+    reminder(0, { invoice: { status: "paid" } });
+    reminder(0, { invoice: { status: "draft" } });
+    reminder(0, { enabled: false });
+    reminder(0, { profile: { pro: false } });
+    reminder(0, { client: { email: null } });
+    for (const days of [4, 1, -2, -6, -10]) reminder(days);
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 0 });
+    eq(sent(), []);
+  });
+
+  await test("recordatorios: el nombre del emisor no puede tocar la dirección ni el HTML", async () => {
+    reset();
+    reminder(0, { profile: { business_name: 'Yo" <otro@malo.com>\r\nBcc: x <b>' } });
+    await reminders();
+    const { from, html } = resend.state.requests[0].body;
+    assert(/^"[^"<>\r\n]*" <hola@registruti\.app>$/.test(from), from);
+    assert(!html.includes("<b>") && !html.includes("<otro@malo.com>"), "HTML sin escapar");
+  });
+
+  await test("recordatorios: si Resend cae se reintenta; si rechaza la dirección, no", async () => {
+    reset();
+    reminder(0);
+    resend.state.fail = () => ({ status: 500, name: "internal_server_error" });
+    eq(await reminders(), { status: 500, body: { sent: 0, skipped: 0, failed: 1 } });
+    eq(db.invoice_reminder_sends, []);
+    resend.state.fail = () => ({ status: 422, name: "validation_error" });
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 1 });
+    eq(db.invoice_reminder_sends.map((s) => s.sent_at), [null]);
+    resend.state.fail = () => null;
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 0 });
+  });
+
+  await test("recordatorios: sin respuesta de Resend no se sabe si salió, y no se repite", async () => {
+    reset();
+    reminder(0);
+    // Un intento sin respuesta alcanza, aunque el siguiente falle con un error claro.
+    resend.state.fail = (_, n) => (n === 1 ? { drop: true } : { status: 500, name: "internal_server_error" });
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 1 });
+    eq(db.invoice_reminder_sends.map((s) => s.sent_at), [null]);
+    resend.state.fail = () => null;
+    eq((await reminders()).body, { sent: 0, skipped: 0, failed: 0 });
+  });
+
+  await test("recordatorios: con el cupo agotado frena y libera", async () => {
+    reset();
+    for (let n = 0; n < 3; n++) reminder(0);
+    resend.state.fail = (_, n) => (n === 2 ? { status: 429, name: "daily_quota_exceeded" } : null);
+    eq(await reminders(), { status: 500, body: { sent: 1, skipped: 0, failed: 2 } });
+    eq(db.invoice_reminder_sends.length, 1);
+    resend.state.fail = () => null;
+    eq((await reminders()).body, { sent: 2, skipped: 0, failed: 0 });
+  });
+
+  await test("recordatorios: el cliente se da de baja solo con el botón", async () => {
+    reset();
+    const i = reminder(0);
+    await reminders();
+    const url = `${BASE}/api/email/reminders/unsubscribe?token=${db.reminder_recipients[0].unsubscribe_token}`;
+    const get = await fetch(url);
+    assert((await get.text()).includes('<form method="post"'));
+    eq(db.reminder_recipients[0].opted_out_at, null);
+    eq((await fetch(url, { method: "POST" })).status, 200);
+    assert(db.reminder_recipients[0].opted_out_at);
+    db.invoices.push({ ...i, id: crypto.randomUUID() });
+    db.invoice_reminders.push({ invoice_id: db.invoices[1].id, enabled: true });
+    eq((await reminders()).body.sent, 0);
+    for (const token of ["x", crypto.randomUUID()]) {
+      eq((await fetch(`${BASE}/api/email/reminders/unsubscribe?token=${token}`, { method: "POST" })).status, 404);
+    }
   });
 }
 

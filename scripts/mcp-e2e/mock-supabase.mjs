@@ -72,6 +72,9 @@ function seed() {
     // Los llena scripts/email-e2e. `email` va en la fila porque el mock no tiene
     // auth.users.
     email_settings: [],
+    invoice_reminders: [],
+    reminder_recipients: [],
+    invoice_reminder_sends: [],
     app_config: [],
   };
 }
@@ -314,6 +317,46 @@ export async function startMockSupabase({ verbose = false } = {}) {
           );
         })
       );
+    }
+
+    // --- RPC: recordatorios de cobro (misma semántica que las funciones SQL). El
+    // plan sale solo de profiles.pro.
+    if (/\/rpc\/(invoice_reminders_due|claim_invoice_reminder)$/.test(url.pathname)) {
+      if (req.headers.apikey !== SERVICE_ROLE_KEY) return send(401, { message: "Invalid API key" });
+      const stages = { "-3": "before", "-2": "before", 0: "due", 1: "due", 7: "overdue", 8: "overdue", 9: "overdue" };
+      const today = Date.parse(now().slice(0, 10));
+      const due = db.invoices.flatMap((i) => {
+        const client = db.clients.find((c) => c.id === i.client_id);
+        const profile = db.profiles.find((p) => p.user_id === i.user_id);
+        const email = client?.email?.trim().toLowerCase();
+        const stage = i.due_date && stages[(today - Date.parse(i.due_date)) / 86_400_000];
+        const ok =
+          stage && email && i.status === "sent" && profile?.pro && profile.business_name &&
+          db.invoice_reminders.some((r) => r.invoice_id === i.id && r.enabled) &&
+          !db.reminder_recipients.some((r) => r.user_id === i.user_id && r.email === email && r.opted_out_at) &&
+          !db.invoice_reminder_sends.some((s) => s.invoice_id === i.id && s.due_date === i.due_date && s.stage === stage);
+        return ok ? [{ i, client, profile, email, stage }] : [];
+      });
+      if (url.pathname.endsWith("_due")) return send(200, due.map((d) => ({ invoice_id: d.i.id, stage: d.stage })));
+      const a = JSON.parse(rawBody);
+      const d = due.find((x) => x.i.id === a.p_invoice_id && x.stage === a.p_stage);
+      if (!d) return send(200, []);
+      const { i, client, profile, email, stage } = d;
+      const claimed = { id: crypto.randomUUID(), invoice_id: i.id, stage, due_date: i.due_date, email, created_at: now(), sent_at: null };
+      db.invoice_reminder_sends.push(claimed);
+      let recipient = db.reminder_recipients.find((r) => r.user_id === i.user_id && r.email === email);
+      if (!recipient) {
+        recipient = { id: crypto.randomUUID(), user_id: i.user_id, email, unsubscribe_token: crypto.randomUUID(), opted_out_at: null };
+        db.reminder_recipients.push(recipient);
+      }
+      return send(200, [
+        {
+          send_id: claimed.id, email, client_name: client.contact_name || client.name,
+          business_name: profile.business_name, reply_to: profile.email, country: profile.country,
+          invoice_number: i.invoice_number, due_date: i.due_date, total_amount: i.total_amount,
+          currency: i.currency, share_token: i.share_token, unsubscribe_token: recipient.unsubscribe_token,
+        },
+      ]);
     }
 
     // --- PostgREST ---------------------------------------------------------

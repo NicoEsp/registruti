@@ -102,6 +102,14 @@ export default function PrivacyPage() {
           podés darte de baja desde Ajustes o desde el enlace al pie de cada mail.
         </p>
 
+        <p>
+          Con el lifetime access podés activar recordatorios de cobro en un invoice. En ese caso le
+          escribimos a tu cliente en tu nombre, también por Resend: el mail lleva tu nombre
+          comercial, el número, el monto y el vencimiento del invoice, y su enlace público. Si
+          responde, la respuesta te llega a vos. Tu cliente puede dejar de recibirlos desde el
+          enlace al pie, y guardamos su dirección para respetar esa baja.
+        </p>
+
         <h2>4. Enlaces públicos de facturas</h2>
         <p>
           Cuando generás el enlace público de una factura, cualquiera con ese enlace puede ver su

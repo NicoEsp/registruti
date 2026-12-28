@@ -144,6 +144,10 @@ supabase db push
     `create_invoice_for_user`, que recibe el usuario, verifica que el cliente y
     las horas sean suyos y llama a `create_invoice`. Solo la ejecuta la service
     role. Aplicarla antes del deploy: sin ella, la tool `create_invoice` falla.
+20. `20261228000020_invoice_reminders.sql` — recordatorios de cobro por email,
+    para el lifetime access: qué invoices los tienen activos, qué se mandó y qué
+    clientes se dieron de baja. **Requerida** antes de deployar el código que la
+    acompaña: la pantalla del invoice y el cron la usan.
 
 ### Activar el lifetime access de un usuario
 

@@ -11,7 +11,7 @@ import {
 } from "@/lib/plan";
 import { capture } from "@/lib/analytics";
 
-type Reason = "clients" | "branding" | "general";
+type Reason = "clients" | "branding" | "reminders" | "general";
 
 const COPY: Record<Reason, { title: string; blocked: string }> = {
   clients: {
@@ -23,6 +23,11 @@ const COPY: Record<Reason, { title: string; blocked: string }> = {
     blocked:
       "En el plan gratis, los invoices llevan el pie “Hecho con Registruti”. Con el lifetime access van con tu logo y sin nuestra marca.",
   },
+  reminders: {
+    title: "Recordatorios de cobro",
+    blocked:
+      "Con el lifetime access, tu cliente recibe un mail antes del vencimiento, ese día y una semana después, hasta que marques el invoice como pagado.",
+  },
   general: {
     title: "Registruti, para siempre",
     blocked: `El plan gratis incluye hasta ${FREE_CLIENT_LIMIT} clientes activos. Desbloqueá clientes ilimitados de por vida con un único pago.`,
@@ -32,6 +37,7 @@ const COPY: Record<Reason, { title: string; blocked: string }> = {
 const BENEFITS = [
   "Clientes ilimitados",
   "Tu logo en los invoices, sin la marca Registruti",
+  "Recordatorios de cobro por email a tus clientes",
   "Un único pago, acceso para siempre — sin suscripción",
   "Mejoras de las funciones incluidas",
 ];

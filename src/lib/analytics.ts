@@ -81,6 +81,8 @@ export const ANALYTICS_ENABLED = POSTHOG_KEY.length > 0;
  * - `client_created` — se creó un cliente: desde el wizard, desde Clientes,
  *   al vuelo desde el tracker / registro rápido, o por MCP (`source: "mcp"`,
  *   sale del servidor como el de horas).
+ * - `invoice_reminders_toggled` — se activaron o apagaron los recordatorios de
+ *   cobro de un invoice (`enabled`).
  * - `invoice_viewed` — alguien abrió el enlace público de un invoice.
  * - `login_page_viewed` — se abrió /login. `from` es la pantalla anterior (o
  *   el `next` si no hay una). `cta` es `lifetime` si el destino es el pago,
@@ -118,6 +120,7 @@ export type AnalyticsEvent =
   | "hours_calculator_repeat_clicked"
   | "hours_calculator_day_filled"
   | "client_created"
+  | "invoice_reminders_toggled"
   | "invoice_viewed"
   | "login_page_viewed"
   | "login_google_clicked"
