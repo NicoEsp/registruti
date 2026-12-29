@@ -138,12 +138,16 @@ function sanitizeParsedUrl(value: string): string | null {
 }
 
 function redactSecretParamsInText(value: string): string {
+  let removedSecret = false;
   const redacted = value.replace(PARAM_IN_TEXT, (match, delimiter, name, _value, offset, source) => {
     if (!isSecretParam(name)) return match;
+    removedSecret = true;
     // `?code=secreto&utm_source=mail` tiene que quedar `?utm_source=mail`, no `&utm_source=mail`.
     if (delimiter === "?" && source[offset + match.length] === "&") return "?";
     return "";
   });
+  // Sin un secreto sacado, el texto tiene que quedar igual: "Continue?", "C#" o "Tom && Jerry".
+  if (!removedSecret) return value;
   return redacted
     .replace(/\?&+/g, "?")
     .replace(/\?(?=["'<>\s]|$)/g, "")
@@ -228,8 +232,8 @@ export function sanitizePostHogEvent<T extends AnalyticsCapture>(event: T | null
     }
     return next;
   } catch {
-    // Un throw en before_send hace que PostHog tire el evento. Ante un caso
-    // inesperado se manda el evento original antes que perder la analítica.
-    return event;
+    // Si el saneado falla, no se manda el evento: podría llevar un token.
+    // PostHog también descarta el evento cuando before_send tira.
+    return null;
   }
 }

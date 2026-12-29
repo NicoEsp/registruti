@@ -174,6 +174,21 @@ describe("sanitizeAnalyticsValue", () => {
     assert.equal(JSON.stringify(sanitized).includes("visible"), false);
   });
 
+  it("deja igual un texto sin secretos", () => {
+    const sanitized = sanitizeAnalyticsValue({
+      question: "Continue?",
+      language: "C#",
+      title: "Tom && Jerry",
+      $elements_chain: 'button:text="Continue?"',
+    });
+    assert.deepEqual(sanitized, {
+      question: "Continue?",
+      language: "C#",
+      title: "Tom && Jerry",
+      $elements_chain: 'button:text="Continue?"',
+    });
+  });
+
   it("deja pasar un evento normal", () => {
     const event = sanitizePostHogEvent({
       event: "signed_up",
@@ -250,5 +265,16 @@ describe("sanitizePostHogEvent", () => {
     );
     assert.equal(event.$set_once?.$initial_referrer, "https://registruti.app/blog?utm_campaign=seo");
     assertNoSecrets(event);
+  });
+
+  it("descarta el evento si el saneado falla", () => {
+    const properties = {};
+    Object.defineProperty(properties, "boom", {
+      enumerable: true,
+      get() {
+        throw new Error("boom");
+      },
+    });
+    assert.equal(sanitizePostHogEvent({ event: "signed_up", properties }), null);
   });
 });
