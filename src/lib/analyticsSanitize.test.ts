@@ -133,6 +133,58 @@ describe("sanitizeAnalyticsValue", () => {
     assertNoSecrets(sanitized);
   });
 
+  it("conserva el ? cuando el primer parámetro de la query es un secreto", () => {
+    const chain = `a:href="/auth/callback?code=${FAKE_CODE}&utm_source=mail"`;
+    const sanitized = sanitizeAnalyticsValue({ $elements_chain: chain }) as {
+      $elements_chain: string;
+    };
+    assert.equal(sanitized.$elements_chain, 'a:href="/auth/callback?utm_source=mail"');
+    assertNoSecrets(sanitized);
+  });
+
+  it("saca el ? sobrante cuando el único parámetro de la query es un secreto", () => {
+    const chain = `a:href="/auth/callback?code=${FAKE_CODE}"`;
+    const sanitized = sanitizeAnalyticsValue({ $elements_chain: chain }) as {
+      $elements_chain: string;
+    };
+    assert.equal(sanitized.$elements_chain, 'a:href="/auth/callback"');
+    assertNoSecrets(sanitized);
+  });
+
+  it("saca un nombre de parámetro codificado en el texto", () => {
+    const chain = `a:href="/auth/callback?access%5Ftoken=${FAKE_ACCESS}&utm_source=mail"`;
+    const sanitized = sanitizeAnalyticsValue({ $elements_chain: chain }) as {
+      $elements_chain: string;
+    };
+    assert.equal(sanitized.$elements_chain, 'a:href="/auth/callback?utm_source=mail"');
+    assertNoSecrets(sanitized);
+  });
+
+  it("no deja pasar un secreto anidado más allá del límite de profundidad", () => {
+    let deep: Record<string, unknown> = { access_token: FAKE_ACCESS, keep: "visible" };
+    for (let level = 0; level < 12; level += 1) deep = { child: deep };
+    const sanitized = sanitizePostHogEvent({
+      event: "$set",
+      properties: { utm_source: "google" },
+      $set_once: deep,
+    });
+    assert.ok(sanitized);
+    assert.equal(sanitized.properties?.utm_source, "google");
+    assertNoSecrets(sanitized);
+    assert.equal(JSON.stringify(sanitized).includes("visible"), false);
+  });
+
+  it("deja pasar un evento normal", () => {
+    const event = sanitizePostHogEvent({
+      event: "signed_up",
+      properties: { token: "phc_fake_project_key", login_method: "google", utm_source: "blog" },
+    });
+    assert.deepEqual(event, {
+      event: "signed_up",
+      properties: { token: "phc_fake_project_key", login_method: "google", utm_source: "blog" },
+    });
+  });
+
   it("saca tokens de un $elements_chain de autocapture", () => {
     const chain =
       `a.btn:href="https://registruti.app/auth/callback#access_token=${FAKE_ACCESS}` +

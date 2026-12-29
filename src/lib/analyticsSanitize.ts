@@ -46,16 +46,27 @@ const AUTH_SECRET_PROPERTY_KEYS = new Set([
   "client_secret",
 ]);
 
-const AUTH_SECRET_IN_TEXT =
-  /(?:access_token|refresh_token|provider_token|provider_refresh_token|id_token|token_hash|auth_code|client_secret|(?:^|[?&#'"=\s])(?:token|code|otp|password))=/i;
-
-const AUTH_SECRET_PARAM_IN_TEXT =
-  /([?&#]|^)(access_token|refresh_token|provider_token|provider_refresh_token|id_token|token_hash|token|code|auth_code|otp|password|client_secret)=([^&#\s"'<>]*)/gi;
+/** Cualquier `?nombre=`, `#nombre=` o `&nombre=`. El nombre se compara ya decodificado. */
+const PARAM_IN_TEXT = /([?&#])([^?&#=\s"'<>]+)=([^&#\s"'<>]*)/gi;
 
 const MAX_DEPTH = 12;
 
+function decodeParamName(name: string): string {
+  try {
+    return decodeURIComponent(name).toLowerCase();
+  } catch {
+    return name.toLowerCase();
+  }
+}
+
 function isSecretParam(name: string): boolean {
-  return AUTH_SECRET_PARAMS.has(name.toLowerCase());
+  const raw = name.toLowerCase();
+  return AUTH_SECRET_PARAMS.has(raw) || AUTH_SECRET_PARAMS.has(decodeParamName(name));
+}
+
+function isSecretPropertyKey(name: string): boolean {
+  const raw = name.toLowerCase();
+  return AUTH_SECRET_PROPERTY_KEYS.has(raw) || AUTH_SECRET_PROPERTY_KEYS.has(decodeParamName(name));
 }
 
 function looksLikeUrl(value: string): boolean {
@@ -127,11 +138,15 @@ function sanitizeParsedUrl(value: string): string | null {
 }
 
 function redactSecretParamsInText(value: string): string {
-  if (!AUTH_SECRET_IN_TEXT.test(value)) return value;
-  AUTH_SECRET_IN_TEXT.lastIndex = 0;
-  const redacted = value.replace(AUTH_SECRET_PARAM_IN_TEXT, "");
+  const redacted = value.replace(PARAM_IN_TEXT, (match, delimiter, name, _value, offset, source) => {
+    if (!isSecretParam(name)) return match;
+    // `?code=secreto&utm_source=mail` tiene que quedar `?utm_source=mail`, no `&utm_source=mail`.
+    if (delimiter === "?" && source[offset + match.length] === "&") return "?";
+    return "";
+  });
   return redacted
     .replace(/\?&+/g, "?")
+    .replace(/\?(?=["'<>\s]|$)/g, "")
     .replace(/&&+/g, "&")
     .replace(/#&+/g, "#")
     .replace(/[?&#]$/g, "")
@@ -147,11 +162,9 @@ export function sanitizeAnalyticsUrl(value: string): string {
 }
 
 function sanitizeKey(key: string): string {
-  if (looksLikeUrl(key) || AUTH_SECRET_IN_TEXT.test(key)) {
-    AUTH_SECRET_IN_TEXT.lastIndex = 0;
+  if (looksLikeUrl(key) || key.includes("?") || key.includes("#") || key.includes("%")) {
     return sanitizeAnalyticsUrl(key);
   }
-  AUTH_SECRET_IN_TEXT.lastIndex = 0;
   return key;
 }
 
@@ -170,7 +183,9 @@ export function sanitizeAnalyticsValue(value: unknown, depth = 0, seen?: WeakSet
   if (value == null) return value;
   if (typeof value === "string") return sanitizeAnalyticsUrl(value);
   if (typeof value !== "object") return value;
-  if (depth >= MAX_DEPTH) return value;
+  // Más allá de este nivel no se copia el subárbol: un objeto crudo podría
+  // llevar `access_token`. Los strings ya se sanearon arriba, en cualquier profundidad.
+  if (depth >= MAX_DEPTH) return Array.isArray(value) ? [] : {};
 
   const visited = seen ?? new WeakSet<object>();
   if (visited.has(value)) return value;
@@ -183,7 +198,7 @@ export function sanitizeAnalyticsValue(value: unknown, depth = 0, seen?: WeakSet
   const input = value as Record<string, unknown>;
   const output: Record<string, unknown> = {};
   for (const [rawKey, rawVal] of Object.entries(input)) {
-    if (AUTH_SECRET_PROPERTY_KEYS.has(rawKey.toLowerCase())) continue;
+    if (isSecretPropertyKey(rawKey)) continue;
     const key = sanitizeKey(rawKey);
     const next = sanitizeAnalyticsValue(rawVal, depth + 1, visited);
     output[key] = key in output ? mergeSanitizedValues(output[key], next) : next;
@@ -200,15 +215,21 @@ type AnalyticsCapture = {
 /** Hook `before_send` de PostHog: sanea el evento justo antes de mandarlo. */
 export function sanitizePostHogEvent<T extends AnalyticsCapture>(event: T | null): T | null {
   if (!event) return event;
-  const next = { ...event };
-  if (event.properties) {
-    next.properties = sanitizeAnalyticsValue(event.properties) as Record<string, unknown>;
+  try {
+    const next = { ...event };
+    if (event.properties) {
+      next.properties = sanitizeAnalyticsValue(event.properties) as Record<string, unknown>;
+    }
+    if (event.$set) {
+      next.$set = sanitizeAnalyticsValue(event.$set) as Record<string, unknown>;
+    }
+    if (event.$set_once) {
+      next.$set_once = sanitizeAnalyticsValue(event.$set_once) as Record<string, unknown>;
+    }
+    return next;
+  } catch {
+    // Un throw en before_send hace que PostHog tire el evento. Ante un caso
+    // inesperado se manda el evento original antes que perder la analítica.
+    return event;
   }
-  if (event.$set) {
-    next.$set = sanitizeAnalyticsValue(event.$set) as Record<string, unknown>;
-  }
-  if (event.$set_once) {
-    next.$set_once = sanitizeAnalyticsValue(event.$set_once) as Record<string, unknown>;
-  }
-  return next;
 }
