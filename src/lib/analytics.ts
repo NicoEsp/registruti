@@ -1,6 +1,7 @@
 "use client";
 
 import type { PostHog } from "posthog-js";
+import { sanitizeAnalyticsUrl, sanitizePostHogEvent } from "@/lib/analyticsSanitize";
 
 /**
  * Analítica de producto (PostHog).
@@ -182,6 +183,15 @@ function load(): void {
         // Si algún día hace falta, que sea una decisión explícita acá y no un
         // switch prendido por error en el panel.
         disable_session_recording: true,
+        // El SDK, sin `defaults` recientes, copia `window.location.href` entero
+        // —hash incluido— a `$current_url`, `$session_entry_url`, web vitals y
+        // heatmaps. El hash del login de Supabase no aporta nada a la analítica
+        // y no tiene que salir del browser. La app no rutea por hash.
+        disable_capture_url_hashes: true,
+        // Red de seguridad: recorre el evento entero (también payloads
+        // anidados, `$set` / `$set_once` y claves de heatmap) por si un token
+        // llega por query (`token_hash`, `code`) o por una URL ya persistida.
+        before_send: sanitizePostHogEvent,
         // `respect_dnt` queda en su default (apagado) a propósito. No cubre
         // solo Do Not Track: el SDK corta la captura si encuentra CUALQUIERA de
         // navigator.doNotTrack, navigator.msDoNotTrack, window.doNotTrack o
@@ -232,7 +242,7 @@ export function capture(event: AnalyticsEvent, props?: Props): void {
 
 /** Registra un pageview con la URL indicada. */
 export function capturePageview(url: string): void {
-  withPostHog((ph) => ph.capture("$pageview", { $current_url: url }));
+  withPostHog((ph) => ph.capture("$pageview", { $current_url: sanitizeAnalyticsUrl(url) }));
 }
 
 /** El provider de Supabase, solo si es uno de los dos métodos de alta. */

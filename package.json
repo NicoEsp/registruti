@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test": "node --experimental-strip-types --test src/lib/analyticsSanitize.test.ts",
     "test:mcp": "node scripts/mcp-e2e/run.mjs",
     "test:email": "node scripts/email-e2e/run.mjs"
   },
